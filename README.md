@@ -1,59 +1,335 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# IBMP — Simple Developer Setup & Development Method
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## First Time Setup
 
-## About Laravel
+### 1. Clone Project
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+```powershell
+cd C:\xampp\htdocs
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+git clone https://github.com/naflyalpha-dev/IBMP.git
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+cd IBMP
+```
 
-## Learning Laravel
+### 2. Switch to Develop
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```powershell
+git checkout develop
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 3. Install Dependencies
 
-## Laravel Sponsors
+```powershell
+composer install
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-### Premium Partners
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 4. Create Environment
 
-## Contributing
+```powershell
+copy .env.example .env
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Configure the `.env` file.
 
-## Code of Conduct
+### 5. Setup Application
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```powershell
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+```powershell
+php artisan migrate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+php artisan storage:link
+```
 
-## License
+### 6. Start Project
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```powershell
+php artisan serve
+```
+
+---
+
+# Development Method
+
+## 1. Update Develop Before Starting
+
+```powershell
+git checkout develop
+git pull
+```
+
+## 2. Create Your Task Branch
+
+Create a new branch for each task:
+
+```powershell
+git checkout -b feature/your-task
+```
+
+Example:
+
+```powershell
+git checkout -b feature/crm-customer
+```
+
+---
+
+## 3. Develop Your Task
+
+Make the required changes.
+
+Check your changes:
+
+```powershell
+git status
+```
+
+Review your changes:
+
+```powershell
+git diff
+```
+
+---
+
+## 4. Add Changes
+
+```powershell
+git add .
+```
+
+---
+
+## 5. Commit Changes
+
+Use a clear commit message:
+
+```powershell
+git commit -m "feat: add CRM customer"
+```
+
+---
+
+## 6. Push Your Branch
+
+```powershell
+git push -u origin feature/crm-customer
+```
+
+---
+
+# 7. Create Pull Request in GitHub
+
+After pushing the branch:
+
+### Step 1
+
+Open the IBMP repository in GitHub:
+
+```text
+https://github.com/naflyalpha-dev/IBMP
+```
+
+### Step 2
+
+GitHub will normally show:
+
+```text
+Compare & pull request
+```
+
+Click:
+
+**Compare & pull request**
+
+### Step 3
+
+Make sure the branches are:
+
+```text
+base: develop
+compare: feature/crm-customer
+```
+
+The direction must be:
+
+```text
+feature/crm-customer
+          ↓
+       develop
+```
+
+### Step 4
+
+Enter a clear Pull Request title.
+
+Example:
+
+```text
+feat: Add CRM Customer Management
+```
+
+### Step 5
+
+Add a description.
+
+Example:
+
+```text
+## Changes
+- Added customer management
+- Added customer validation
+- Added customer API
+- Added customer database migration
+
+## Testing
+- Customer creation tested
+- Customer update tested
+- Customer deletion tested
+
+## Module
+CRM
+```
+
+### Step 6
+
+Click:
+
+**Create pull request**
+
+---
+
+# 8. Pull Request Review
+
+The Team Lead reviews the Pull Request.
+
+```text
+Developer
+    │
+    ▼
+Feature Branch
+    │
+    ▼
+GitHub Pull Request
+    │
+    ▼
+Team Lead Review
+    │
+    ├── Changes Required
+    │       ↓
+    │   Developer Fixes
+    │       ↓
+    │   Push Again
+    │       ↓
+    │   Same Pull Request
+    │
+    └── Approved
+            ↓
+       Merge to develop
+```
+
+If changes are requested, make the corrections locally:
+
+```powershell
+git add .
+git commit -m "fix: update CRM customer validation"
+git push
+```
+
+The existing Pull Request will automatically update.
+
+---
+
+# 9. After Pull Request Is Merged
+
+Do not continue using the old branch for the next task.
+
+Update `develop`:
+
+```powershell
+git checkout develop
+git pull
+```
+
+Create a new branch:
+
+```powershell
+git checkout -b feature/new-task
+```
+
+---
+
+# Complete Development Flow
+
+```text
+                 FIRST TIME
+                     │
+                     ▼
+                   CLONE
+                     │
+                     ▼
+                   SETUP
+                     │
+                     ▼
+                  develop
+                     │
+                     ▼
+              CREATE BRANCH
+                     │
+                     ▼
+                   WORK
+                     │
+                     ▼
+                git add .
+                     │
+                     ▼
+                git commit
+                     │
+                     ▼
+                 git push
+                     │
+                     ▼
+              GITHUB PULL REQUEST
+                     │
+                     ▼
+              feature → develop
+                     │
+                     ▼
+               CODE REVIEW
+                     │
+              ┌──────┴──────┐
+              │             │
+           Changes       Approved
+           Required          │
+              │              ▼
+              │           MERGE
+              │              │
+              └──────►       ▼
+                         develop
+                            │
+                            ▼
+                       git pull
+                            │
+                            ▼
+                      NEXT TASK
+```
+
+# Important Rules
+
+1. **Never work directly on `develop`.**
+2. **Create a new branch for every task.**
+3. **One task = one feature branch.**
+4. **Push your feature branch to GitHub.**
+5. **Create a Pull Request from your branch → `develop`.**
+6. **Do not merge your own Pull Request unless authorized.**
+7. **If changes are requested, fix them and push again to the same branch.**
+8. **After the PR is merged, update `develop` before starting the next task.**
+9. **Do not delete or modify another developer's branch.**
+10. **Work only on your assigned module/task.**
