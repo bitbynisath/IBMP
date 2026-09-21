@@ -122,135 +122,7 @@ Use a clear commit message:
 git commit -m "feat: add CRM customer"
 ```
 
----
-
-## 6. Push Your Branch
-
-```powershell
-git push -u origin feature/crm-customer
-```
-
----
-
-# 7. Create Pull Request in GitHub
-
-After pushing the branch, open:
-
-```text
-https://github.com/naflyalpha-dev/IBMP
-```
-
-Click:
-
-**Compare & pull request**
-
-Make sure:
-
-```text
-base:    develop
-compare: feature/crm-customer
-```
-
-The direction must be:
-
-```text
-feature/crm-customer
-          ↓
-       develop
-```
-
-Add a clear title:
-
-```text
-feat: Add CRM Customer Management
-```
-
-Add a description explaining:
-
-```text
-## Changes
-- Added customer management
-- Added customer validation
-- Added customer API
-- Added customer database migration
-
-## Testing
-- Customer creation tested
-- Customer update tested
-- Customer deletion tested
-
-## Module
-CRM
-```
-
-Then click:
-
-**Create pull request**
-
----
-
-# 8. Pull Request Review
-
-The Team Lead reviews the Pull Request.
-
-```text
-Developer
-    │
-    ▼
-Feature Branch
-    │
-    ▼
-GitHub Pull Request
-    │
-    ▼
-Team Lead Review
-    │
-    ├── Changes Required
-    │       ↓
-    │   Developer Fixes
-    │       ↓
-    │   Commit
-    │       ↓
-    │   Push
-    │       ↓
-    │   Same Pull Request
-    │
-    └── Approved
-            ↓
-       Merge to develop
-```
-
-If changes are requested:
-
-```powershell
-git add .
-git commit -m "fix: update CRM customer validation"
-git push
-```
-
-The existing Pull Request will automatically update.
-
----
-
-# 9. After the Pull Request Is Merged
-
-Once your Pull Request has been merged into `develop`, update your local `develop`:
-
-```powershell
-git checkout develop
-git fetch --all
-git pull origin develop
-```
-
-For a **new task**, create a new branch:
-
-```powershell
-git checkout -b feature/new-task
-```
-
----
-
-# 10. Update Your Existing Feature Branch with Latest Develop
+# 6. Update Your Existing Feature Branch with Latest Develop
 
 If your current feature branch is still being developed while other changes have already been merged into `develop`, you must update your branch before continuing.
 
@@ -322,16 +194,130 @@ Complete the merge:
 git commit -m "merge: update feature with develop"
 ```
 
-### Step 7 — Push your updated branch
+---
+
+## 7. Push Your Branch
 
 ```powershell
-git push origin your-branch
+git push -u origin feature/crm-customer
 ```
 
-Example:
+---
+
+# 8. Create Pull Request in GitHub
+
+After pushing the branch, open:
+
+```text
+https://github.com/naflyalpha-dev/IBMP
+```
+
+Click:
+
+**Compare & pull request**
+
+Make sure:
+
+```text
+base:    develop
+compare: feature/crm-customer
+```
+
+The direction must be:
+
+```text
+feature/crm-customer
+          ↓
+       develop
+```
+
+Add a clear title:
+
+```text
+feat: Add CRM Customer Management
+```
+
+Add a description explaining:
+
+```text
+## Changes
+- Added customer management
+- Added customer validation
+- Added customer API
+- Added customer database migration
+
+## Testing
+- Customer creation tested
+- Customer update tested
+- Customer deletion tested
+
+## Module
+CRM
+```
+
+Then click:
+
+**Create pull request**
+
+---
+
+# 9. Pull Request Review
+
+The Team Lead reviews the Pull Request.
+
+```text
+Developer
+    │
+    ▼
+Feature Branch
+    │
+    ▼
+GitHub Pull Request
+    │
+    ▼
+Team Lead Review
+    │
+    ├── Changes Required
+    │       ↓
+    │   Developer Fixes
+    │       ↓
+    │   Commit
+    │       ↓
+    │   Push
+    │       ↓
+    │   Same Pull Request
+    │
+    └── Approved
+            ↓
+       Merge to develop
+```
+
+If changes are requested:
 
 ```powershell
-git push origin feature/crm-customer
+git add .
+git commit -m "fix: update CRM customer validation"
+git push
+```
+
+The existing Pull Request will automatically update.
+
+---
+
+# 10. After the Pull Request Is Merged
+
+Once your Pull Request has been merged into `develop`, update your local `develop`:
+
+```powershell
+git checkout develop
+git fetch --all
+git pull origin develop
+```
+
+For a **new task**, create a new branch:
+
+```powershell
+git checkout -b feature/new-task
 ```
 
 ---
