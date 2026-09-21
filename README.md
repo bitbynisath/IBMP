@@ -1,8 +1,6 @@
-# IBMP — Simple Developer Setup & Development Method
+# IBMP — Git Development & Pull Request Flow
 
-## First Time Setup
-
-### 1. Clone Project
+## 1. First Time Clone & Setup
 
 ```powershell
 cd C:\xampp\htdocs
@@ -10,45 +8,23 @@ cd C:\xampp\htdocs
 git clone https://github.com/naflyalpha-dev/IBMP.git
 
 cd IBMP
-```
 
-### 2. Switch to Develop
-
-```powershell
 git checkout develop
-```
 
-### 3. Install Dependencies
-
-```powershell
 composer install
-```
 
+npm install
 
-
-### 4. Create Environment
-
-```powershell
 copy .env.example .env
-```
 
-Configure the `.env` file.
-
-### 5. Setup Application
-
-```powershell
 php artisan key:generate
-```
 
-```powershell
 php artisan migrate
-```
 
-```powershell
 php artisan storage:link
 ```
 
-### 6. Start Project
+Start the project:
 
 ```powershell
 php artisan serve
@@ -56,18 +32,17 @@ php artisan serve
 
 ---
 
-# Development Method
+# 2. Start a New Task
 
-## 1. Update Develop Before Starting
+Always start from the latest `develop`.
 
 ```powershell
 git checkout develop
-git pull
+git fetch --all
+git pull origin develop
 ```
 
-## 2. Create Your Task Branch
-
-Create a new branch for each task:
+Create your own task branch:
 
 ```powershell
 git checkout -b feature/your-task
@@ -79,11 +54,11 @@ Example:
 git checkout -b feature/crm-customer
 ```
 
+Now work on your assigned task.
+
 ---
 
-## 3. Develop Your Task
-
-Make the required changes.
+# 3. Save Your Changes
 
 Check your changes:
 
@@ -91,33 +66,25 @@ Check your changes:
 git status
 ```
 
-Review your changes:
+Review changes:
 
 ```powershell
 git diff
 ```
 
----
-
-## 4. Add Changes
+Add changes:
 
 ```powershell
 git add .
 ```
 
----
-
-## 5. Commit Changes
-
-Use a clear commit message:
+Commit:
 
 ```powershell
 git commit -m "feat: add CRM customer"
 ```
 
----
-
-## 6. Push Your Branch
+Push your branch:
 
 ```powershell
 git push -u origin feature/crm-customer
@@ -125,36 +92,22 @@ git push -u origin feature/crm-customer
 
 ---
 
-# 7. Create Pull Request in GitHub
+# 4. Create Pull Request
 
-After pushing the branch:
-
-### Step 1
-
-Open the IBMP repository in GitHub:
+Open:
 
 ```text
 https://github.com/naflyalpha-dev/IBMP
-```
-
-### Step 2
-
-GitHub will normally show:
-
-```text
-Compare & pull request
 ```
 
 Click:
 
 **Compare & pull request**
 
-### Step 3
-
-Make sure the branches are:
+Make sure:
 
 ```text
-base: develop
+base:    develop
 compare: feature/crm-customer
 ```
 
@@ -162,174 +115,276 @@ The direction must be:
 
 ```text
 feature/crm-customer
-          ↓
-       develop
+        ↓
+     develop
 ```
-
-### Step 4
-
-Enter a clear Pull Request title.
-
-Example:
-
-```text
-feat: Add CRM Customer Management
-```
-
-### Step 5
-
-Add a description.
-
-Example:
-
-```text
-## Changes
-- Added customer management
-- Added customer validation
-- Added customer API
-- Added customer database migration
-
-## Testing
-- Customer creation tested
-- Customer update tested
-- Customer deletion tested
-
-## Module
-CRM
-```
-
-### Step 6
 
 Click:
 
 **Create pull request**
 
----
-
-# 8. Pull Request Review
-
-The Team Lead reviews the Pull Request.
-
-```text
-Developer
-    │
-    ▼
-Feature Branch
-    │
-    ▼
-GitHub Pull Request
-    │
-    ▼
-Team Lead Review
-    │
-    ├── Changes Required
-    │       ↓
-    │   Developer Fixes
-    │       ↓
-    │   Push Again
-    │       ↓
-    │   Same Pull Request
-    │
-    └── Approved
-            ↓
-       Merge to develop
-```
-
-If changes are requested, make the corrections locally:
-
-```powershell
-git add .
-git commit -m "fix: update CRM customer validation"
-git push
-```
-
-The existing Pull Request will automatically update.
+Wait for the Team Lead/code reviewer to review the Pull Request.
 
 ---
 
-# 9. After Pull Request Is Merged
+# 5. If Develop Has Changed
 
-Do not continue using the old branch for the next task.
+While you are working on your feature, other developers may merge changes into `develop`.
 
-Update `develop`:
+Before your Pull Request is merged, update your branch.
+
+### Step 1 — Switch to develop
 
 ```powershell
 git checkout develop
-git pull
 ```
 
-Create a new branch:
+### Step 2 — Fetch latest changes
 
 ```powershell
-git checkout -b feature/new-task
+git fetch --all
+```
+
+### Step 3 — Update develop
+
+```powershell
+git pull origin develop
+```
+
+### Step 4 — Go back to your branch
+
+```powershell
+git checkout feature/crm-customer
+```
+
+### Step 5 — Merge develop into your branch
+
+```powershell
+git merge develop
+```
+
+The direction is:
+
+```text
+develop
+   │
+   │ merge
+   ▼
+your feature branch
+```
+
+**Do not do this:**
+
+```text
+your feature branch
+        │
+        ▼
+     develop
+```
+
+That is the Pull Request/merge direction handled when your work is ready.
+
+---
+
+# 6. If There Are Merge Conflicts
+
+If Git reports conflicts:
+
+```text
+CONFLICT
+```
+
+Check the conflicted files:
+
+```powershell
+git status
+```
+
+Open the files and resolve the conflicts.
+
+You may see:
+
+```text
+<<<<<<< HEAD
+Your changes
+=======
+Changes from develop
+>>>>>>> develop
+```
+
+Keep the correct code, remove the conflict markers, and save the files.
+
+Then:
+
+```powershell
+git add .
+```
+
+Complete the merge:
+
+```powershell
+git commit -m "merge: update feature branch with develop"
 ```
 
 ---
 
-# Complete Development Flow
+# 7. Push Your Updated Branch
 
-```text
-                 FIRST TIME
-                     │
-                     ▼
-                   CLONE
-                     │
-                     ▼
-                   SETUP
-                     │
-                     ▼
-                  develop
-                     │
-                     ▼
-              CREATE BRANCH
-                     │
-                     ▼
-                   WORK
-                     │
-                     ▼
-                git add .
-                     │
-                     ▼
-                git commit
-                     │
-                     ▼
-                 git push
-                     │
-                     ▼
-              GITHUB PULL REQUEST
-                     │
-                     ▼
-              feature → develop
-                     │
-                     ▼
-               CODE REVIEW
-                     │
-              ┌──────┴──────┐
-              │             │
-           Changes       Approved
-           Required          │
-              │              ▼
-              │           MERGE
-              │              │
-              └──────►       ▼
-                         develop
-                            │
-                            ▼
-                       git pull
-                            │
-                            ▼
-                      NEXT TASK
+After successfully merging `develop` into your branch:
+
+```powershell
+git push origin feature/crm-customer
 ```
 
-# Important Rules
+Your existing Pull Request will automatically receive the new changes.
 
-1. **Never work directly on `develop`.**
-2. **Create a new branch for every task.**
-3. **One task = one feature branch.**
-4. **Push your feature branch to GitHub.**
-5. **Create a Pull Request from your branch → `develop`.**
-6. **Do not merge your own Pull Request unless authorized.**
-7. **If changes are requested, fix them and push again to the same branch.**
-8. **After the PR is merged, update `develop` before starting the next task.**
-9. **Do not delete or modify another developer's branch.**
-10. **Work only on your assigned module/task.**
+---
+
+# 8. Complete Flow
+
+```text
+                 DEVELOP
+                    │
+                    ▼
+              Create Branch
+                    │
+                    ▼
+             YOUR FEATURE BRANCH
+                    │
+                    ▼
+                  WORK
+                    │
+                    ▼
+                 COMMIT
+                    │
+                    ▼
+                  PUSH
+                    │
+                    ▼
+              CREATE PR
+                    │
+                    ▼
+            DEVELOP CHANGES
+                    │
+                    ▼
+       ┌────────────────────────┐
+       │ Update Your Branch     │
+       └────────────────────────┘
+                    │
+                    ▼
+          git checkout develop
+                    │
+                    ▼
+             git fetch --all
+                    │
+                    ▼
+          git pull origin develop
+                    │
+                    ▼
+        git checkout your-branch
+                    │
+                    ▼
+           git merge develop
+                    │
+             ┌──────┴──────┐
+             │             │
+          Conflict       No Conflict
+             │             │
+          Resolve          │
+             │             │
+             └──────┬──────┘
+                    ▼
+                  TEST
+                    │
+                    ▼
+              git push
+                    │
+                    ▼
+              UPDATE PR
+                    │
+                    ▼
+              CODE REVIEW
+                    │
+                    ▼
+             MERGE → DEVELOP
+```
+
+# 9. Exact Commands — Quick Reference
+
+### New task
+
+```powershell
+git checkout develop
+git fetch --all
+git pull origin develop
+
+git checkout -b feature/your-task
+```
+
+### Save work
+
+```powershell
+git add .
+git commit -m "feat: your task"
+git push -u origin feature/your-task
+```
+
+### Update your branch with latest develop
+
+```powershell
+git checkout develop
+git fetch --all
+git pull origin develop
+
+git checkout feature/your-task
+git merge develop
+```
+
+### If conflict occurs
+
+```powershell
+git status
+
+# Resolve conflicts
+
+git add .
+git commit -m "merge: resolve conflicts with develop"
+
+git push origin feature/your-task
+```
+
+### Create/Update Pull Request
+
+```text
+your feature branch
+        ↓
+      develop
+```
+
+---
+
+# 10. Golden Rule
+
+There are **two different merge directions** in the development process:
+
+### Update your branch
+
+```text
+develop
+   ↓
+your branch
+
+git merge develop
+```
+
+### Submit completed work
+
+```text
+your branch
+   ↓
+develop
+
+GitHub Pull Request
+```
+
+**Always update your feature branch from `develop` before requesting final approval/merge.**
