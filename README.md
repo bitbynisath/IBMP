@@ -24,10 +24,6 @@ git checkout develop
 composer install
 ```
 
-```powershell
-npm install
-```
-
 ### 4. Create Environment
 
 ```powershell
