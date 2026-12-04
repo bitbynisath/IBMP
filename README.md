@@ -565,5 +565,6 @@ Unauthorized copying, distribution, or commercial use is not permitted without p
 
 **IBMP – Integrated Business Management Platform**
 
-*One Organization. One Platform. Complete Business Visibility.*#   I B M P  
+*One Organization. One Platform. Complete Business Visibility.*#   I B M P 
+ 
  
