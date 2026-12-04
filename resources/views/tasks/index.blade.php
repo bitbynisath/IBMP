@@ -29,7 +29,7 @@
     <div class="modal fade" id="add-task-modal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border-radius: 1rem; border: none;">
-                <form id="add-task-form" action="{{ route('tasks.store') }}" method="POST">
+                <form id="add-task-form" action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data">
                     <div class="modal-header border-0 pb-0">
                         <h5 class="modal-title fw-semibold">Add Task</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -43,6 +43,11 @@
                         <div class="mb-3">
                             <label for="add-description" class="form-label">Description</label>
                             <textarea class="form-control" id="add-description" name="description" rows="3"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="add-image" class="form-label">Image</label>
+                            <input type="file" class="form-control" id="add-image" name="image" accept=".jpg,.jpeg,.png,.webp">
                         </div>
 
                         <div class="mb-3">
@@ -67,7 +72,7 @@
     <div class="modal fade" id="edit-task-modal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border-radius: 1rem; border: none;">
-                <form id="edit-task-form" action="{{ route('tasks.update') }}" method="POST">
+                <form id="edit-task-form" action="{{ route('tasks.update') }}" method="POST" enctype="multipart/form-data">
                     @method('PUT')
                     <div class="modal-header border-0 pb-0">
                         <h5 class="modal-title fw-semibold">Edit Task</h5>
@@ -84,6 +89,11 @@
                         <div class="mb-3">
                             <label for="edit-description" class="form-label">Description</label>
                             <textarea class="form-control" id="edit-description" name="description" rows="3"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="edit-image" class="form-label">Image</label>
+                            <input type="file" class="form-control" id="edit-image" name="image" accept=".jpg,.jpeg,.png,.webp">
                         </div>
 
                         <div class="mb-3">
@@ -173,7 +183,9 @@
                     $.ajax({
                         url: form.action,
                         method: 'POST',
-                        data: $(form).serialize(),
+                        data: new FormData(form),
+                        processData: false,
+                        contentType: false,
                         beforeSend: function() {
                             Swal.fire({
                                 title: 'Submitting...',
@@ -243,7 +255,9 @@
                     $.ajax({
                         url: form.action,
                         method: 'POST',
-                        data: $(form).serialize(),
+                        data: new FormData(form),
+                        processData: false,
+                        contentType: false,
                         beforeSend: function() {
                             Swal.fire({
                                 title: 'Submitting...',
