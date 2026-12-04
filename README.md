@@ -562,9 +562,3 @@ This project is proprietary software developed for Alpha.
 Unauthorized copying, distribution, or commercial use is not permitted without permission from the project owner.
 
 ---
-
-**IBMP – Integrated Business Management Platform**
-
-*One Organization. One Platform. Complete Business Visibility.*#   I B M P 
- 
- 
