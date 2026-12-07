@@ -42,7 +42,6 @@ return [
             'items' => [
                 ['label' => 'Dashboard', 'icon' => 'ti-layout-dashboard', 'route' => 'dashboard', 'permission' => null],
                 ['label' => 'My Tasks & Notifications', 'icon' => 'ti-inbox', 'route' => 'my-tasks.index', 'active' => 'my-tasks.*', 'permission' => 'view tasks', 'badge' => 'open_tasks'],
-                ['label' => 'Tasks', 'icon' => 'ti-list-check', 'route' => 'tasks.index', 'active' => 'tasks.*', 'permission' => 'view tasks'],
             ],
         ],
 
