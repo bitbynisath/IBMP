@@ -7,10 +7,10 @@
         <i class="ti ti-calendar-event" aria-hidden="true"></i>{{ now()->format('l, d F Y') }}
     </span>
 
-    {{-- Hidden on the tasks page, which has its own "Add Task" button --}}
+    {{-- Hidden on the My Tasks page, which has its own "Add Task" button --}}
     @can('add tasks')
-        @unless (request()->routeIs('tasks.*'))
-            <a href="{{ route('tasks.index') }}" class="btn btn-primary ms-auto d-inline-flex align-items-center gap-1">
+        @unless (request()->routeIs('my-tasks.*'))
+            <a href="{{ route('my-tasks.index') }}" class="btn btn-primary ms-auto d-inline-flex align-items-center gap-1">
                 <i class="ti ti-plus" aria-hidden="true"></i> New task
             </a>
         @endunless

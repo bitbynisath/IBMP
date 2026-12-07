@@ -24,20 +24,12 @@ class TaskDataTable
         $canDelete = $user?->can('delete tasks') ?? false;
 
         return (new EloquentDataTable($query))
-            // Row id + data attributes let the page find a row again after a reload.
-            ->setRowId(fn (Task $task) => 'task-'.$task->id)
-            ->setRowAttr([
-                'data-task-id' => fn (Task $task) => $task->id,
-                'data-status' => fn (Task $task) => $task->status,
-            ])
             ->addColumn('status_badge', function (Task $task) {
-                $status = in_array($task->status, ['pending', 'in_progress', 'completed'], true) ? $task->status : 'pending';
-                $label = ['pending' => 'Pending', 'in_progress' => 'In progress', 'completed' => 'Completed'][$status];
-
-                return '<span class="status-tag">'
-                    .'<span class="status-dot status-'.$status.'" aria-hidden="true"></span>'
-                    .'<span class="status-label">'.$label.'</span>'
-                    .'</span>';
+                return match ($task->status) {
+                    'completed' => '<span class="badge rounded-pill text-bg-success">Completed</span>',
+                    'in_progress' => '<span class="badge rounded-pill text-bg-warning">In Progress</span>',
+                    default => '<span class="badge rounded-pill text-bg-secondary">Pending</span>',
+                };
             })
             ->addColumn('created_by', fn (Task $task) => $task->user->name ?? '—')
             ->addColumn('actions', function (Task $task) use ($canUpdate, $canDelete) {
@@ -49,14 +41,13 @@ class TaskDataTable
                         .' data-title="'.e($task->title).'"'
                         .' data-description="'.e($task->description).'"'
                         .' data-status="'.e($task->status).'"'
-                        .' title="Edit" aria-label="Edit task #'.$task->id.'"><i class="ti ti-pencil" aria-hidden="true"></i></button>';
+                        .' title="Edit"><i class="ti ti-pencil"></i></button>';
                 }
 
                 if ($canDelete) {
                     $actions .= '<button type="button" class="btn btn-outline-danger btn-delete-task"'
-                        .' data-id="'.$task->id.'"'
                         .' data-url="'.e(route('tasks.destroy', $task)).'"'
-                        .' title="Delete" aria-label="Delete task #'.$task->id.'"><i class="ti ti-trash" aria-hidden="true"></i></button>';
+                        .' title="Delete"><i class="ti ti-trash"></i></button>';
                 }
 
                 return $actions.'</div>';
@@ -69,15 +60,9 @@ class TaskDataTable
      */
     public function query(Task $model): QueryBuilder
     {
-        $status = request('status');
-
         return $model->newQuery()
             ->with('user')
-            ->select('tasks.*')
-            ->when(
-                in_array($status, ['pending', 'in_progress', 'completed'], true),
-                fn (QueryBuilder $query) => $query->where('tasks.status', $status)
-            );
+            ->select('tasks.*');
     }
 
     public function ajax(): JsonResponse
@@ -91,15 +76,10 @@ class TaskDataTable
             ->setTableId('tasks-table')
             ->addTableClass('table-hover align-middle w-100')
             ->columns($this->getColumns())
-            // No DataTables "Processing…" dots: row effects and toasts give the feedback.
-            ->processing(false)
             ->minifiedAjax();
     }
 
-    /**
-     * @param  array<string, mixed>|\Closure(): array<string, mixed>  $data  extra view data (a closure is only run for the page, not AJAX)
-     */
-    public function render(string $view, array|\Closure $data = []): View|JsonResponse
+    public function render(string $view): View|JsonResponse
     {
         if (request()->ajax()) {
             return $this->ajax();
@@ -107,7 +87,6 @@ class TaskDataTable
 
         return view($view, [
             'dataTable' => $this->html(),
-            ...value($data),
         ]);
     }
 

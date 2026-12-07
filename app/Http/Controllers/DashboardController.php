@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Task;
+use App\Models\MyTask;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 
@@ -16,7 +16,7 @@ class DashboardController extends Controller
         $todayIndex = $now->dayOfWeekIso - 1; // 0 = Monday … 6 = Sunday
 
         // Completed per day this week: one grouped query.
-        $completedByDay = Task::query()
+        $completedByDay = MyTask::query()
             ->where('status', 'completed')
             ->whereBetween('completed_at', [$weekStart, $weekEnd])
             ->selectRaw('DATE(completed_at) as day, COUNT(*) as total')
@@ -35,18 +35,18 @@ class DashboardController extends Controller
         }
 
         // Created this week, grouped by current status: one query.
-        $createdByStatus = Task::query()
+        $createdByStatus = MyTask::query()
             ->where('created_at', '>=', $weekStart)
             ->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
 
         return view('dashboard', [
-            'totalTasks' => Task::count(),
-            'pendingTasks' => Task::where('status', 'pending')->count(),
-            'inProgressTasks' => Task::where('status', 'in_progress')->count(),
-            'completedTasks' => Task::where('status', 'completed')->count(),
-            'recentTasks' => Task::with('user')->latest()->take(5)->get(),
+            'totalTasks' => MyTask::count(),
+            'pendingTasks' => MyTask::where('status', 'pending')->count(),
+            'inProgressTasks' => MyTask::where('status', 'in_progress')->count(),
+            'completedTasks' => MyTask::where('status', 'completed')->count(),
+            'recentTasks' => MyTask::with('user')->latest()->take(5)->get(),
 
             'weekDays' => $weekDays,
             'weekCompleted' => $weekCompleted,

@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Task;
+use App\Models\MyTask;
 use App\Support\Navigation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
@@ -49,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
             'open_tasks' => (int) Cache::remember(
                 "nav.open_tasks.{$user->id}",
                 60,
-                fn () => Task::where('user_id', $user->id)
+                fn () => MyTask::where('user_id', $user->id)
                     ->whereIn('status', ['pending', 'in_progress'])
                     ->count()
             ),

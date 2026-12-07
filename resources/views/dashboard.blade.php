@@ -418,13 +418,13 @@
         $canViewTasks = Auth::user()->can('view tasks');
         $statCards = [
             ['key' => 'total', 'label' => 'Total tasks', 'value' => $totalTasks, 'icon' => 'ti-list-check', 'dark' => true,
-             'url' => route('tasks.index'), 'detail' => "+{$createdThisWeek} this week", 'cta' => 'View all'],
+             'url' => route('my-tasks.index'), 'detail' => "+{$createdThisWeek} this week", 'cta' => 'View all'],
             ['key' => 'pending', 'label' => 'Pending', 'value' => $pendingTasks, 'icon' => 'ti-hourglass-high', 'dark' => false,
-             'url' => route('tasks.index', ['status' => 'pending']), 'detail' => "+{$pendingNewThisWeek} new this week", 'cta' => 'View'],
+             'url' => route('my-tasks.index', ['status' => 'pending']), 'detail' => "+{$pendingNewThisWeek} new this week", 'cta' => 'View'],
             ['key' => 'in_progress', 'label' => 'In progress', 'value' => $inProgressTasks, 'icon' => 'ti-progress', 'dark' => false,
-             'url' => route('tasks.index', ['status' => 'in_progress']), 'detail' => "+{$inProgressNewThisWeek} new this week", 'cta' => 'View'],
+             'url' => route('my-tasks.index', ['status' => 'in_progress']), 'detail' => "+{$inProgressNewThisWeek} new this week", 'cta' => 'View'],
             ['key' => 'completed', 'label' => 'Completed', 'value' => $completedTasks, 'icon' => 'ti-circle-check', 'dark' => false,
-             'url' => route('tasks.index', ['status' => 'completed']), 'detail' => "{$completedThisWeek} this week", 'cta' => 'View'],
+             'url' => route('my-tasks.index', ['status' => 'completed']), 'detail' => "{$completedThisWeek} this week", 'cta' => 'View'],
         ];
 
         // Completed this week chart
@@ -569,7 +569,7 @@
         <div class="dash-recent-head">
             <h2 id="recent-tasks-heading">Recent tasks</h2>
             @can('view tasks')
-                <a href="{{ route('tasks.index') }}">View all <span aria-hidden="true">→</span></a>
+                <a href="{{ route('my-tasks.index') }}">View all <span aria-hidden="true">→</span></a>
             @endcan
         </div>
 
@@ -598,7 +598,7 @@
                 <h3>No tasks yet</h3>
                 <p>Tasks you and your team create will show up here.</p>
                 @can('add tasks')
-                    <a href="{{ route('tasks.index') }}" class="btn btn-primary btn-sm">
+                    <a href="{{ route('my-tasks.index') }}" class="btn btn-primary btn-sm">
                         <i class="ti ti-plus" aria-hidden="true"></i> New task
                     </a>
                 @endcan
@@ -607,7 +607,7 @@
 
         @can('add tasks')
             @if ($recentTasks->isNotEmpty())
-                <a href="{{ route('tasks.index') }}" class="dash-add-task">
+                <a href="{{ route('my-tasks.index') }}" class="dash-add-task">
                     <i class="ti ti-plus" aria-hidden="true"></i> Add task
                 </a>
             @endif
