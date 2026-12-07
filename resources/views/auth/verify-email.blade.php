@@ -12,7 +12,7 @@
     <div class="d-flex align-items-center justify-content-between">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
-            <x-primary-button>
+            <x-primary-button data-loading="{{ __('Sending') }}">
                 {{ __('Resend Verification Email') }}
             </x-primary-button>
         </form>

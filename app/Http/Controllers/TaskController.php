@@ -14,7 +14,10 @@ class TaskController extends Controller
 {
     public function index(TaskDataTable $dataTable): mixed
     {
-        return $dataTable->render('tasks.index');
+        // Counts are only built for the page itself, not for the table's AJAX calls.
+        return $dataTable->render('tasks.index', fn () => [
+            'counts' => $this->counts(),
+        ]);
     }
 
     public function store(Request $request): JsonResponse
@@ -37,7 +40,7 @@ class TaskController extends Controller
             $image->move($imagePath, $imageName);
         }
 
-        Task::create([
+        $task = Task::create([
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'image' => $imageName,
@@ -47,6 +50,9 @@ class TaskController extends Controller
 
         return response()->json([
             'message' => 'Task created successfully.',
+            'id' => $task->id,
+            'status' => $task->status,
+            'counts' => $this->counts(),
         ], 201);
     }
 
@@ -61,6 +67,7 @@ class TaskController extends Controller
         ]);
 
         $task = Task::findOrFail($validated['id']);
+        $oldStatus = $task->status;
 
         if ($request->hasFile('image')) {
             if ($task->image) {
@@ -89,23 +96,59 @@ class TaskController extends Controller
 
         return response()->json([
             'message' => 'Task updated successfully.',
+            'id' => $task->id,
+            'old_status' => $oldStatus,
+            'status' => $task->status,
+            'counts' => $this->counts(),
         ]);
     }
 
     public function destroy(Task $task): JsonResponse
     {
+        // Soft delete: the image is kept so "Undo" can restore the task completely.
         $task->delete();
-
-        if ($task->image) {
-            $imagePath = public_path('Images/tasks/'.basename($task->image));
-
-            if (file_exists($imagePath)) {
-                unlink($imagePath);
-            }
-        }
 
         return response()->json([
             'message' => 'Task deleted successfully.',
+            'id' => $task->id,
+            'status' => $task->status,
+            'counts' => $this->counts(),
         ]);
+    }
+
+    public function restore(Task $task): JsonResponse
+    {
+        $task->restore();
+
+        return response()->json([
+            'message' => 'Task restored.',
+            'id' => $task->id,
+            'status' => $task->status,
+            'counts' => $this->counts(),
+        ]);
+    }
+
+    /**
+     * Status counts for the page counters and the sidebar badge.
+     *
+     * @return array<string, int>
+     */
+    protected function counts(): array
+    {
+        $byStatus = Task::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return [
+            'total' => (int) $byStatus->sum(),
+            'pending' => (int) ($byStatus['pending'] ?? 0),
+            'in_progress' => (int) ($byStatus['in_progress'] ?? 0),
+            'completed' => (int) ($byStatus['completed'] ?? 0),
+            // Same rule as the sidebar badge: open tasks the current user created.
+            'open_tasks' => Task::where('user_id', Auth::id())
+                ->whereIn('status', ['pending', 'in_progress'])
+                ->count(),
+        ];
     }
 }

@@ -48,7 +48,7 @@
         </div>
 
         <div class="d-flex align-items-center gap-3">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+            <x-primary-button data-loading="{{ __('Saving') }}">{{ __('Save') }}</x-primary-button>
 
             @if (session('status') === 'profile-updated')
                 <p class="text-muted small mb-0 js-saved-message">{{ __('Saved.') }}</p>

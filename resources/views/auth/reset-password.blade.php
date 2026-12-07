@@ -25,7 +25,7 @@
         </div>
 
         <div class="d-flex justify-content-end">
-            <x-primary-button>
+            <x-primary-button data-loading="{{ __('Resetting') }}">
                 {{ __('Reset Password') }}
             </x-primary-button>
         </div>
