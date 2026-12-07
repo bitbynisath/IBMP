@@ -43,7 +43,7 @@
                     {{ __('Cancel') }}
                 </x-secondary-button>
 
-                <x-danger-button>
+                <x-danger-button data-loading="{{ __('Deleting') }}">
                     {{ __('Delete Account') }}
                 </x-danger-button>
             </div>

@@ -23,4 +23,26 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
+# OS / editor files
+desktop.ini
+*.swp
+*.swo
+*~
+/.claude/settings.local.json
+_ide_helper.php
+_ide_helper_models.php
+.phpstorm.meta.php
+
+# Backup and temporary copies
+*_backup.blade.php
+*.bak
+*.tmp
+
+# User-uploaded task images (created at runtime by the task controllers)
+/public/Images/tasks
+/public/images/tasks
+
+# Brand images
+/public/images/brand
+
 /.agents

@@ -17,7 +17,7 @@
         </div>
 
         <div class="d-flex justify-content-end">
-            <x-primary-button>
+            <x-primary-button data-loading="{{ __('Sending link') }}">
                 {{ __('Email Password Reset Link') }}
             </x-primary-button>
         </div>
