@@ -1,23 +1,18 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MyTaskController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TaskController;
-use App\Models\Task;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard', [
-        'totalTasks' => Task::count(),
-        'pendingTasks' => Task::where('status', 'pending')->count(),
-        'inProgressTasks' => Task::where('status', 'in_progress')->count(),
-        'completedTasks' => Task::where('status', 'completed')->count(),
-        'recentTasks' => Task::with('user')->latest()->take(5)->get(),
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -30,6 +25,18 @@ Route::middleware('auth')->group(function () {
     Route::put('/tasks/update', [TaskController::class, 'update'])->name('tasks.update')->middleware('permission:update tasks');
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])
         ->name('tasks.destroy')
+        ->middleware('permission:delete tasks');
+
+    Route::get('/my-tasks', [MyTaskController::class, 'index'])->name('my-tasks.index')->middleware('permission:view tasks');
+    Route::post('/my-tasks', [MyTaskController::class, 'store'])->name('my-tasks.store')->middleware('permission:add tasks');
+    Route::put('/my-tasks/update', [MyTaskController::class, 'update'])->name('my-tasks.update')->middleware('permission:update tasks');
+    Route::delete('/my-tasks/{task}', [MyTaskController::class, 'destroy'])
+        ->name('my-tasks.destroy')
+        ->middleware('permission:delete tasks');
+    // "Undo" after delete: whoever may delete a task may restore it.
+    Route::post('/my-tasks/{task}/restore', [MyTaskController::class, 'restore'])
+        ->name('my-tasks.restore')
+        ->withTrashed()
         ->middleware('permission:delete tasks');
 });
 

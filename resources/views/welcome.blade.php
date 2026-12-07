@@ -3,911 +3,940 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#f7f8fb">
+        <meta name="theme-color" content="#FFFFFF">
         <meta name="description" content="IBMP brings Alpha's business units, customers, campaigns, finance, and operations together in one platform.">
 
         <title>{{ config('app.name', 'IBMP') }} | Integrated Business Management Platform</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.47.0/dist/tabler-icons.min.css" rel="stylesheet">
 
         <style>
+            /* ==========================================================
+               1. Design tokens
+               ========================================================== */
             :root {
-                --ink: #172033;
-                --muted: #647087;
-                --line: #e6eaf0;
-                --paper: #f7f8fb;
-                --white: #fff;
-                --navy: #111a2b;
-                --blue: #4263eb;
-                --teal: #45c6b0;
-                --shadow: 0 24px 70px rgba(24, 39, 75, .12);
+                --ibmp-bg: #FFFFFF;           /* page background, header, cards */
+                --ibmp-surface: #EAF6F2;      /* preview frame, focus strip, unit cards */
+                --ibmp-tint: #D9EFE8;         /* small tags and pills */
+                --ibmp-text: #1E2B28;         /* headings and main text */
+                --ibmp-body: #5C6F6A;         /* paragraphs and descriptions */
+                --ibmp-faint: #8AA19B;        /* small labels, nav links, footer text */
+                --ibmp-line: #D6E9E3;         /* borders */
+                --ibmp-line-soft: #E4F1EC;    /* light dividers */
+                --ibmp-accent: #2A7F6F;       /* primary buttons, brand mark, links, focus ring */
+                --ibmp-accent-hover: #236B5E; /* hover for primary buttons and links */
+                --ibmp-dark: #1E4A42;         /* closing panel, unit icons */
+                --ibmp-heading-soft: #7E958F; /* second line of the hero heading */
+                --ibmp-on-dark: #CFE5DE;      /* paragraph text on --ibmp-dark */
+                --ibmp-focus: rgba(42, 127, 111, .45); /* focus ring (accent at 45%) */
+
+                --ibmp-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+                --ibmp-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
             }
 
-            * { box-sizing: border-box; }
-
-            html { scroll-behavior: smooth; }
+            /* ==========================================================
+               2. Base
+               ========================================================== */
+            *, *::before, *::after { box-sizing: border-box; }
 
             body {
                 margin: 0;
-                background: var(--paper);
-                color: var(--ink);
-                font-family: 'DM Sans', sans-serif;
+                color: var(--ibmp-text);
+                background: var(--ibmp-bg);
+                font-family: var(--ibmp-sans);
+                font-size: 1rem;
+                font-weight: 400;
+                line-height: 1.6;
                 -webkit-font-smoothing: antialiased;
             }
 
-            h1, h2, h3, .brand-name { font-family: 'Manrope', sans-serif; }
-
             a { color: inherit; text-decoration: none; }
+            a:hover { color: inherit; }
 
-            .page-shell { overflow: hidden; }
+            h1, h2, h3 {
+                margin: 0;
+                color: var(--ibmp-text);
+                font-family: var(--ibmp-sans);
+                font-weight: 500;
+                letter-spacing: -.02em;
+                line-height: 1.06;
+            }
 
+            p { margin: 0; }
+
+            section[id] { scroll-margin-top: 1.5rem; }
+
+            /* Single accent words in Instrument Serif italic */
+            .serif {
+                font-family: var(--ibmp-serif);
+                font-style: italic;
+                font-weight: 400;
+                letter-spacing: -.01em;
+            }
+
+            /* Small label, optionally preceded by a short rule */
+            .label {
+                display: inline-flex;
+                align-items: center;
+                gap: .75rem;
+                color: var(--ibmp-accent);
+                font-size: .8rem;
+                font-weight: 500;
+                letter-spacing: .02em;
+            }
+
+            .label-rule {
+                width: 28px;
+                height: 1px;
+                background: var(--ibmp-accent);
+            }
+
+            .section { padding: clamp(4.5rem, 9vw, 8rem) 0; }
+
+            /* ==========================================================
+               3. Buttons
+               ========================================================== */
+            .btn-pill {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: .5rem;
+                padding: .8rem 1.4rem;
+                border: 1px solid var(--ibmp-accent);
+                border-radius: 999px;
+                color: var(--ibmp-bg);
+                background: var(--ibmp-accent);
+                font-size: .9rem;
+                font-weight: 500;
+                line-height: 1.2;
+                white-space: nowrap;
+            }
+
+            .btn-pill:hover {
+                border-color: var(--ibmp-accent-hover);
+                color: var(--ibmp-bg);
+                background: var(--ibmp-accent-hover);
+            }
+
+            .btn-pill-outline {
+                border-color: var(--ibmp-line);
+                color: var(--ibmp-text);
+                background: var(--ibmp-bg);
+            }
+
+            .btn-pill-outline:hover {
+                border-color: var(--ibmp-accent);
+                color: var(--ibmp-accent);
+                background: var(--ibmp-bg);
+            }
+
+            .btn-pill-sm { padding: .6rem 1.1rem; font-size: .85rem; }
+
+            .btn-pill i { font-size: 1rem; }
+
+            /* ==========================================================
+               4. Header
+               ========================================================== */
             .site-header {
-                position: relative;
-                z-index: 2;
-                border-bottom: 1px solid rgba(230, 234, 240, .8);
-                background: rgba(255, 255, 255, .86);
-                backdrop-filter: blur(14px);
+                border-bottom: 1px solid var(--ibmp-line);
+                background: var(--ibmp-bg);
             }
 
             .header-inner {
-                min-height: 82px;
-                display: flex;
+                min-height: 76px;
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
                 align-items: center;
-                justify-content: space-between;
                 gap: 1.5rem;
             }
 
             .brand {
                 display: inline-flex;
                 align-items: center;
-                gap: .75rem;
+                gap: .6rem;
+                justify-self: start;
+                font-weight: 600;
+                letter-spacing: -.02em;
             }
 
             .brand-mark {
-                width: 42px;
-                height: 42px;
+                width: 28px;
+                height: 28px;
                 display: grid;
                 place-items: center;
-                border-radius: 13px;
-                color: var(--white);
-                background: linear-gradient(145deg, #5575f5, #314dcc);
-                box-shadow: 0 8px 18px rgba(66, 99, 235, .24);
-                font-size: 1.25rem;
-            }
-
-            .brand-name {
-                display: block;
-                color: var(--ink);
-                font-size: 1.05rem;
-                font-weight: 800;
-                letter-spacing: -.04em;
-                line-height: 1.1;
-            }
-
-            .brand-caption {
-                display: block;
-                margin-top: .2rem;
-                color: var(--muted);
-                font-size: .68rem;
+                border-radius: 8px;
+                color: var(--ibmp-bg);
+                background: var(--ibmp-accent);
+                font-size: .85rem;
                 font-weight: 600;
-                letter-spacing: .04em;
+                line-height: 1;
             }
 
             .site-nav {
                 display: flex;
                 align-items: center;
                 gap: 2rem;
-                color: #59657b;
-                font-size: .88rem;
-                font-weight: 600;
+                font-size: .9rem;
+                font-weight: 500;
             }
 
-            .site-nav a:hover { color: var(--blue); }
+            .site-nav a { color: var(--ibmp-faint); white-space: nowrap; }
+            .site-nav a:hover { color: var(--ibmp-accent); }
 
-            .btn-ibmp {
-                display: inline-flex;
+            .header-actions {
+                display: flex;
                 align-items: center;
-                justify-content: center;
-                gap: .5rem;
-                min-height: 45px;
-                padding: .7rem 1.15rem;
-                border: 1px solid var(--blue);
-                border-radius: 10px;
-                color: var(--white);
-                background: var(--blue);
-                font-size: .88rem;
-                font-weight: 700;
-                transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+                gap: 1.25rem;
+                justify-self: end;
             }
 
-            .btn-ibmp:hover {
-                color: var(--white);
-                background: #3453d1;
-                box-shadow: 0 10px 24px rgba(66, 99, 235, .2);
-                transform: translateY(-1px);
+            .link-login {
+                padding: .5rem .15rem;
+                color: var(--ibmp-text);
+                font-size: .9rem;
+                font-weight: 500;
+                white-space: nowrap;
             }
 
-            .btn-ibmp-outline {
-                color: var(--ink);
-                border-color: var(--line);
-                background: var(--white);
-            }
+            .link-login:hover { color: var(--ibmp-accent); }
 
-            .btn-ibmp-outline:hover {
-                color: var(--blue);
-                border-color: #cbd4f7;
-                background: var(--white);
-            }
+            /* ==========================================================
+               5. Hero
+               ========================================================== */
+            .hero { padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(4rem, 8vw, 6.5rem); }
 
-            .hero {
-                position: relative;
-                padding: clamp(4rem, 8vw, 7.3rem) 0 5.5rem;
-                background:
-                    radial-gradient(ellipse at 82% 18%, rgba(116, 145, 255, .14), transparent 34rem),
-                    linear-gradient(180deg, #fff 0%, var(--paper) 100%);
-            }
+            .hero .label { margin-bottom: 2rem; }
 
-            .hero::before {
-                position: absolute;
-                top: 0;
-                right: -9rem;
-                width: 34rem;
-                height: 34rem;
-                border: 1px solid rgba(66, 99, 235, .08);
-                border-radius: 50%;
-                content: '';
-                pointer-events: none;
-            }
-
-            .hero-copy { position: relative; z-index: 1; }
-
-            .eyebrow {
-                display: inline-flex;
-                align-items: center;
-                gap: .55rem;
-                padding: .45rem .75rem;
-                border: 1px solid #e3e8fa;
-                border-radius: 99px;
-                color: #4359b8;
-                background: #f3f5ff;
-                font-size: .72rem;
-                font-weight: 800;
-                letter-spacing: .1em;
-                text-transform: uppercase;
-            }
-
-            .eyebrow-dot {
-                width: 7px;
-                height: 7px;
-                border-radius: 50%;
-                background: var(--teal);
-                box-shadow: 0 0 0 4px rgba(69, 198, 176, .13);
+            .hero-grid {
+                display: grid;
+                grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+                gap: 3rem;
+                align-items: end;
             }
 
             .hero h1 {
-                max-width: 720px;
-                margin: 1.4rem 0 1.25rem;
-                color: var(--ink);
-                font-size: clamp(2.7rem, 5.4vw, 5rem);
-                font-weight: 800;
-                letter-spacing: -.065em;
+                font-size: clamp(2.6rem, 6vw, 4.5rem);
                 line-height: 1.04;
             }
 
-            .hero h1 span { color: var(--blue); }
+            .hero-soft { color: var(--ibmp-heading-soft); }
 
-            .hero-description {
-                max-width: 600px;
-                color: var(--muted);
-                font-size: clamp(1rem, 1.3vw, 1.12rem);
-                line-height: 1.8;
+            .hero-text {
+                max-width: 460px;
+                color: var(--ibmp-body);
+                font-size: 1.05rem;
+                line-height: 1.7;
             }
 
             .hero-actions {
                 display: flex;
                 flex-wrap: wrap;
                 gap: .75rem;
-                margin-top: 2rem;
+                margin-top: 1.75rem;
             }
 
-            .hero-note {
-                display: flex;
-                align-items: center;
-                gap: .55rem;
-                margin-top: 1.6rem;
-                color: #778198;
-                font-size: .82rem;
+            /* ==========================================================
+               6. Product preview
+               ========================================================== */
+            .preview { margin: 3rem 0 0; }
+
+            .preview-frame {
+                padding: clamp(1rem, 3.5vw, 2.75rem);
+                border-radius: 24px;
+                background: var(--ibmp-surface);
             }
 
-            .hero-note i { color: #31a992; font-size: 1.05rem; }
-
-            .preview-wrap {
-                position: relative;
-                z-index: 1;
-                padding: 1.2rem 0 1.2rem 1rem;
-            }
-
-            .preview-glow {
-                position: absolute;
-                inset: 12% 0 3% 12%;
-                border-radius: 2rem;
-                background: linear-gradient(140deg, rgba(80, 110, 241, .24), rgba(69, 198, 176, .16));
-                filter: blur(28px);
-            }
-
-            .preview-card {
-                position: relative;
-                padding: 1.35rem;
-                border: 1px solid rgba(255, 255, 255, .1);
-                border-radius: 21px;
-                color: #f7f9ff;
-                background: linear-gradient(145deg, #1a263b, #101827);
-                box-shadow: var(--shadow);
-                transform: rotate(1.2deg);
-            }
-
-            .preview-topbar {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding-bottom: 1rem;
-                border-bottom: 1px solid rgba(255, 255, 255, .1);
-            }
-
-            .preview-dots { display: flex; gap: .3rem; }
-            .preview-dots span { width: 7px; height: 7px; border-radius: 50%; background: #58647b; }
-            .preview-dots span:first-child { background: #fb7185; }
-            .preview-dots span:nth-child(2) { background: #fbbf24; }
-            .preview-dots span:nth-child(3) { background: #45c6b0; }
-
-            .preview-label {
-                color: #aab5cb;
-                font-size: .71rem;
-                font-weight: 700;
-                letter-spacing: .08em;
-                text-transform: uppercase;
-            }
-
-            .preview-user {
-                width: 30px;
-                height: 30px;
+            .preview-window {
                 display: grid;
-                place-items: center;
-                border-radius: 50%;
-                color: #dce5ff;
-                background: #34446a;
-                font-size: .72rem;
-                font-weight: 800;
+                grid-template-columns: 200px minmax(0, 1fr);
+                overflow: hidden;
+                border: 1px solid var(--ibmp-line);
+                border-radius: 16px;
+                background: var(--ibmp-bg);
             }
 
-            .preview-heading {
+            /* Mini sidebar */
+            .mini-sidebar {
+                padding: 1.4rem 0 1.4rem .85rem;
+                background: var(--ibmp-surface);
+            }
+
+            .mini-brand {
                 display: flex;
-                align-items: flex-start;
-                justify-content: space-between;
-                gap: 1rem;
-                margin: 1.35rem 0 1rem;
+                align-items: center;
+                gap: .5rem;
+                margin: 0 .85rem 1.6rem .4rem;
+                font-size: .9rem;
+                font-weight: 600;
             }
 
-            .preview-heading h2 {
-                margin: 0;
-                color: #fff;
-                font-size: 1.12rem;
-                font-weight: 700;
-                letter-spacing: -.03em;
+            .mini-brand .brand-mark { width: 22px; height: 22px; border-radius: 6px; font-size: .7rem; }
+
+            .mini-nav { margin: 0; padding: 0; list-style: none; }
+
+            .mini-link {
+                display: flex;
+                align-items: center;
+                gap: .6rem;
+                margin: 0 .85rem .15rem 0;
+                padding: .6rem .8rem;
+                border-radius: 10px;
+                color: var(--ibmp-faint);
+                font-size: .85rem;
+                font-weight: 500;
             }
 
-            .preview-heading p {
+            .mini-link i { font-size: 1.05rem; }
+
+            /* Reusable curved "tab" for an active sidebar item.
+               The item turns white, loses its right gap, and two
+               inverted corners join it to the white content area.
+               The radial-gradients below are the only gradients allowed. */
+            .ibmp-tab-active {
+                position: relative;
+                margin-right: 0;
+                border-radius: 14px 0 0 14px;
+                color: var(--ibmp-accent);
+                background: var(--ibmp-bg);
+            }
+
+            .ibmp-tab-active::before,
+            .ibmp-tab-active::after {
+                position: absolute;
+                right: 0;
+                width: 14px;
+                height: 14px;
+                content: '';
+                pointer-events: none;
+            }
+
+            .ibmp-tab-active::before {
+                top: -14px;
+                background: radial-gradient(circle at 0 0, transparent 13.5px, var(--ibmp-bg) 14px);
+            }
+
+            .ibmp-tab-active::after {
+                bottom: -14px;
+                background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--ibmp-bg) 14px);
+            }
+
+            /* Main area */
+            .preview-main { padding: clamp(1.25rem, 3vw, 2.25rem); }
+
+            .preview-title {
+                font-size: 1.15rem;
+                font-weight: 600;
+                letter-spacing: -.02em;
+            }
+
+            .preview-subtitle {
+                margin-top: .2rem;
+                color: var(--ibmp-body);
+                font-size: .85rem;
+            }
+
+            .stat-strip {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                margin: 1.5rem 0 1.25rem;
+                padding: 1.1rem 0;
+                border-radius: 14px;
+                background: var(--ibmp-surface);
+            }
+
+            .stat { padding: 0 1.25rem; }
+            .stat + .stat { border-left: 1px solid var(--ibmp-line); }
+
+            .stat dt {
+                color: var(--ibmp-faint);
+                font-size: .75rem;
+                font-weight: 500;
+            }
+
+            .stat dd {
                 margin: .25rem 0 0;
-                color: #9aa8bf;
-                font-size: .78rem;
+                font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+                font-weight: 500;
+                letter-spacing: -.02em;
+                line-height: 1.1;
             }
 
-            .preview-status {
-                padding: .35rem .55rem;
-                border: 1px solid rgba(69, 198, 176, .25);
-                border-radius: 99px;
-                color: #79dfc9;
-                background: rgba(69, 198, 176, .1);
-                font-size: .65rem;
-                font-weight: 700;
-                white-space: nowrap;
-            }
-
-            .unit-stack { display: grid; gap: .65rem; }
+            .unit-rows { margin: 0; padding: 0; list-style: none; }
 
             .unit-row {
                 display: flex;
                 align-items: center;
-                gap: .75rem;
-                padding: .85rem;
-                border: 1px solid rgba(255, 255, 255, .08);
-                border-radius: 13px;
-                background: rgba(255, 255, 255, .045);
-            }
-
-            .unit-icon {
-                width: 38px;
-                height: 38px;
-                display: grid;
-                place-items: center;
-                border-radius: 11px;
-                color: #c8d3ff;
-                background: rgba(104, 130, 245, .17);
-                font-size: 1.15rem;
-            }
-
-            .unit-row:nth-child(2) .unit-icon {
-                color: #8de2d3;
-                background: rgba(69, 198, 176, .13);
-            }
-
-            .unit-info { flex: 1; min-width: 0; }
-            .unit-info strong { display: block; color: #f6f8ff; font-size: .83rem; }
-            .unit-info span { display: block; margin-top: .13rem; color: #98a5ba; font-size: .7rem; }
-            .unit-arrow { color: #8e9bb2; font-size: 1.1rem; }
-
-            .preview-footer {
-                display: flex;
-                align-items: center;
-                gap: .6rem;
-                margin-top: 1rem;
-                padding: .85rem .25rem 0;
-                color: #aab5cb;
-                font-size: .72rem;
-            }
-
-            .preview-footer i { color: #63d3bc; font-size: 1rem; }
-
-            .trust-strip {
-                border-top: 1px solid var(--line);
-                border-bottom: 1px solid var(--line);
-                background: rgba(255, 255, 255, .65);
-            }
-
-            .trust-inner {
-                display: flex;
-                align-items: center;
                 justify-content: space-between;
                 gap: 1rem;
-                padding: 1.25rem 0;
+                padding: .95rem .15rem;
+                border-top: 1px solid var(--ibmp-line);
             }
 
-            .trust-title {
-                color: #7b8599;
-                font-size: .72rem;
-                font-weight: 800;
-                letter-spacing: .1em;
-                text-transform: uppercase;
-            }
+            .unit-row:last-child { border-bottom: 1px solid var(--ibmp-line); }
 
-            .trust-items { display: flex; flex-wrap: wrap; gap: .6rem; }
+            .unit-row strong { display: block; font-size: .9rem; font-weight: 600; }
+            .unit-row span { display: block; color: var(--ibmp-body); font-size: .8rem; }
+            .unit-row i { color: var(--ibmp-accent); font-size: 1.1rem; }
 
-            .trust-chip {
-                display: inline-flex;
+            .preview-caption {
+                display: flex;
                 align-items: center;
-                gap: .45rem;
-                padding: .5rem .75rem;
-                border: 1px solid var(--line);
-                border-radius: 99px;
-                color: #4d5870;
-                background: var(--white);
-                font-size: .75rem;
-                font-weight: 700;
+                gap: .5rem;
+                margin-top: 1.1rem;
+                color: var(--ibmp-body);
+                font-size: .85rem;
             }
 
-            .trust-chip i { color: var(--blue); font-size: .95rem; }
+            .preview-caption i { color: var(--ibmp-body); font-size: 1.05rem; }
 
-            .section { padding: clamp(4rem, 7vw, 6.25rem) 0; }
+            /* ==========================================================
+               7. Focus strip
+               ========================================================== */
+            .focus-strip {
+                padding: clamp(2.5rem, 5vw, 3.75rem) 0;
+                border-top: 1px solid var(--ibmp-line);
+                border-bottom: 1px solid var(--ibmp-line);
+                background: var(--ibmp-surface);
+            }
+
+            .focus-line {
+                margin-top: 1rem;
+                color: var(--ibmp-faint);
+                font-size: clamp(1.75rem, 4.6vw, 3.5rem);
+                font-weight: 500;
+                letter-spacing: -.02em;
+                line-height: 1.1;
+            }
+
+            .focus-line .is-current { color: var(--ibmp-text); }
+
+            /* ==========================================================
+               8. Capabilities
+               ========================================================== */
+            .capabilities-grid {
+                display: grid;
+                grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+                gap: clamp(2.5rem, 6vw, 6rem);
+                align-items: start;
+            }
 
             .section-heading {
-                max-width: 670px;
-                margin: 0 auto 2.5rem;
-                text-align: center;
+                margin-top: 1.1rem;
+                font-size: clamp(2.1rem, 4vw, 3.25rem);
+                line-height: 1.06;
             }
 
-            .section-kicker {
-                color: var(--blue);
-                font-size: .73rem;
-                font-weight: 800;
-                letter-spacing: .12em;
-                text-transform: uppercase;
-            }
-
-            .section-heading h2 {
-                margin: .75rem 0;
-                font-size: clamp(2rem, 3.6vw, 3rem);
-                font-weight: 800;
-                letter-spacing: -.055em;
-            }
-
-            .section-heading p {
-                margin: 0;
-                color: var(--muted);
-                font-size: 1rem;
-                line-height: 1.75;
-            }
-
-            .capability-card {
-                height: 100%;
-                padding: 1.5rem;
-                border: 1px solid var(--line);
-                border-radius: 17px;
-                background: var(--white);
-                transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-            }
-
-            .capability-card:hover {
-                border-color: #d5dcf8;
-                box-shadow: 0 18px 42px rgba(24, 39, 75, .08);
-                transform: translateY(-4px);
-            }
-
-            .capability-icon {
-                width: 46px;
-                height: 46px;
-                display: grid;
-                place-items: center;
-                margin-bottom: 1.1rem;
-                border-radius: 13px;
-                color: var(--blue);
-                background: #eef1ff;
-                font-size: 1.35rem;
-            }
-
-            .capability-card:nth-child(2) .capability-icon { color: #1c9a86; background: #e8f8f4; }
-            .capability-card:nth-child(3) .capability-icon { color: #b27811; background: #fff6df; }
-            .capability-card:nth-child(4) .capability-icon { color: #a34db6; background: #f8eefa; }
-
-            .capability-card h3 {
-                margin: 0 0 .55rem;
-                font-size: 1.02rem;
-                font-weight: 800;
-                letter-spacing: -.025em;
-            }
-
-            .capability-card p {
-                margin: 0;
-                color: var(--muted);
-                font-size: .87rem;
+            .section-text {
+                max-width: 440px;
+                margin-top: 1.25rem;
+                color: var(--ibmp-body);
                 line-height: 1.7;
             }
 
-            .business-section { background: #fff; }
+            .cap-list { margin: 0; padding: 0; list-style: none; }
 
-            .business-card {
-                position: relative;
-                height: 100%;
-                overflow: hidden;
-                padding: 1.7rem;
-                border: 1px solid var(--line);
-                border-radius: 18px;
-                background: linear-gradient(145deg, #fff, #f8f9ff);
-            }
-
-            .business-card::after {
-                position: absolute;
-                right: -2.5rem;
-                bottom: -3rem;
-                width: 9rem;
-                height: 9rem;
-                border: 1px solid rgba(66, 99, 235, .11);
-                border-radius: 50%;
-                content: '';
-            }
-
-            .business-icon {
-                width: 54px;
-                height: 54px;
+            .cap-row {
                 display: grid;
-                place-items: center;
-                margin-bottom: 1.3rem;
-                border-radius: 16px;
-                color: #fff;
-                background: linear-gradient(145deg, #5877f2, #3855cf);
-                font-size: 1.5rem;
+                grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1.35fr);
+                gap: 1.25rem;
+                align-items: baseline;
+                padding: 1.6rem 0;
+                border-top: 1px solid var(--ibmp-line-soft);
             }
 
-            .business-card:nth-child(2) .business-icon {
-                background: linear-gradient(145deg, #42c8ae, #219980);
+            .cap-row:last-child { border-bottom: 1px solid var(--ibmp-line-soft); }
+
+            .cap-num {
+                color: var(--ibmp-faint);
+                font-size: .8rem;
+                font-weight: 500;
+                font-variant-numeric: tabular-nums;
             }
 
-            .business-card h3 {
-                margin: 0 0 .55rem;
-                font-size: 1.2rem;
-                font-weight: 800;
-                letter-spacing: -.035em;
+            .cap-row h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
+
+            .cap-row p { color: var(--ibmp-body); font-size: .92rem; line-height: 1.6; }
+
+            /* ==========================================================
+               9. Business units
+               ========================================================== */
+            .units-head {
+                display: grid;
+                grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+                gap: 3rem;
+                align-items: end;
+                margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
             }
 
-            .business-card p {
-                max-width: 410px;
-                margin: 0;
-                color: var(--muted);
-                font-size: .9rem;
-                line-height: 1.75;
+            .units-head .section-text { margin-top: 0; }
+
+            .unit-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 1rem;
             }
 
-            .business-tag {
-                display: inline-block;
-                margin-top: 1.35rem;
-                padding: .4rem .65rem;
-                border-radius: 7px;
-                color: #5263b8;
-                background: #eef1ff;
-                font-size: .68rem;
-                font-weight: 800;
-                letter-spacing: .06em;
-                text-transform: uppercase;
-            }
-
-            .roadmap {
+            .unit-tile {
+                min-height: 280px;
                 display: flex;
-                align-items: center;
+                flex-direction: column;
                 justify-content: space-between;
-                gap: 1.5rem;
-                margin-top: 1.25rem;
-                padding: 1.35rem 1.5rem;
-                border: 1px dashed #cbd2e0;
-                border-radius: 15px;
-                background: #f9fafc;
+                gap: 2.5rem;
+                padding: 1.75rem;
+                border-radius: 20px;
+                background: var(--ibmp-surface);
             }
 
-            .roadmap-copy { display: flex; align-items: center; gap: .9rem; }
-
-            .roadmap-icon {
-                width: 42px;
-                height: 42px;
-                display: grid;
-                place-items: center;
-                border-radius: 12px;
-                color: #66738a;
-                background: #edf0f5;
-                font-size: 1.2rem;
+            .unit-top {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 1rem;
             }
 
-            .roadmap h3 { margin: 0 0 .2rem; font-size: .9rem; font-weight: 800; }
-            .roadmap p { margin: 0; color: var(--muted); font-size: .8rem; }
+            .unit-meta {
+                display: flex;
+                align-items: baseline;
+                gap: .75rem;
+                color: var(--ibmp-accent);
+                font-size: .78rem;
+                font-weight: 500;
+            }
 
-            .roadmap-badge {
-                padding: .4rem .65rem;
-                border-radius: 99px;
-                color: #69758b;
-                background: #edf0f5;
-                font-size: .68rem;
-                font-weight: 800;
+            .unit-meta .cap-num { color: var(--ibmp-text); }
+
+            .unit-icon { color: var(--ibmp-dark); font-size: 1.5rem; line-height: 1; }
+
+            .unit-name {
+                font-family: var(--ibmp-serif);
+                font-size: clamp(2.25rem, 3.4vw, 2.75rem);
+                font-style: italic;
+                font-weight: 400;
+                letter-spacing: -.01em;
+                line-height: 1;
+            }
+
+            .unit-desc {
+                margin-top: .75rem;
+                color: var(--ibmp-body);
+                font-size: .92rem;
+                line-height: 1.6;
+            }
+
+            .unit-tile-future {
+                border: 1px dashed var(--ibmp-line);
+                background: var(--ibmp-bg);
+            }
+
+            .unit-tile-future .unit-name { color: var(--ibmp-faint); }
+
+            .unit-lead {
+                margin-top: .75rem;
+                font-size: .92rem;
+                font-weight: 500;
+            }
+
+            .unit-tile-future .unit-desc { margin-top: .2rem; }
+
+            .pill-tag {
+                padding: .3rem .7rem;
+                border: 1px solid var(--ibmp-tint);
+                border-radius: 999px;
+                color: var(--ibmp-accent);
+                background: var(--ibmp-tint);
+                font-size: .75rem;
+                font-weight: 500;
                 white-space: nowrap;
             }
 
-            .closing {
-                padding: 0 0 clamp(3rem, 6vw, 5rem);
-                background: #fff;
-            }
+            /* ==========================================================
+               10. Closing
+               ========================================================== */
+            .closing { padding: 0 0 clamp(4.5rem, 9vw, 8rem); }
 
-            .closing-panel {
-                position: relative;
-                overflow: hidden;
+            .closing-inner {
+                display: grid;
+                grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+                gap: 3rem;
+                align-items: end;
                 padding: clamp(2rem, 5vw, 3.5rem);
-                border-radius: 22px;
-                color: #fff;
-                background:
-                    radial-gradient(circle at 88% 20%, rgba(84, 121, 255, .35), transparent 19rem),
-                    linear-gradient(120deg, #17233a, #101827);
+                border-radius: 24px;
+                background: var(--ibmp-dark);
             }
 
-            .closing-panel h2 {
-                max-width: 620px;
-                margin: 0 0 .65rem;
-                color: #fff;
-                font-size: clamp(1.7rem, 3.2vw, 2.55rem);
-                font-weight: 800;
-                letter-spacing: -.05em;
+            .closing h2 {
+                color: var(--ibmp-bg);
+                font-size: clamp(2.3rem, 5vw, 4rem);
+                line-height: 1.04;
             }
 
-            .closing-panel p {
-                max-width: 580px;
-                margin: 0;
-                color: #b6c0d2;
+            .closing-text {
+                max-width: 440px;
+                color: var(--ibmp-on-dark);
                 line-height: 1.7;
             }
 
-            .closing-panel .btn-ibmp { margin-top: 1.4rem; }
+            .closing .btn-pill {
+                margin-top: 1.5rem;
+                border-color: var(--ibmp-bg);
+                color: var(--ibmp-dark);
+                background: var(--ibmp-bg);
+            }
 
+            .closing .btn-pill:hover {
+                border-color: var(--ibmp-surface);
+                color: var(--ibmp-dark);
+                background: var(--ibmp-surface);
+            }
+
+            .closing :focus-visible { outline-color: var(--ibmp-on-dark); }
+
+            /* ==========================================================
+               11. Footer
+               ========================================================== */
             .site-footer {
-                padding: 1.4rem 0;
-                border-top: 1px solid var(--line);
-                color: #7a8497;
-                background: #fff;
-                font-size: .78rem;
+                padding: 1.5rem 0;
+                border-top: 1px solid var(--ibmp-line);
+                color: var(--ibmp-faint);
+                background: var(--ibmp-bg);
+                font-size: .82rem;
             }
 
             .footer-inner {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 1rem;
+                gap: .5rem 1rem;
             }
 
-            .footer-brand { color: #3e4a60; font-weight: 800; }
+            .footer-brand { color: var(--ibmp-text); font-weight: 600; }
 
+            /* ==========================================================
+               12. Focus states
+               ========================================================== */
             :focus-visible {
-                outline: 3px solid rgba(66, 99, 235, .45);
+                outline: 3px solid var(--ibmp-focus);
                 outline-offset: 3px;
             }
 
+            /* ==========================================================
+               13. Responsive
+               ========================================================== */
+            @media (max-width: 991.98px) {
+                /* Poppins is wider: give the header nav room on tablets */
+                .header-inner { grid-template-columns: auto 1fr auto; }
+                .site-nav { justify-content: center; gap: 1.25rem; }
+
+                .hero-grid,
+                .capabilities-grid,
+                .units-head,
+                .closing-inner {
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 1.75rem;
+                }
+
+                .capabilities-grid { gap: 2.5rem; }
+
+                .cap-row {
+                    grid-template-columns: 3rem minmax(0, 1fr);
+                    row-gap: .4rem;
+                }
+
+                .cap-row p { grid-column: 2; }
+
+                .unit-grid { grid-template-columns: minmax(0, 1fr); }
+                .unit-tile { min-height: 230px; }
+            }
+
             @media (max-width: 767.98px) {
-                .header-inner { min-height: 72px; }
+                .header-inner { min-height: 68px; grid-template-columns: auto auto; justify-content: space-between; }
                 .site-nav { display: none; }
-                .brand-caption { display: none; }
-                .hero { padding-top: 3.5rem; }
-                .hero h1 { font-size: clamp(2.6rem, 12vw, 4rem); }
-                .preview-wrap { margin-top: 2.5rem; padding-left: 0; }
-                .preview-card { transform: none; }
-                .trust-inner { align-items: flex-start; flex-direction: column; }
-                .roadmap { align-items: flex-start; }
+                .header-actions { gap: .9rem; }
+
+                .preview-window { grid-template-columns: minmax(0, 1fr); }
+                .mini-sidebar { display: none; }
+
                 .footer-inner { align-items: flex-start; flex-direction: column; }
+            }
+
+            @media (max-width: 479.98px) {
+                .stat-strip { grid-template-columns: minmax(0, 1fr); padding: .25rem 0; }
+                .stat { padding: .85rem 1.1rem; }
+                .stat + .stat { border-left: 0; border-top: 1px solid var(--ibmp-line); }
+                .btn-pill-sm i { display: none; }
+            }
+
+            /* ==========================================================
+               14. Motion
+               ========================================================== */
+            @media (prefers-reduced-motion: no-preference) {
+                html { scroll-behavior: smooth; }
             }
 
             @media (prefers-reduced-motion: reduce) {
                 html { scroll-behavior: auto; }
                 *, *::before, *::after {
-                    transition-duration: .01ms !important;
-                    animation-duration: .01ms !important;
-                    animation-iteration-count: 1 !important;
+                    transition: none !important;
+                    animation: none !important;
                 }
             }
         </style>
     </head>
-    <body>
-        <div class="page-shell" id="top">
-            <header class="site-header">
-                <div class="container">
-                    <div class="header-inner">
-                        <a class="brand" href="#top" aria-label="IBMP home">
-                            <span class="brand-mark"><i class="ti ti-building-community" aria-hidden="true"></i></span>
-                            <span>
-                                <span class="brand-name">IBMP</span>
-                                <span class="brand-caption">INTEGRATED BUSINESS PLATFORM</span>
-                            </span>
-                        </a>
+    <body id="top">
+        {{-- 1. Header --}}
+        <header class="site-header">
+            <div class="container">
+                <div class="header-inner">
+                    <a class="brand" href="#top" aria-label="IBMP home">
+                        <span class="brand-mark" aria-hidden="true">I</span>
+                        <span>IBMP</span>
+                    </a>
 
-                        <nav class="site-nav" aria-label="Main navigation">
-                            <a href="#platform">Platform</a>
-                            <a href="#business-units">Business units</a>
-                            <a href="#capabilities">Capabilities</a>
-                        </nav>
+                    <nav class="site-nav" aria-label="Main navigation">
+                        <a href="#platform">Platform</a>
+                        <a href="#business-units">Business units</a>
+                        <a href="#capabilities">Capabilities</a>
+                    </nav>
 
-                        <div class="d-flex align-items-center gap-2">
-                            @auth
-                                <a class="btn-ibmp" href="{{ url('/dashboard') }}">
-                                    Open dashboard <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+                    <div class="header-actions">
+                        @auth
+                            <a class="btn-pill btn-pill-sm" href="{{ url('/dashboard') }}">
+                                Open dashboard <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                        @else
+                            @if (Route::has('login'))
+                                <a class="link-login" href="{{ route('login') }}">Log in</a>
+                            @endif
+                            @if (Route::has('register'))
+                                <a class="btn-pill btn-pill-sm" href="{{ route('register') }}">
+                                    Get started <i class="ti ti-arrow-right" aria-hidden="true"></i>
                                 </a>
-                            @else
-                                @if (Route::has('login'))
-                                    <a class="btn-ibmp btn-ibmp-outline d-none d-sm-inline-flex" href="{{ route('login') }}">Log in</a>
-                                @endif
-                                @if (Route::has('register'))
-                                    <a class="btn-ibmp" href="{{ route('register') }}">
-                                        Get started <i class="ti ti-arrow-right" aria-hidden="true"></i>
+                            @endif
+                        @endauth
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            {{-- 2. Hero + 3. Product preview --}}
+            <section class="hero" id="platform">
+                <div class="container">
+                    <p class="label"><span class="label-rule" aria-hidden="true"></span>Built for Alpha</p>
+
+                    <div class="hero-grid">
+                        <h1>One organization.<br><span class="hero-soft">Complete <em class="serif">visibility.</em></span></h1>
+
+                        <div>
+                            <p class="hero-text">
+                                Bring business units, customers, campaigns, finance, and day-to-day operations together in one connected management platform.
+                            </p>
+                            <div class="hero-actions">
+                                @auth
+                                    <a class="btn-pill" href="{{ url('/dashboard') }}">
+                                        Open dashboard <i class="ti ti-arrow-right" aria-hidden="true"></i>
                                     </a>
-                                @endif
-                            @endauth
-                        </div>
-                    </div>
-                </div>
-            </header>
-
-            <main>
-                <section class="hero" id="platform">
-                    <div class="container">
-                        <div class="row align-items-center g-5">
-                            <div class="col-lg-7">
-                                <div class="hero-copy">
-                                    <div class="eyebrow"><span class="eyebrow-dot"></span> Built for Alpha</div>
-                                    <h1>One organization.<br><span>Complete visibility.</span></h1>
-                                    <p class="hero-description">
-                                        Bring business units, customers, campaigns, finance, and day-to-day operations together in one connected management platform.
-                                    </p>
-                                    <div class="hero-actions">
-                                        @auth
-                                            <a class="btn-ibmp" href="{{ url('/dashboard') }}">
-                                                Go to your dashboard <i class="ti ti-arrow-right" aria-hidden="true"></i>
-                                            </a>
-                                        @else
-                                            @if (Route::has('login'))
-                                                <a class="btn-ibmp" href="{{ route('login') }}">
-                                                    Sign in to IBMP <i class="ti ti-arrow-right" aria-hidden="true"></i>
-                                                </a>
-                                            @endif
-                                        @endauth
-                                        <a class="btn-ibmp btn-ibmp-outline" href="#capabilities">
-                                            Explore the platform
+                                @else
+                                    @if (Route::has('login'))
+                                        <a class="btn-pill" href="{{ route('login') }}">
+                                            Sign in to IBMP <i class="ti ti-arrow-right" aria-hidden="true"></i>
                                         </a>
-                                    </div>
-                                    <div class="hero-note">
-                                        <i class="ti ti-circle-check" aria-hidden="true"></i>
-                                        One workspace for connected teams and workflows
-                                    </div>
-                                </div>
+                                    @endif
+                                @endauth
+                                <a class="btn-pill btn-pill-outline" href="#capabilities">Explore the platform</a>
                             </div>
+                        </div>
+                    </div>
 
-                            <div class="col-lg-5">
-                                <div class="preview-wrap" aria-label="Illustration of the IBMP workspace">
-                                    <div class="preview-glow"></div>
-                                    <div class="preview-card">
-                                        <div class="preview-topbar">
-                                            <div class="preview-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                                            <div class="preview-label">Alpha workspace</div>
-                                            <div class="preview-user" aria-hidden="true">A</div>
-                                        </div>
-                                        <div class="preview-heading">
+                    <figure class="preview" aria-label="Illustration of the IBMP workspace">
+                        <div class="preview-frame">
+                            <div class="preview-window">
+                                <div class="mini-sidebar" aria-hidden="true">
+                                    <div class="mini-brand"><span class="brand-mark">I</span> IBMP</div>
+                                    <ul class="mini-nav">
+                                        <li class="mini-link ibmp-tab-active"><i class="ti ti-layout-dashboard"></i> Overview</li>
+                                        <li class="mini-link"><i class="ti ti-school"></i> Courses</li>
+                                        <li class="mini-link"><i class="ti ti-heart-handshake"></i> Treatment</li>
+                                        <li class="mini-link"><i class="ti ti-speakerphone"></i> Campaigns</li>
+                                        <li class="mini-link"><i class="ti ti-wallet"></i> Finance</li>
+                                    </ul>
+                                </div>
+
+                                <div class="preview-main">
+                                    <p class="preview-title">Business overview</p>
+                                    <p class="preview-subtitle">Connected teams. Clearer decisions.</p>
+
+                                    {{-- Sample data: these figures are illustrative placeholders, not live metrics. --}}
+                                    <dl class="stat-strip">
+                                        <div class="stat"><dt>Open leads</dt><dd>184</dd></div>
+                                        <div class="stat"><dt>Enrollments</dt><dd>62</dd></div>
+                                        <div class="stat"><dt>Verified payments</dt><dd>91%</dd></div>
+                                    </dl>
+
+                                    <ul class="unit-rows">
+                                        <li class="unit-row">
                                             <div>
-                                                <h2>Business overview</h2>
-                                                <p>Connected teams. Clearer decisions.</p>
+                                                <strong>Courses</strong>
+                                                <span>Learning and course operations</span>
                                             </div>
-                                            <span class="preview-status">ONE PLATFORM</span>
-                                        </div>
-                                        <div class="unit-stack">
-                                            <div class="unit-row">
-                                                <span class="unit-icon"><i class="ti ti-school" aria-hidden="true"></i></span>
-                                                <span class="unit-info">
-                                                    <strong>Courses</strong>
-                                                    <span>Learning and course operations</span>
-                                                </span>
-                                                <i class="ti ti-arrow-up-right unit-arrow" aria-hidden="true"></i>
+                                            <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+                                        </li>
+                                        <li class="unit-row">
+                                            <div>
+                                                <strong>Treatment</strong>
+                                                <span>Care and treatment operations</span>
                                             </div>
-                                            <div class="unit-row">
-                                                <span class="unit-icon"><i class="ti ti-heart-handshake" aria-hidden="true"></i></span>
-                                                <span class="unit-info">
-                                                    <strong>Treatment</strong>
-                                                    <span>Care and treatment operations</span>
-                                                </span>
-                                                <i class="ti ti-arrow-up-right unit-arrow" aria-hidden="true"></i>
-                                            </div>
-                                        </div>
-                                        <div class="preview-footer">
-                                            <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
-                                            <span>Business units and workflows, brought together</span>
-                                        </div>
-                                    </div>
+                                            <i class="ti ti-arrow-up-right" aria-hidden="true"></i>
+                                        </li>
+                                    </ul>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </section>
-
-                <div class="trust-strip">
-                    <div class="container">
-                        <div class="trust-inner">
-                            <span class="trust-title">A connected view of the business</span>
-                            <div class="trust-items" aria-label="Platform focus areas">
-                                <span class="trust-chip"><i class="ti ti-speakerphone" aria-hidden="true"></i> Marketing</span>
-                                <span class="trust-chip"><i class="ti ti-users" aria-hidden="true"></i> Customers</span>
-                                <span class="trust-chip"><i class="ti ti-wallet" aria-hidden="true"></i> Finance</span>
-                                <span class="trust-chip"><i class="ti ti-chart-bar" aria-hidden="true"></i> Operations</span>
-                            </div>
-                        </div>
-                    </div>
+                        <figcaption class="preview-caption">
+                            <i class="ti ti-circle-check" aria-hidden="true"></i>
+                            One workspace for connected teams and workflows
+                        </figcaption>
+                    </figure>
                 </div>
+            </section>
 
-                <section class="section" id="capabilities">
-                    <div class="container">
-                        <div class="section-heading">
-                            <span class="section-kicker">One platform, connected work</span>
-                            <h2>Made to bring the moving parts together.</h2>
-                            <p>
+            {{-- 4. Focus strip --}}
+            <section class="focus-strip" aria-label="Platform focus areas">
+                <div class="container">
+                    <p class="label">A connected view of the business</p>
+                    <p class="focus-line">
+                        <span>Marketing</span> <span class="serif" aria-hidden="true">/</span> <span class="is-current">Customers</span> <span class="serif" aria-hidden="true">/</span> <span>Finance</span> <span class="serif" aria-hidden="true">/</span> <span>Operations</span>
+                    </p>
+                </div>
+            </section>
+
+            {{-- 5. Capabilities --}}
+            <section class="section" id="capabilities">
+                <div class="container">
+                    <div class="capabilities-grid">
+                        <div>
+                            <p class="label">One platform, connected work</p>
+                            <h2 class="section-heading">Made to bring the <em class="serif">moving parts</em> together.</h2>
+                            <p class="section-text">
                                 IBMP gives teams a shared foundation to manage their work, coordinate across departments, and give leadership a clearer view of operations.
                             </p>
                         </div>
 
-                        <div class="row g-3">
-                            <div class="col-sm-6 col-xl-3">
-                                <article class="capability-card">
-                                    <div class="capability-icon"><i class="ti ti-speakerphone" aria-hidden="true"></i></div>
-                                    <h3>Marketing and campaigns</h3>
-                                    <p>Coordinate campaigns and connect outreach with the inquiries and leads they generate.</p>
-                                </article>
-                            </div>
-                            <div class="col-sm-6 col-xl-3">
-                                <article class="capability-card">
-                                    <div class="capability-icon"><i class="ti ti-user-heart" aria-hidden="true"></i></div>
-                                    <h3>Customer journeys</h3>
-                                    <p>Keep customer information, inquiries, and sales workflows organized across teams.</p>
-                                </article>
-                            </div>
-                            <div class="col-sm-6 col-xl-3">
-                                <article class="capability-card">
-                                    <div class="capability-icon"><i class="ti ti-building-bank" aria-hidden="true"></i></div>
-                                    <h3>Finance and budgets</h3>
-                                    <p>Bring budgets, payments, and financial verification into a coordinated workflow.</p>
-                                </article>
-                            </div>
-                            <div class="col-sm-6 col-xl-3">
-                                <article class="capability-card">
-                                    <div class="capability-icon"><i class="ti ti-user-cog" aria-hidden="true"></i></div>
-                                    <h3>People and performance</h3>
-                                    <p>Support employee operations and make day-to-day activity easier to monitor.</p>
-                                </article>
-                            </div>
-                        </div>
+                        <ol class="cap-list">
+                            <li class="cap-row">
+                                <span class="cap-num">01</span>
+                                <h3>Marketing and campaigns</h3>
+                                <p>Connect outreach with the inquiries and leads it generates.</p>
+                            </li>
+                            <li class="cap-row">
+                                <span class="cap-num">02</span>
+                                <h3>Customer journeys</h3>
+                                <p>Keep customer information, inquiries, and sales workflows organized.</p>
+                            </li>
+                            <li class="cap-row">
+                                <span class="cap-num">03</span>
+                                <h3>Finance and budgets</h3>
+                                <p>Bring budgets, payments, and verification into one workflow.</p>
+                            </li>
+                            <li class="cap-row">
+                                <span class="cap-num">04</span>
+                                <h3>People and performance</h3>
+                                <p>Support employee operations and monitor day-to-day activity.</p>
+                            </li>
+                        </ol>
                     </div>
-                </section>
+                </div>
+            </section>
 
-                <section class="section business-section" id="business-units">
-                    <div class="container">
-                        <div class="section-heading">
-                            <span class="section-kicker">Designed for Alpha</span>
-                            <h2>Start with the business units that matter.</h2>
-                            <p>
-                                A shared platform for distinct operations, with room to expand as Alpha grows.
-                            </p>
+            {{-- 6. Business units --}}
+            <section class="section pt-0" id="business-units">
+                <div class="container">
+                    <div class="units-head">
+                        <div>
+                            <p class="label">Designed for Alpha</p>
+                            <h2 class="section-heading">Start with the business units that matter.</h2>
                         </div>
-
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <article class="business-card">
-                                    <div class="business-icon"><i class="ti ti-school" aria-hidden="true"></i></div>
-                                    <h3>Courses</h3>
-                                    <p>Manage course activity and connect learning operations with customers, teams, and business workflows.</p>
-                                    <span class="business-tag">Initial business unit</span>
-                                </article>
-                            </div>
-                            <div class="col-md-6">
-                                <article class="business-card">
-                                    <div class="business-icon"><i class="ti ti-heart-handshake" aria-hidden="true"></i></div>
-                                    <h3>Treatment</h3>
-                                    <p>Bring treatment operations and customer information into the same coordinated business environment.</p>
-                                    <span class="business-tag">Initial business unit</span>
-                                </article>
-                            </div>
-                        </div>
-
-                        <div class="roadmap">
-                            <div class="roadmap-copy">
-                                <span class="roadmap-icon"><i class="ti ti-route" aria-hidden="true"></i></span>
-                                <div>
-                                    <h3>Built with a path to grow</h3>
-                                    <p>Consultancy management is planned for a future phase.</p>
-                                </div>
-                            </div>
-                            <span class="roadmap-badge">Future phase</span>
-                        </div>
+                        <p class="section-text">
+                            A shared platform for distinct operations, with room to expand as Alpha grows.
+                        </p>
                     </div>
-                </section>
 
-                <section class="closing">
-                    <div class="container">
-                        <div class="closing-panel">
-                            <h2>Bring your teams into one view.</h2>
-                            <p>
+                    <div class="unit-grid">
+                        <article class="unit-tile">
+                            <div class="unit-top">
+                                <span class="unit-meta"><span class="cap-num">01</span> Initial business unit</span>
+                                <i class="ti ti-school unit-icon" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h3 class="unit-name">Courses</h3>
+                                <p class="unit-desc">Connect course activity with customers, teams, and workflows.</p>
+                            </div>
+                        </article>
+
+                        <article class="unit-tile">
+                            <div class="unit-top">
+                                <span class="unit-meta"><span class="cap-num">02</span> Initial business unit</span>
+                                <i class="ti ti-heart-handshake unit-icon" aria-hidden="true"></i>
+                            </div>
+                            <div>
+                                <h3 class="unit-name">Treatment</h3>
+                                <p class="unit-desc">Bring treatment operations and customer information together.</p>
+                            </div>
+                        </article>
+
+                        <article class="unit-tile unit-tile-future">
+                            <div class="unit-top">
+                                <span class="unit-meta"><span class="cap-num">03</span></span>
+                                <span class="pill-tag">Future phase</span>
+                            </div>
+                            <div>
+                                <h3 class="unit-name">Consultancy</h3>
+                                <p class="unit-lead">Built with a path to grow.</p>
+                                <p class="unit-desc">Consultancy management is planned for a future phase.</p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            {{-- 7. Closing --}}
+            <section class="closing" aria-labelledby="closing-heading">
+                <div class="container">
+                    <div class="closing-inner">
+                        <h2 id="closing-heading">Bring your teams into <em class="serif">one view.</em></h2>
+                        <div>
+                            <p class="closing-text">
                                 IBMP is the foundation for more connected operations across Alpha, from business units and customers to finance and reporting.
                             </p>
                             @auth
-                                <a class="btn-ibmp" href="{{ url('/dashboard') }}">
+                                <a class="btn-pill" href="{{ url('/dashboard') }}">
                                     Open dashboard <i class="ti ti-arrow-right" aria-hidden="true"></i>
                                 </a>
                             @else
                                 @if (Route::has('login'))
-                                    <a class="btn-ibmp" href="{{ route('login') }}">
+                                    <a class="btn-pill" href="{{ route('login') }}">
                                         Sign in to IBMP <i class="ti ti-arrow-right" aria-hidden="true"></i>
                                     </a>
                                 @endif
                             @endauth
                         </div>
                     </div>
-                </section>
-            </main>
-
-            <footer class="site-footer">
-                <div class="container">
-                    <div class="footer-inner">
-                        <span class="footer-brand">IBMP <span class="fw-normal">| Integrated Business Management Platform</span></span>
-                        <span>Developed for Alpha</span>
-                    </div>
                 </div>
-            </footer>
-        </div>
+            </section>
+        </main>
+
+        {{-- 8. Footer --}}
+        <footer class="site-footer">
+            <div class="container">
+                <div class="footer-inner">
+                    <span><span class="footer-brand">IBMP</span> | Integrated Business Management Platform</span>
+                    <span>Developed for Alpha</span>
+                </div>
+            </div>
+        </footer>
     </body>
 </html>
