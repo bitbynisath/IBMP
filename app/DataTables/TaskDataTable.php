@@ -3,7 +3,6 @@
 namespace App\DataTables;
 
 use App\Models\Task;
-use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
 use Yajra\DataTables\EloquentDataTable;
@@ -77,17 +76,6 @@ class TaskDataTable
             ->addTableClass('table-hover align-middle w-100')
             ->columns($this->getColumns())
             ->minifiedAjax(route('tasks.data'));
-    }
-
-    public function render(string $view): View|JsonResponse
-    {
-        if (request()->ajax()) {
-            return $this->ajax();
-        }
-
-        return view($view, [
-            'dataTable' => $this->html(),
-        ]);
     }
 
     /**
