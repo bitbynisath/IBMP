@@ -12,9 +12,18 @@ use Illuminate\Support\Str;
 
 class TaskController extends Controller
 {
-    public function index(TaskDataTable $dataTable): mixed
+    /** @return mixed */
+    public function index(TaskDataTable $dataTable)
     {
-        return $dataTable->render('tasks.index');
+        $dataTable = $dataTable->html();
+
+        return view('tasks.index', compact('dataTable'));
+    }
+
+    /** @return JsonResponse */
+    public function data(Request $request, TaskDataTable $dataTable): JsonResponse
+    {
+        return $dataTable->ajax();
     }
 
     public function store(Request $request): JsonResponse
