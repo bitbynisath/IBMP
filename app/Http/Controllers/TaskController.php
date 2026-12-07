@@ -15,7 +15,9 @@ class TaskController extends Controller
     /** @return mixed */
     public function index(TaskDataTable $dataTable)
     {
-        return $dataTable->render('tasks.index');
+        $dataTable = $dataTable->html();
+
+        return view('tasks.index', compact('dataTable'));
     }
 
     /** @return JsonResponse */
