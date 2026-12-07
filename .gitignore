@@ -41,3 +41,6 @@ _ide_helper_models.php
 # User-uploaded task images (created at runtime by the task controllers)
 /public/Images/tasks
 /public/images/tasks
+
+# Brand images
+/public/images/brand
