@@ -76,7 +76,7 @@ class TaskDataTable
             ->setTableId('tasks-table')
             ->addTableClass('table-hover align-middle w-100')
             ->columns($this->getColumns())
-            ->minifiedAjax();
+            ->minifiedAjax(route('tasks.data'));
     }
 
     public function render(string $view): View|JsonResponse
