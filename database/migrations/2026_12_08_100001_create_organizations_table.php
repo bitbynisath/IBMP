@@ -28,6 +28,10 @@ return new class extends Migration
             $table->foreignId('updated_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestamps();
         });
+
+        Schema::table('users', function (Blueprint $table) {
+            $table->foreign('organization_id')->references('id')->on('organizations')->restrictOnDelete();
+        });
     }
 
     /**
@@ -35,6 +39,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropForeign(['organization_id']);
+        });
+
         Schema::dropIfExists('organizations');
     }
 };

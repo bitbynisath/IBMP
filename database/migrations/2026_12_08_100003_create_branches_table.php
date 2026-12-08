@@ -30,6 +30,10 @@ return new class extends Migration
 
             $table->unique(['business_unit_id', 'name', 'city']);
         });
+
+        Schema::table('permissions', function (Blueprint $table) {
+            $table->foreign('scope_branch_id')->references('id')->on('branches')->restrictOnDelete();
+        });
     }
 
     /**
@@ -37,6 +41,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('permissions', function (Blueprint $table) {
+            $table->dropForeign(['scope_branch_id']);
+        });
+
         Schema::dropIfExists('branches');
     }
 };
