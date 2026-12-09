@@ -20,8 +20,7 @@ return new class extends Migration
             $table->decimal('amount', 15, 2);
             $table->string('currency', 3)->default('LKR'); // LKR, USD
             $table->date('spent_on');
-            // TODO: add ->constrained('attachments')->restrictOnDelete() when Attachments module is connected
-            $table->foreignId('receipt_attachment_id')->nullable()->index();
+            $table->foreignId('receipt_attachment_id')->nullable()->constrained('attachments')->restrictOnDelete();
             $table->foreignId('recorded_by')->constrained('users')->restrictOnDelete();
             $table->timestamp('created_at')->nullable()->useCurrent();
         });

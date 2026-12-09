@@ -9,13 +9,12 @@ class CampaignHealth extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     protected $fillable = [
         'campaign_id',
         'status',
         'expected_pct',
         'actual_pct',
+        'days_remaining',
         'reason',
         'evaluated_at',
     ];
@@ -25,6 +24,7 @@ class CampaignHealth extends Model
         return [
             'expected_pct' => 'decimal:2',
             'actual_pct' => 'decimal:2',
+            'days_remaining' => 'integer',
             'evaluated_at' => 'datetime',
         ];
     }

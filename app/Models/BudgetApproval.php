@@ -10,13 +10,12 @@ class BudgetApproval extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     protected $fillable = [
         'budget_request_id',
         'level',
         'approver_id',
         'decision',
+        'approved_amount',
         'comment',
         'decided_at',
     ];
@@ -25,6 +24,7 @@ class BudgetApproval extends Model
     {
         return [
             'level' => 'integer',
+            'approved_amount' => 'decimal:2',
             'decided_at' => 'datetime',
         ];
     }

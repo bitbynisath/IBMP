@@ -16,6 +16,7 @@ class Forecast extends Model
         'target',
         'current_value',
         'assumption_rate',
+        'assumption_source',
         'days_remaining',
     ];
 

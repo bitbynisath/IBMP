@@ -18,6 +18,7 @@ return new class extends Migration
             $table->decimal('target', 15, 2);
             $table->decimal('current_value', 15, 2);
             $table->decimal('assumption_rate', 6, 3);
+            $table->string('assumption_source', 20); // Historical, Industry, Manual
             $table->integer('days_remaining');
             $table->timestamp('created_at')->nullable()->useCurrent();
         });

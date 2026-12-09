@@ -20,8 +20,7 @@ return new class extends Migration
             $table->string('currency', 3)->default('LKR'); // LKR, USD
             $table->string('purpose', 255);
             $table->date('date_required');
-            // TODO: add ->constrained('attachments')->restrictOnDelete() when Attachments module is connected
-            $table->foreignId('quotation_attachment_id')->nullable()->index();
+            $table->foreignId('quotation_attachment_id')->nullable()->constrained('attachments')->restrictOnDelete();
             $table->foreignId('requested_by')->constrained('users')->restrictOnDelete();
             $table->string('status', 20)->default('Draft'); // Draft, Submitted, Approved L1, Approved L2, Rejected, Released
             $table->timestamps();

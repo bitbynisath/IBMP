@@ -18,8 +18,7 @@ return new class extends Migration
             $table->date('release_date');
             $table->string('payment_method', 20); // Bank Transfer, Cheque, Cash, Card
             $table->string('reference_no', 100)->nullable();
-            // TODO: add ->constrained('attachments')->restrictOnDelete() when Attachments module is connected
-            $table->foreignId('proof_attachment_id')->nullable()->index();
+            $table->foreignId('proof_attachment_id')->nullable()->constrained('attachments')->restrictOnDelete();
             $table->foreignId('finance_officer_id')->constrained('users')->restrictOnDelete();
             $table->string('notes', 255)->nullable();
             $table->string('reconciliation_status', 20)->default('Pending'); // Pending, Reconciled

@@ -24,6 +24,8 @@ return new class extends Migration
             $table->integer('qualified_leads')->default(0);
             $table->integer('conversions')->default(0);
             $table->decimal('revenue', 15, 2)->default(0);
+            $table->foreignId('recorded_by')->nullable()->constrained('users')->restrictOnDelete();
+            $table->timestamps();
         });
     }
 

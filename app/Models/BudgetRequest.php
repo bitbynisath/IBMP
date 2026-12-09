@@ -36,6 +36,11 @@ class BudgetRequest extends Model
         return $this->belongsTo(User::class, 'requested_by');
     }
 
+    public function quotationAttachment(): BelongsTo
+    {
+        return $this->belongsTo(Attachment::class, 'quotation_attachment_id');
+    }
+
     public function approvals(): HasMany
     {
         return $this->hasMany(BudgetApproval::class);

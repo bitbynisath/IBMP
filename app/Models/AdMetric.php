@@ -4,12 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AdMetric extends Model
 {
     use HasFactory;
-
-    public $timestamps = false;
 
     protected $fillable = [
         'ad_id',
@@ -22,6 +21,7 @@ class AdMetric extends Model
         'qualified_leads',
         'conversions',
         'revenue',
+        'recorded_by',
     ];
 
     protected function casts(): array
@@ -37,5 +37,10 @@ class AdMetric extends Model
             'conversions' => 'integer',
             'revenue' => 'decimal:2',
         ];
+    }
+
+    public function recorder(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
     }
 }

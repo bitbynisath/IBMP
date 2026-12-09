@@ -13,6 +13,7 @@ class MarketingPlan extends Model
     protected $fillable = [
         'business_item_id',
         'name',
+        'objective',
         'period_start',
         'period_end',
         'lead_to_qualified_rate',
@@ -24,6 +25,7 @@ class MarketingPlan extends Model
         'expected_cpl',
         'testing_reserve',
         'status',
+        'version',
         'approved_by',
         'approved_at',
         'approval_comment',
@@ -41,6 +43,7 @@ class MarketingPlan extends Model
             'target_revenue' => 'decimal:2',
             'expected_cpl' => 'decimal:2',
             'testing_reserve' => 'decimal:2',
+            'version' => 'integer',
             'approved_at' => 'datetime',
         ];
     }

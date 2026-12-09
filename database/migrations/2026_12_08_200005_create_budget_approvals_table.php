@@ -17,8 +17,10 @@ return new class extends Migration
             $table->integer('level'); // 1 = L1, 2 = L2
             $table->foreignId('approver_id')->constrained('users')->restrictOnDelete();
             $table->string('decision', 20); // Approved, Rejected, Returned
+            $table->decimal('approved_amount', 15, 2)->nullable();
             $table->string('comment', 255)->nullable();
             $table->timestamp('decided_at')->nullable();
+            $table->timestamps();
         });
     }
 

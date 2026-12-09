@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('status', 20); // Matched, Disputed
             $table->foreignId('reconciled_by')->constrained('users')->restrictOnDelete();
             $table->timestamp('reconciled_at')->nullable();
+            $table->timestamps();
         });
     }
 

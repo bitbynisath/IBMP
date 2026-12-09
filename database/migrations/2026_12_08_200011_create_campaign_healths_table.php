@@ -18,8 +18,10 @@ return new class extends Migration
             $table->string('status', 20); // On Track, At Risk, Off Track
             $table->decimal('expected_pct', 6, 2);
             $table->decimal('actual_pct', 6, 2);
+            $table->integer('days_remaining');
             $table->string('reason', 255)->nullable();
             $table->timestamp('evaluated_at')->useCurrent();
+            $table->timestamps();
         });
     }
 

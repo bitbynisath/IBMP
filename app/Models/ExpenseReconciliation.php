@@ -10,8 +10,6 @@ class ExpenseReconciliation extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     protected $fillable = [
         'finance_release_id',
         'marketing_expense_id',

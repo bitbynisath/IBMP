@@ -37,6 +37,11 @@ class MarketingExpense extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
+    public function receiptAttachment(): BelongsTo
+    {
+        return $this->belongsTo(Attachment::class, 'receipt_attachment_id');
+    }
+
     public function reconciliations(): HasMany
     {
         return $this->hasMany(ExpenseReconciliation::class);

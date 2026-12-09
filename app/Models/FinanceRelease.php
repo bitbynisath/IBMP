@@ -43,6 +43,11 @@ class FinanceRelease extends Model
         return $this->belongsTo(User::class, 'finance_officer_id');
     }
 
+    public function proofAttachment(): BelongsTo
+    {
+        return $this->belongsTo(Attachment::class, 'proof_attachment_id');
+    }
+
     public function reconciliations(): HasMany
     {
         return $this->hasMany(ExpenseReconciliation::class);
