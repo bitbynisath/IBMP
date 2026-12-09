@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('expense_reconciliations', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('finance_release_id')->constrained('finance_releases')->restrictOnDelete();
+            $table->foreignId('marketing_expense_id')->constrained('marketing_expenses')->restrictOnDelete();
+            $table->string('status', 20); // Matched, Disputed
+            $table->foreignId('reconciled_by')->constrained('users')->restrictOnDelete();
+            $table->timestamp('reconciled_at')->nullable();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('expense_reconciliations');
+    }
+};
