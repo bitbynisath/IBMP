@@ -52,3 +52,4 @@ _ide_helper_models.php
 # Local agent rules / project memory (never commit)
 /.agents
 /CLAUDE.local.md
+/.agents
