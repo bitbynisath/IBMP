@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('action', 50);
             $table->string('module', 50);
             $table->string('record_type', 50);
-            $table->unsignedBigInteger('record_id')->nullable();
+            $table->foreignId('record_id')->nullable();
             $table->json('previous_value')->nullable();
             $table->json('new_value')->nullable();
             $table->string('reason', 255)->nullable();

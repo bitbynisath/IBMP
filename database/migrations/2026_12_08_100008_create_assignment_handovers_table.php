@@ -16,9 +16,10 @@ return new class extends Migration
             $table->foreignId('from_assignment_id')->constrained('position_assignments')->restrictOnDelete();
             $table->foreignId('to_user_id')->nullable()->constrained('users')->restrictOnDelete();
             $table->enum('item_type', ['lead', 'follow_up', 'case', 'booking']);
-            $table->unsignedBigInteger('item_id');
+            $table->foreignId('item_id');
             $table->foreignId('done_by')->constrained('users')->restrictOnDelete();
             $table->timestamp('handed_at');
+            $table->timestamps();
         });
     }
 

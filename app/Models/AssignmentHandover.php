@@ -10,8 +10,6 @@ class AssignmentHandover extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     protected $fillable = [
         'from_assignment_id',
         'to_user_id',
@@ -20,6 +18,13 @@ class AssignmentHandover extends Model
         'done_by',
         'handed_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'handed_at' => 'datetime',
+        ];
+    }
 
     public function fromAssignment(): BelongsTo
     {
