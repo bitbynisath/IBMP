@@ -20,7 +20,7 @@ return new class extends Migration
             $table->foreignId('record_id')->nullable();
             $table->string('previous_value')->nullable();
             $table->string('new_value')->nullable();
-            $table->string('reason', 255)->nullable();
+            $table->string('reason', 750)->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->timestamp('created_at')->useCurrent();
 
