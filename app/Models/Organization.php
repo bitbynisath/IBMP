@@ -17,6 +17,7 @@ class Organization extends Model
         'code',
         'name',
         'registration_no',
+        'founded_by',
         'address',
         'phone',
         'email',

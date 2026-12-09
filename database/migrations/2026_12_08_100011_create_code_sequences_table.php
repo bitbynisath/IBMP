@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('record_type', 30)->unique();
             $table->string('prefix', 20);
-            $table->unsignedTinyInteger('number_length')->default(3);
-            $table->unsignedInteger('last_number')->default(0);
+            $table->integer('number_length')->default(3);
+            $table->integer('last_number')->default(0);
             $table->timestamps();
         });
     }

@@ -15,10 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('name', 100)->unique();
         });
-
-        Schema::table('permissions', function (Blueprint $table) {
-            $table->foreign('category_id')->references('id')->on('permission_categories')->restrictOnDelete();
-        });
     }
 
     /**
@@ -26,10 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('permissions', function (Blueprint $table) {
-            $table->dropForeign(['category_id']);
-        });
-
         Schema::dropIfExists('permission_categories');
     }
 };
