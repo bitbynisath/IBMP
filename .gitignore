@@ -44,6 +44,10 @@ _ide_helper_models.php
 
 # Brand images
 /public/images/brand
+/public/images/brand/alpha-shield.png
+/public/images/brand/alpha-logo-full.png
+/public/images/brand/favicon-32.png
+/public/images/brand/apple-touch-icon.png
 
 # Local agent rules / project memory (never commit)
 /.agents

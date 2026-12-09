@@ -8,6 +8,9 @@
 
         <title>{{ config('app.name', 'IBMP') }} | Integrated Business Management Platform</title>
 
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32.png') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/brand/apple-touch-icon.png') }}">
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -163,6 +166,17 @@
                 letter-spacing: -.02em;
             }
 
+            .brand-logo { height: 36px; width: auto; flex-shrink: 0; }
+            .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+            .brand-caption {
+                color: var(--ibmp-faint);
+                font-size: .7rem;
+                font-weight: 400;
+                letter-spacing: 0;
+                white-space: nowrap;
+            }
+
+            /* Still used by the mini sidebar in the product preview */
             .brand-mark {
                 width: 28px;
                 height: 28px;
@@ -614,7 +628,6 @@
             }
 
             .footer-brand { color: var(--ibmp-text); font-weight: 600; }
-
             /* ==========================================================
                12. Focus states
                ========================================================== */
@@ -692,8 +705,11 @@
             <div class="container">
                 <div class="header-inner">
                     <a class="brand" href="#top" aria-label="IBMP home">
-                        <span class="brand-mark" aria-hidden="true">I</span>
-                        <span>IBMP</span>
+                        <img src="{{ asset('images/brand/alpha-shield.png') }}" alt="Alpha Health Group" class="brand-logo">
+                        <span class="brand-text">
+                            <span>IBMP</span>
+                            <span class="brand-caption">Alpha Health Group</span>
+                        </span>
                     </a>
 
                     <nav class="site-nav" aria-label="Main navigation">
