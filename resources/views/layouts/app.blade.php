@@ -7,6 +7,9 @@
 
         <title>@yield('title', config('app.name', 'Laravel'))</title>
 
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32.png') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/brand/apple-touch-icon.png') }}">
+
         <!-- Bootstrap CSS -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
         <!-- Tabler Icons -->
@@ -219,17 +222,15 @@
             }
             .sidebar-brand:hover { color: var(--ibmp-text); }
 
-            .sidebar-brand-icon {
-                width: 34px;
-                height: 34px;
-                display: grid;
-                place-items: center;
-                flex-shrink: 0;
-                border-radius: 10px;
-                color: var(--ibmp-bg);
-                background: var(--ibmp-accent);
-                font-size: 1rem;
-                line-height: 1;
+            .sidebar-brand-logo { height: 34px; width: auto; flex-shrink: 0; }
+            .sidebar-brand-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+            .sidebar-brand-name { color: var(--ibmp-text); }
+            .sidebar-brand-caption {
+                color: var(--ibmp-faint);
+                font-size: .68rem;
+                font-weight: 400;
+                letter-spacing: 0;
+                white-space: nowrap;
             }
 
             /* Search menu (filter) */

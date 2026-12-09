@@ -11,8 +11,11 @@
 @endphp
 
 <a href="{{ route('dashboard') }}" class="sidebar-brand">
-    <span class="sidebar-brand-icon" aria-hidden="true">I</span>
-    <span>IBMP</span>
+    <img src="{{ asset('images/brand/alpha-shield.png') }}" alt="Alpha Health Group" class="sidebar-brand-logo">
+    <span class="sidebar-brand-text">
+        <span class="sidebar-brand-name">IBMP</span>
+        <span class="sidebar-brand-caption">Alpha Health Group</span>
+    </span>
 </a>
 
 <div class="sidebar-search" role="search">
