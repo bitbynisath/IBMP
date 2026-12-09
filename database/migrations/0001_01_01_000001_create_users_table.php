@@ -18,7 +18,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->string('employee_code', 30)->nullable()->unique();
-            $table->foreignId('organization_id')->nullable();
+            $table->foreignId('organization_id')->nullable()->constrained('organizations')->restrictOnDelete();
             $table->date('join_date')->nullable();
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->timestamp('last_login_at')->nullable();
@@ -42,6 +42,11 @@ return new class extends Migration
             $table->longText('payload');
             $table->integer('last_activity')->index();
         });
+
+        Schema::table('organizations', function (Blueprint $table) {
+            $table->foreign('created_by')->references('id')->on('users')->restrictOnDelete();
+            $table->foreign('updated_by')->references('id')->on('users')->restrictOnDelete();
+        });
     }
 
     /**
@@ -49,6 +54,11 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('organizations', function (Blueprint $table) {
+            $table->dropForeign(['created_by']);
+            $table->dropForeign(['updated_by']);
+        });
+
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');

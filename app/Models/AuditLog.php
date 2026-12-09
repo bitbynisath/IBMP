@@ -24,14 +24,6 @@ class AuditLog extends Model
         'ip_address',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'previous_value' => 'array',
-            'new_value' => 'array',
-        ];
-    }
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('branch_id')->nullable()->constrained('branches')->restrictOnDelete();
             $table->string('code', 30)->unique();
             $table->string('title', 150);
-            $table->unsignedInteger('headcount')->default(1);
+            $table->integer('headcount')->default(1);
             $table->foreignId('reports_to_position_id')->nullable()->constrained('positions')->restrictOnDelete();
             $table->string('description', 255)->nullable();
             $table->enum('status', ['active', 'inactive'])->default('active');

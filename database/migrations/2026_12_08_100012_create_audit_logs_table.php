@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('module', 50);
             $table->string('record_type', 50);
             $table->foreignId('record_id')->nullable();
-            $table->json('previous_value')->nullable();
-            $table->json('new_value')->nullable();
+            $table->string('previous_value')->nullable();
+            $table->string('new_value')->nullable();
             $table->string('reason', 255)->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->timestamp('created_at')->useCurrent();
