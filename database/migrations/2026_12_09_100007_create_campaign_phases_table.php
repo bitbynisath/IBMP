@@ -1,0 +1,33 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('campaign_phases', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('campaign_id')->constrained('campaigns')->restrictOnDelete();
+            $table->string('phase_type', 30); // Teaser, Launch, Sustain, Retargeting, Last Call
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->decimal('budget', 15, 2)->nullable();
+            $table->integer('target_leads')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('campaign_phases');
+    }
+};

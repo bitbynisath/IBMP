@@ -44,3 +44,6 @@ _ide_helper_models.php
 
 # Brand images
 /public/images/brand
+
+# Local agent memory and rules
+/.agents
