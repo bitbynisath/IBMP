@@ -1,11 +1,11 @@
 <?php
 
 namespace App\Models;
-
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -14,37 +14,78 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'email',
         'password',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Marketing Finance Relationships
+    |--------------------------------------------------------------------------
+    */
+
+    public function budgetRequests(): HasMany
+    {
+        return $this->hasMany(BudgetRequest::class, 'created_by');
+    }
+
+    public function reviewedBudgetRequests(): HasMany
+    {
+        return $this->hasMany(BudgetRequest::class, 'reviewed_by');
+    }
+
+    public function approvedBudgetRequests(): HasMany
+    {
+        return $this->hasMany(BudgetRequest::class, 'approved_by');
+    }
+
+    public function budgetApprovals(): HasMany
+    {
+        return $this->hasMany(BudgetApproval::class, 'reviewer_id');
+    }
+
+    public function financeReleases(): HasMany
+    {
+        return $this->hasMany(FinanceRelease::class, 'released_by');
+    }
+
+    public function marketingExpenses(): HasMany
+    {
+        return $this->hasMany(MarketingExpense::class, 'recorded_by');
+    }
+
+    public function expenseReconciliations(): HasMany
+    {
+        return $this->hasMany(ExpenseReconciliation::class, 'reconciled_by');
+    }
+
+    public function reportedDiscrepancies(): HasMany
+    {
+        return $this->hasMany(ReconciliationDiscrepancy::class, 'reported_by');
+    }
+
+    public function resolvedDiscrepancies(): HasMany
+    {
+        return $this->hasMany(ReconciliationDiscrepancy::class, 'resolved_by');
+    }
+
+    public function generatedCampaignFinancialSummaries(): HasMany
+    {
+        return $this->hasMany(CampaignFinancialSummary::class, 'generated_by');
     }
 }
