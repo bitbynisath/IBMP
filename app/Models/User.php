@@ -19,6 +19,13 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'employee_code',
+        'organization_id',
+        'join_date',
+        'status',
+        'last_login_at',
+        'created_by',
+        'updated_by',
     ];
 
     protected $hidden = [
