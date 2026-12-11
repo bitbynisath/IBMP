@@ -7,6 +7,9 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32.png') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/brand/apple-touch-icon.png') }}">
+
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -77,29 +80,29 @@
 
             .auth-brand {
                 display: inline-flex;
+                flex-direction: column;
                 align-items: center;
                 align-self: center;
-                gap: .6rem;
                 margin-bottom: 1.75rem;
-                color: var(--ibmp-text);
-                font-size: 1.05rem;
-                font-weight: 600;
-                letter-spacing: -.02em;
+                text-align: center;
                 text-decoration: none;
             }
 
-            .auth-brand:hover { color: var(--ibmp-text); }
+            .auth-brand-logo { height: 56px; width: auto; margin-bottom: .6rem; }
 
-            .auth-brand-mark {
-                width: 32px;
-                height: 32px;
-                display: grid;
-                place-items: center;
-                border-radius: 9px;
-                color: var(--ibmp-bg);
-                background: var(--ibmp-accent);
-                font-size: .95rem;
-                line-height: 1;
+            .auth-brand-name {
+                color: var(--ibmp-text);
+                font-size: 1.15rem;
+                font-weight: 500;
+                letter-spacing: -.02em;
+                line-height: 1.2;
+            }
+
+            .auth-brand-caption {
+                margin-top: .15rem;
+                color: var(--ibmp-faint);
+                font-size: .75rem;
+                line-height: 1.3;
             }
 
             .auth-footer {
@@ -354,8 +357,9 @@
     <body class="ibmp-auth">
         <main class="auth-main">
             <a href="/" class="auth-brand" aria-label="IBMP home">
-                <span class="auth-brand-mark" aria-hidden="true">I</span>
-                <span>IBMP</span>
+                <img src="{{ asset('images/brand/alpha-shield.png') }}" alt="Alpha Health Group" class="auth-brand-logo">
+                <span class="auth-brand-name">IBMP</span>
+                <span class="auth-brand-caption">Alpha Health Group</span>
             </a>
 
             @isset($tabs)

@@ -1,35 +1,41 @@
 <?php
 
 namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BudgetApproval extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'budget_request_id',
-        'reviewer_id',
+        'level',
+        'approver_id',
         'decision',
-        'comments',
-        'reviewed_at',
+        'approved_amount',
+        'comment',
+        'decided_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'reviewed_at' => 'datetime',
+            'level' => 'integer',
+            'approved_amount' => 'decimal:2',
+            'decided_at' => 'datetime',
         ];
     }
 
-    // Related budget request
     public function budgetRequest(): BelongsTo
     {
         return $this->belongsTo(BudgetRequest::class);
     }
 
-    // User who reviewed the request
-    public function reviewer(): BelongsTo
+    public function approver(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewer_id');
+        return $this->belongsTo(User::class, 'approver_id');
     }
 }

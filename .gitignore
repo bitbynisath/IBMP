@@ -42,5 +42,7 @@ _ide_helper_models.php
 /public/Images/tasks
 /public/images/tasks
 
-# Brand images
-/public/images/brand
+# Local agent rules / project memory (never commit)
+/.agents
+/CLAUDE.local.md
+/.agents
