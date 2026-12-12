@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('campaign_id')->constrained('campaigns')->restrictOnDelete();
             $table->foreignId('campaign_phase_id')->nullable()->constrained('campaign_phases')->restrictOnDelete();
-            $table->string('type', 30); // Image, Video, Carousel, Reel, Story, Copy
+            $table->enum('type', ['Image', 'Video', 'Carousel', 'Reel', 'Story', 'Copy']);
             $table->string('title', 200);
-            $table->string('status', 30)->default('Requested'); // Requested, In Progress, Submitted, Changes Requested, Approved, Archived
+            $table->enum('status', ['Requested', 'In Progress', 'Submitted', 'Changes Requested', 'Approved', 'Archived'])->default('Requested');
             $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
             $table->timestamps();
         });

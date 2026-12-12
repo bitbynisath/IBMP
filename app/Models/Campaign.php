@@ -13,6 +13,8 @@ class Campaign extends Model
 
     public const OBJECTIVES = ['Awareness', 'Lead Generation', 'Conversion', 'Retargeting'];
 
+    public const PLATFORMS = ['Facebook', 'Instagram', 'Google', 'TikTok', 'YouTube', 'WhatsApp'];
+
     public const STATUSES = [
         'Draft',
         'Planning',

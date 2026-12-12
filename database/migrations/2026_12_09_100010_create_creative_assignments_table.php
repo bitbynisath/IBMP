@@ -15,10 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('creative_id')->constrained('creatives')->restrictOnDelete();
             $table->foreignId('assignee_id')->constrained('users')->restrictOnDelete();
-            $table->string('role', 30); // Designer, Copywriter
+            $table->enum('role', ['Designer', 'Copywriter']);
             $table->date('request_date');
             $table->date('due_date')->nullable();
-            $table->string('status', 30)->default('Pending'); // Pending, In Progress, Done
+            $table->enum('status', ['Pending', 'In Progress', 'Done'])->default('Pending');
         });
     }
 

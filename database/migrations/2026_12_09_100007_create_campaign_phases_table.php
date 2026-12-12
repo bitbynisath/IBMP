@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('campaign_phases', function (Blueprint $table) {
             $table->id();
             $table->foreignId('campaign_id')->constrained('campaigns')->restrictOnDelete();
-            $table->string('phase_type', 30); // Teaser, Launch, Sustain, Retargeting, Last Call
+            $table->enum('phase_type', ['Teaser', 'Launch', 'Sustain', 'Retargeting', 'Last Call']);
             $table->date('start_date');
             $table->date('end_date');
             $table->decimal('budget', 15, 2)->nullable();

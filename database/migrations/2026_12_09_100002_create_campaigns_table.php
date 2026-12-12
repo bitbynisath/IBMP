@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('name', 200);
             // TODO: add ->constrained('attachments')->restrictOnDelete() when attachments module is connected
             $table->foreignId('image_attachment_id')->nullable()->index();
-            $table->string('objective', 30); // Awareness, Lead Generation, Conversion, Retargeting
-            $table->string('platform', 100)->nullable();
+            $table->enum('objective', ['Awareness', 'Lead Generation', 'Conversion', 'Retargeting']);
+            $table->enum('platform', ['Facebook', 'Instagram', 'Google', 'TikTok', 'YouTube', 'WhatsApp'])->nullable();
             $table->string('language', 100)->nullable();
             $table->date('start_date');
             $table->date('end_date');
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->decimal('revenue_target', 15, 2)->nullable();
             $table->decimal('proposed_budget', 15, 2)->nullable();
             $table->foreignId('owner_id')->constrained('users')->restrictOnDelete();
-            $table->string('status', 30)->default('Draft'); // Draft, Planning, Approval Pending, Approved, Finance Pending, Funded, Ready to Launch, Scheduled, Active, Paused, Completed, Closed
+            $table->enum('status', ['Draft', 'Planning', 'Approval Pending', 'Approved', 'Finance Pending', 'Funded', 'Ready to Launch', 'Scheduled', 'Active', 'Paused', 'Completed', 'Closed'])->default('Draft');
             $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
             $table->foreignId('updated_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestamps();

@@ -14,10 +14,10 @@ return new class extends Migration
         Schema::create('ads', function (Blueprint $table) {
             $table->id();
             $table->foreignId('creative_version_id')->constrained('creative_versions')->restrictOnDelete();
-            $table->string('type', 30); // Paid, Organic
-            $table->string('platform', 30); // Facebook, Instagram, Google, TikTok, YouTube, WhatsApp
+            $table->enum('type', ['Paid', 'Organic']);
+            $table->enum('platform', ['Facebook', 'Instagram', 'Google', 'TikTok', 'YouTube', 'WhatsApp']);
             $table->string('ad_ref', 100)->nullable();
-            $table->string('status', 30)->default('Draft'); // Draft, Active, Paused, Stopped
+            $table->enum('status', ['Draft', 'Active', 'Paused', 'Stopped'])->default('Draft');
             $table->timestamp('launched_at')->nullable();
             $table->foreignId('launched_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->timestamps();

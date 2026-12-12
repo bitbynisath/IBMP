@@ -14,11 +14,11 @@ return new class extends Migration
         Schema::create('campaign_audiences', function (Blueprint $table) {
             $table->id();
             $table->foreignId('campaign_id')->constrained('campaigns')->restrictOnDelete();
-            $table->string('type', 30); // Primary, Secondary
+            $table->enum('type', ['Primary', 'Secondary']);
             $table->string('description', 200);
             $table->string('eligibility', 200)->nullable();
-            $table->integer('age_min')->nullable();
-            $table->integer('age_max')->nullable();
+            $table->smallInteger('age_min')->nullable();
+            $table->smallInteger('age_max')->nullable();
         });
     }
 

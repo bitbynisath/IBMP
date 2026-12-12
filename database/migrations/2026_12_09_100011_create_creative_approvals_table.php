@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('creative_version_id')->constrained('creative_versions')->restrictOnDelete();
             $table->foreignId('approver_id')->constrained('users')->restrictOnDelete();
-            $table->string('decision', 30); // Approved, Changes Requested, Rejected
+            $table->enum('decision', ['Approved', 'Changes Requested', 'Rejected']);
             $table->string('comment', 255)->nullable();
             $table->timestamp('decided_at')->nullable();
         });
