@@ -37,4 +37,9 @@ class BusinessUnit extends Model
     {
         return $this->hasMany(Branch::class);
     }
+
+    public function businessItems(): HasMany
+    {
+        return $this->hasMany(BusinessItem::class);
+    }
 }

@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PermissionSeeder::class,
             RoleSeeder::class,
+            CodeSequenceSeeder::class,
         ]);
 
         $admin = User::factory()->create([
