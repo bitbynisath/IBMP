@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MarketingPlanController;
 use App\Http\Controllers\MyTaskController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TaskController;
@@ -38,6 +39,19 @@ Route::middleware('auth')->group(function () {
         ->name('my-tasks.restore')
         ->withTrashed()
         ->middleware('permission:delete tasks');
+
+    // Marketing Planning: Marketing Plans
+    Route::get('/marketing-plans', [MarketingPlanController::class, 'index'])->name('marketing-plans.index')->middleware('permission:view marketing plans');
+    Route::get('/marketing-plans/data', [MarketingPlanController::class, 'data'])->name('marketing-plans.data')->middleware('permission:view marketing plans');
+    Route::get('/marketing-plans/benchmarks', [MarketingPlanController::class, 'benchmarks'])->name('marketing-plans.benchmarks')->middleware('permission:view marketing plans');
+    Route::post('/marketing-plans', [MarketingPlanController::class, 'store'])->name('marketing-plans.store')->middleware('permission:add marketing plans');
+    Route::put('/marketing-plans/update', [MarketingPlanController::class, 'update'])->name('marketing-plans.update')->middleware('permission:update marketing plans');
+    Route::get('/marketing-plans/{marketingPlan}', [MarketingPlanController::class, 'show'])->name('marketing-plans.show')->whereNumber('marketingPlan')->middleware('permission:view marketing plans');
+    Route::post('/marketing-plans/{marketingPlan}/submit', [MarketingPlanController::class, 'submit'])->name('marketing-plans.submit')->whereNumber('marketingPlan')->middleware('permission:update marketing plans');
+    Route::post('/marketing-plans/{marketingPlan}/review', [MarketingPlanController::class, 'review'])->name('marketing-plans.review')->whereNumber('marketingPlan')->middleware('permission:approve marketing plans');
+    Route::post('/marketing-plans/{marketingPlan}/activate', [MarketingPlanController::class, 'activate'])->name('marketing-plans.activate')->whereNumber('marketingPlan')->middleware('permission:update marketing plans');
+    Route::post('/marketing-plans/{marketingPlan}/close', [MarketingPlanController::class, 'close'])->name('marketing-plans.close')->whereNumber('marketingPlan')->middleware('permission:update marketing plans');
+    Route::delete('/marketing-plans/{marketingPlan}', [MarketingPlanController::class, 'destroy'])->name('marketing-plans.destroy')->whereNumber('marketingPlan')->middleware('permission:delete marketing plans');
 });
 
 require __DIR__.'/auth.php';

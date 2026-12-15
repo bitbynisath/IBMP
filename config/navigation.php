@@ -64,7 +64,11 @@ return [
             'key' => 'marketing',
             'title' => 'Marketing & Campaigns',
             'items' => [
-                ['label' => 'Marketing Plans', 'icon' => 'ti-speakerphone', 'route' => null, 'permission' => 'view marketing plans'],
+                ['label' => 'Marketing Planning', 'icon' => 'ti-speakerphone', 'children' => [
+                    ['label' => 'Marketing Plans', 'route' => 'marketing-plans.index', 'active' => 'marketing-plans.*', 'permission' => 'view marketing plans'],
+                    ['label' => 'Historical Benchmarks', 'route' => null, 'permission' => 'view historical benchmarks'],
+                    ['label' => 'What-If Simulator', 'route' => null, 'permission' => 'view what if scenarios'],
+                ]],
                 ['label' => 'Campaigns', 'icon' => 'ti-target', 'route' => null, 'permission' => 'view campaigns'],
                 ['label' => 'Creative Management', 'icon' => 'ti-palette', 'route' => null, 'permission' => 'view creatives'],
                 ['label' => 'Campaign Budgets', 'icon' => 'ti-wallet', 'route' => null, 'permission' => 'view campaign budgets'],
