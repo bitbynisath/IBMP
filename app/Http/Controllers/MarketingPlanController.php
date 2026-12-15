@@ -41,7 +41,7 @@ class MarketingPlanController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:200'],
             'objective' => ['nullable', 'string', 'max:255'],
-            'period_start' => ['required', 'date_format:Y-m-d'],
+            'period_start' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'period_end' => ['required', 'date_format:Y-m-d', 'after_or_equal:period_start'],
             'lead_to_qualified_rate' => ['required', 'numeric', 'decimal:0,1', 'between:0.1,100'],
             'qualified_to_conversion_rate' => ['required', 'numeric', 'decimal:0,1', 'between:0.1,100'],

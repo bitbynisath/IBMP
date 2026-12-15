@@ -20,6 +20,8 @@ class MarketingPlanTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Fixed date, so the plan dates below never fall in the past
+        $this->travelTo(now()->setDate(2026, 12, 15));
         $this->seed(PermissionSeeder::class);
     }
 
@@ -125,6 +127,18 @@ class MarketingPlanTest extends TestCase
         ]))->assertJsonValidationErrors([
             'name', 'period_end', 'lead_to_qualified_rate', 'qualified_to_conversion_rate', 'assumption_note', 'target_enrollment',
         ]);
+    }
+
+    public function test_only_a_new_plan_must_start_today_or_later(): void
+    {
+        $this->actingAs($this->userWith());
+
+        $this->postJson(route('marketing-plans.store'), $this->form(['period_start' => '2026-12-14']))
+            ->assertJsonValidationErrors('period_start');
+        $this->postJson(route('marketing-plans.store'), $this->form(['period_start' => '2026-12-15']))->assertCreated();
+
+        $this->putJson(route('marketing-plans.update'), $this->form(['id' => $this->plan()->id, 'period_start' => '2026-10-01']))
+            ->assertOk();
     }
 
     /** @return array<string, array{string, string, int}> */

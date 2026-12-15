@@ -5,6 +5,7 @@
 @endsection
 
 @push('styles')
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" rel="stylesheet">
     <style>
         /* ---------- Status dots ---------- */
         .mp-dot-draft { background: var(--ibmp-status-pending); }
@@ -110,6 +111,11 @@
             .mp-steps { font-size: .68rem; }
             .mp-panes { padding: .75rem; }
         }
+
+        /* ---------- Calendar ---------- */
+        .flatpickr-wrapper { display: block; width: 100%; }
+        .form-control.flatpickr-alt[readonly] { background-color: var(--ibmp-bg); }
+        .flatpickr-day.selected, .flatpickr-day.selected:hover { background: var(--ibmp-accent); border-color: var(--ibmp-accent); }
     </style>
 @endpush
 
@@ -339,12 +345,12 @@
 
                                     <div class="col-sm-6">
                                         <label for="edit-period-start" class="form-label">Period start</label>
-                                        <input type="date" class="form-control" id="edit-period-start" name="period_start" required>
+                                        <input type="date" class="form-control" id="edit-period-start" placeholder="Select date" name="period_start" required>
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-period-end" class="form-label">Period end</label>
-                                        <input type="date" class="form-control" id="edit-period-end" name="period_end" required>
+                                        <input type="date" class="form-control" id="edit-period-end" placeholder="Select date" name="period_end" required>
                                     </div>
 
                                     <div class="col-12">
@@ -487,6 +493,8 @@
 @endsection
 
 @section('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+
     <script>
         $(function() {
             var Toast = Swal.mixin({
@@ -499,6 +507,27 @@
                     toast.addEventListener('mouseenter', Swal.stopTimer);
                     toast.addEventListener('mouseleave', Swal.resumeTimer);
                 }
+            });
+
+            // Calendars: people see "December 15, 2026", the form sends "2026-12-15"
+            var dateOptions = {
+                altInput: true,
+                altFormat: 'F j, Y',
+                dateFormat: 'Y-m-d',
+                altInputClass: 'form-control flatpickr-alt',
+                disableMobile: true,
+                static: true // keeps the calendar usable inside the modal
+            };
+
+            var editEnd = flatpickr('#edit-period-end', dateOptions);
+            var editStart = flatpickr('#edit-period-start', $.extend({}, dateOptions, {
+                onChange: function(dates, value) {
+                    editEnd.set('minDate', value || null);
+                }
+            }));
+
+            $('#edit-period-start, #edit-period-end').on('change', function() {
+                $(this).valid();
             });
 
             function toNumber(value) {
@@ -750,8 +779,9 @@
                 $('#edit-id').val($button.attr('data-id'));
                 $('#edit-name').val($button.attr('data-name'));
                 $('#edit-objective').val($button.attr('data-objective'));
-                $('#edit-period-start').val($button.attr('data-period_start'));
-                $('#edit-period-end').val($button.attr('data-period_end'));
+                editEnd.set('minDate', null);
+                editStart.setDate($button.attr('data-period_start'), true);
+                editEnd.setDate($button.attr('data-period_end'));
                 $('#edit-source-' + $button.attr('data-assumption_source').toLowerCase()).prop('checked', true);
                 $('#edit-lead-rate').val($button.attr('data-lead_to_qualified_rate'));
                 $('#edit-enroll-rate').val($button.attr('data-qualified_to_conversion_rate'));
@@ -787,6 +817,7 @@
             }, 'End date must be on or after the start date');
 
             $('#edit-marketing-plan-form').validate({
+                ignore: '.flatpickr-alt',
                 rules: {
                     name: {
                         required: true,
@@ -874,13 +905,14 @@
                 errorElement: 'div',
                 errorClass: 'text-danger small',
                 highlight: function(element) {
-                    $(element).addClass('is-invalid');
+                    $(element).addClass('is-invalid').next('.flatpickr-alt').addClass('is-invalid');
                 },
                 unhighlight: function(element) {
-                    $(element).removeClass('is-invalid');
+                    $(element).removeClass('is-invalid').next('.flatpickr-alt').removeClass('is-invalid');
                 },
                 errorPlacement: function(error, element) {
-                    error.insertAfter(element);
+                    var $visible = element.next('.flatpickr-alt');
+                    error.insertAfter($visible.length ? $visible : element);
                 },
                 submitHandler: function(form) {
                     var $button = $(form).find('[type="submit"]');
