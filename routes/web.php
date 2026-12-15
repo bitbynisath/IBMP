@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MyTaskController;
+use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,28 @@ Route::middleware('auth')->group(function () {
         ->name('my-tasks.restore')
         ->withTrashed()
         ->middleware('permission:delete tasks');
+
+    Route::get('/organizations', [OrganizationController::class, 'index'])
+        ->name('organizations.index')
+        ->middleware('permission:view organizations');
+    Route::get('/organizations/data', [OrganizationController::class, 'data'])
+        ->name('organizations.data')
+        ->middleware('permission:view organizations');
+    Route::get('/organizations/next-code', [OrganizationController::class, 'nextCode'])
+        ->name('organizations.next-code')
+        ->middleware('permission:add organizations');
+    Route::post('/organizations', [OrganizationController::class, 'store'])
+        ->name('organizations.store')
+        ->middleware('permission:add organizations');
+    Route::put('/organizations/update', [OrganizationController::class, 'update'])
+        ->name('organizations.update')
+        ->middleware('permission:update organizations');
+    Route::put('/organizations/{organization}/deactivate', [OrganizationController::class, 'deactivate'])
+        ->name('organizations.deactivate')
+        ->middleware('permission:deactivate organizations');
+    Route::put('/organizations/{organization}/reactivate', [OrganizationController::class, 'reactivate'])
+        ->name('organizations.reactivate')
+        ->middleware('permission:reactivate organizations');
 });
 
 require __DIR__.'/auth.php';
