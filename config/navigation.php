@@ -50,6 +50,7 @@ return [
             'title' => 'Organization',
             'items' => [
                 ['label' => 'Organization', 'icon' => 'ti-building', 'children' => [
+                    ['label' => 'Organizations', 'route' => 'organizations.index', 'active' => 'organizations.*', 'permission' => 'view organizations'],
                     ['label' => 'Business Units', 'route' => null, 'permission' => 'view business units'],
                     ['label' => 'Branches', 'route' => null, 'permission' => 'view branches'],
                     ['label' => 'Departments', 'route' => null, 'permission' => 'view departments'],

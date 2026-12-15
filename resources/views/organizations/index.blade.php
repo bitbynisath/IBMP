@@ -1,0 +1,543 @@
+@extends('layouts.app')
+
+@section('title')
+    Organizations
+@endsection
+
+@section('content')
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h4 mb-1">Organizations</h2>
+            <p class="text-muted small mb-0">Manage group and company organizations.</p>
+        </div>
+        @can('add organizations')
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-organization-modal" id="btn-add-organization">
+                <i class="ti ti-plus me-1"></i> Add Organization
+            </button>
+        @endcan
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="row g-2 mb-3">
+                <div class="col-sm-4 col-md-3">
+                    <label for="filter-status" class="form-label small text-muted mb-1">Status</label>
+                    <select id="filter-status" class="form-select form-select-sm">
+                        <option value="">All</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                {!! $dataTable->table() !!}
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Organization Modal -->
+    <div class="modal fade" id="add-organization-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 1rem; border: none;">
+                <form id="add-organization-form" action="{{ route('organizations.store') }}" method="POST" enctype="multipart/form-data">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-semibold">Add Organization</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="add-code" class="form-label">Code</label>
+                                <input type="text" class="form-control text-uppercase" id="add-code" name="code" maxlength="30" required>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label for="add-name" class="form-label">Name</label>
+                                <input type="text" class="form-control" id="add-name" name="name" maxlength="150" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="add-org-type" class="form-label">Type</label>
+                                <select class="form-select" id="add-org-type" name="org_type" required>
+                                    <option value="group">Group</option>
+                                    <option value="company">Company</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label for="add-parent-id" class="form-label">Parent Group</label>
+                                <select class="form-select" id="add-parent-id" name="parent_id" disabled>
+                                    <option value="">— None —</option>
+                                    @foreach ($parentGroups as $group)
+                                        <option value="{{ $group->id }}">{{ $group->code }} — {{ $group->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="add-registration-no" class="form-label">Registration No</label>
+                                <input type="text" class="form-control" id="add-registration-no" name="registration_no" maxlength="50">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="add-founded-by" class="form-label">Founded By</label>
+                                <input type="text" class="form-control" id="add-founded-by" name="founded_by" maxlength="150">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="add-currency-code" class="form-label">Currency Code</label>
+                                <input type="text" class="form-control text-uppercase" id="add-currency-code" name="currency_code" value="LKR" maxlength="3">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="add-phone" class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="add-phone" name="phone" maxlength="20">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="add-email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="add-email" name="email" maxlength="150">
+                            </div>
+
+                            <div class="col-12">
+                                <label for="add-address" class="form-label">Address</label>
+                                <input type="text" class="form-control" id="add-address" name="address" maxlength="255">
+                            </div>
+
+                            <div class="col-md-8">
+                                <label for="add-image" class="form-label">Image</label>
+                                <input type="file" class="form-control" id="add-image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                            </div>
+
+                            <div class="col-md-4 d-flex align-items-end">
+                                <img id="add-image-preview" src="" alt="Preview" class="rounded border d-none object-fit-cover" style="width: 64px; height: 64px;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Organization Modal -->
+    <div class="modal fade" id="edit-organization-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 1rem; border: none;">
+                <form id="edit-organization-form" action="{{ route('organizations.update') }}" method="POST" enctype="multipart/form-data">
+                    @method('PUT')
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-semibold">Edit Organization</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="edit-id" name="id">
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="edit-code" class="form-label">Code</label>
+                                <input type="text" class="form-control bg-light" id="edit-code" readonly>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label for="edit-name" class="form-label">Name</label>
+                                <input type="text" class="form-control" id="edit-name" name="name" maxlength="150" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="edit-org-type" class="form-label">Type</label>
+                                <select class="form-select" id="edit-org-type" name="org_type" required>
+                                    <option value="group">Group</option>
+                                    <option value="company">Company</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label for="edit-parent-id" class="form-label">Parent Group</label>
+                                <select class="form-select" id="edit-parent-id" name="parent_id">
+                                    <option value="">— None —</option>
+                                    @foreach ($parentGroups as $group)
+                                        <option value="{{ $group->id }}">{{ $group->code }} — {{ $group->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="edit-registration-no" class="form-label">Registration No</label>
+                                <input type="text" class="form-control" id="edit-registration-no" name="registration_no" maxlength="50">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="edit-founded-by" class="form-label">Founded By</label>
+                                <input type="text" class="form-control" id="edit-founded-by" name="founded_by" maxlength="150">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="edit-currency-code" class="form-label">Currency Code</label>
+                                <input type="text" class="form-control text-uppercase" id="edit-currency-code" name="currency_code" maxlength="3">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="edit-phone" class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="edit-phone" name="phone" maxlength="20">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="edit-email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="edit-email" name="email" maxlength="150">
+                            </div>
+
+                            <div class="col-12">
+                                <label for="edit-address" class="form-label">Address</label>
+                                <input type="text" class="form-control" id="edit-address" name="address" maxlength="255">
+                            </div>
+
+                            <div class="col-md-8">
+                                <label for="edit-image" class="form-label">Image</label>
+                                <input type="file" class="form-control" id="edit-image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                            </div>
+
+                            <div class="col-md-4 d-flex align-items-end">
+                                <img id="edit-image-preview" src="" alt="Preview" class="rounded border d-none object-fit-cover" style="width: 64px; height: 64px;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@section('scripts')
+    {!! $dataTable->scripts() !!}
+
+    <script>
+        $(function() {
+            var table = LaravelDataTables['organizations-table'];
+
+            var Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true,
+                didOpen: function(toast) {
+                    toast.addEventListener('mouseenter', Swal.stopTimer);
+                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                }
+            });
+
+            if ($.validator && !$.validator.methods.pattern) {
+                $.validator.addMethod('pattern', function(value, element, param) {
+                    if (this.optional(element)) {
+                        return true;
+                    }
+                    if (typeof param === 'string') {
+                        param = new RegExp('^(?:' + param + ')$');
+                    }
+                    return param.test(value);
+                }, 'Invalid format.');
+            }
+
+            function toggleParentSelect($typeSelect, $parentSelect) {
+                if ($typeSelect.val() === 'group') {
+                    $parentSelect.val('').prop('disabled', true);
+                } else {
+                    $parentSelect.prop('disabled', false);
+                }
+            }
+
+            function bindImagePreview(inputSelector, previewSelector) {
+                $(inputSelector).on('change', function() {
+                    var file = this.files && this.files[0];
+                    var $preview = $(previewSelector);
+
+                    if (!file) {
+                        return;
+                    }
+
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        $preview.attr('src', e.target.result).removeClass('d-none');
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            bindImagePreview('#add-image', '#add-image-preview');
+            bindImagePreview('#edit-image', '#edit-image-preview');
+
+            $('#filter-status').on('change', function() {
+                table.ajax.reload();
+            });
+
+            $('#add-org-type').on('change', function() {
+                toggleParentSelect($('#add-org-type'), $('#add-parent-id'));
+            });
+
+            $('#edit-org-type').on('change', function() {
+                toggleParentSelect($('#edit-org-type'), $('#edit-parent-id'));
+            });
+
+            $('#add-organization-modal').on('show.bs.modal', function() {
+                $('#add-organization-form').trigger('reset');
+                $('#add-organization-form').validate().resetForm();
+                $('#add-organization-form .is-invalid').removeClass('is-invalid');
+                $('#add-currency-code').val('LKR');
+                $('#add-image-preview').attr('src', '').addClass('d-none');
+                toggleParentSelect($('#add-org-type'), $('#add-parent-id'));
+
+                $.get('{{ route('organizations.next-code') }}', function(response) {
+                    if (response && response.code) {
+                        $('#add-code').val(response.code);
+                    }
+                });
+            });
+
+            $('#organizations-table').on('click', '.btn-edit-organization', function() {
+                var $button = $(this);
+                var currentId = String($button.data('id'));
+
+                $('#edit-organization-form').trigger('reset');
+                $('#edit-organization-form').validate().resetForm();
+                $('#edit-organization-form .is-invalid').removeClass('is-invalid');
+
+                $('#edit-id').val(currentId);
+                $('#edit-code').val($button.data('code'));
+                $('#edit-name').val($button.data('name'));
+                $('#edit-org-type').val($button.data('org-type'));
+                $('#edit-registration-no').val($button.data('registration-no'));
+                $('#edit-founded-by').val($button.data('founded-by'));
+                $('#edit-address').val($button.data('address'));
+                $('#edit-phone').val($button.data('phone'));
+                $('#edit-email').val($button.data('email'));
+                $('#edit-currency-code').val($button.data('currency-code'));
+
+                $('#edit-parent-id option').show();
+                $('#edit-parent-id option[value="' + currentId + '"]').hide();
+                $('#edit-parent-id').val($button.data('parent-id') || '');
+                toggleParentSelect($('#edit-org-type'), $('#edit-parent-id'));
+
+                var imageUrl = $button.data('image-url');
+                if (imageUrl) {
+                    $('#edit-image-preview').attr('src', imageUrl).removeClass('d-none');
+                } else {
+                    $('#edit-image-preview').attr('src', '').addClass('d-none');
+                }
+
+                $('#edit-organization-modal').modal('show');
+            });
+
+            var validationConfig = {
+                rules: {
+                    code: {
+                        required: true,
+                        maxlength: 30,
+                        pattern: /^[A-Z0-9]+(-[A-Z0-9]+)*$/
+                    },
+                    name: {
+                        required: true,
+                        maxlength: 150
+                    },
+                    org_type: {
+                        required: true
+                    },
+                    registration_no: {
+                        maxlength: 50
+                    },
+                    founded_by: {
+                        maxlength: 150
+                    },
+                    address: {
+                        maxlength: 255
+                    },
+                    phone: {
+                        maxlength: 20
+                    },
+                    email: {
+                        email: true,
+                        maxlength: 150
+                    },
+                    currency_code: {
+                        minlength: 3,
+                        maxlength: 3,
+                        pattern: /^[A-Z]{3}$/
+                    }
+                },
+                messages: {
+                    code: {
+                        required: 'Please enter organization code',
+                        pattern: 'Use uppercase letters, numbers, and hyphens only'
+                    },
+                    name: {
+                        required: 'Please enter organization name'
+                    },
+                    org_type: {
+                        required: 'Please select organization type'
+                    },
+                    currency_code: {
+                        pattern: 'Use 3 uppercase letters (e.g. LKR)'
+                    }
+                },
+                errorElement: 'div',
+                errorClass: 'text-danger small',
+                highlight: function(element) {
+                    $(element).addClass('is-invalid');
+                },
+                unhighlight: function(element) {
+                    $(element).removeClass('is-invalid');
+                },
+                errorPlacement: function(error, element) {
+                    error.insertAfter(element);
+                }
+            };
+
+            function submitFormAjax(form, modalSelector) {
+                $.ajax({
+                    url: form.action,
+                    method: 'POST',
+                    data: new FormData(form),
+                    processData: false,
+                    contentType: false,
+                    beforeSend: function() {
+                        Swal.fire({
+                            title: 'Submitting...',
+                            text: 'Saving organization, please wait.',
+                            allowOutsideClick: false,
+                            didOpen: function() {
+                                Swal.showLoading();
+                            }
+                        });
+                    },
+                    success: function(response) {
+                        Swal.close();
+                        $(modalSelector).modal('hide');
+                        form.reset();
+                        Toast.fire({
+                            icon: 'success',
+                            title: response.message
+                        });
+                        table.ajax.reload(null, false);
+                    },
+                    error: function(xhr) {
+                        Swal.close();
+                        var errorMessage = 'Something went wrong.';
+                        if (xhr.responseJSON?.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: errorMessage
+                        });
+                    }
+                });
+            }
+
+            $('#add-organization-form').validate($.extend(true, {}, validationConfig, {
+                submitHandler: function(form) {
+                    submitFormAjax(form, '#add-organization-modal');
+                }
+            }));
+
+            $('#edit-organization-form').validate($.extend(true, {}, validationConfig, {
+                rules: {
+                    code: {}
+                },
+                submitHandler: function(form) {
+                    submitFormAjax(form, '#edit-organization-modal');
+                }
+            }));
+
+            $('#organizations-table').on('click', '.btn-deactivate-organization', function() {
+                var url = $(this).data('url');
+                var name = $(this).data('name');
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Deactivate ' + name + '?',
+                    text: 'You may provide an optional reason for deactivation.',
+                    input: 'textarea',
+                    inputPlaceholder: 'Reason (optional)',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, deactivate',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#f59f00',
+                }).then(function(result) {
+                    if (!result.isConfirmed) {
+                        return;
+                    }
+
+                    $.ajax({
+                        url: url,
+                        method: 'PUT',
+                        data: {
+                            reason: result.value || ''
+                        },
+                        success: function(response) {
+                            table.ajax.reload(null, false);
+                            Toast.fire({
+                                icon: 'success',
+                                title: response.message
+                            });
+                        },
+                        error: function(xhr) {
+                            var errorMessage = xhr.responseJSON?.message || 'Something went wrong.';
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Cannot Deactivate',
+                                text: errorMessage
+                            });
+                        }
+                    });
+                });
+            });
+
+            $('#organizations-table').on('click', '.btn-reactivate-organization', function() {
+                var url = $(this).data('url');
+                var name = $(this).data('name');
+
+                Swal.fire({
+                    icon: 'question',
+                    title: 'Reactivate ' + name + '?',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, reactivate',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#2fb344',
+                }).then(function(result) {
+                    if (!result.isConfirmed) {
+                        return;
+                    }
+
+                    $.ajax({
+                        url: url,
+                        method: 'PUT',
+                        success: function(response) {
+                            table.ajax.reload(null, false);
+                            Toast.fire({
+                                icon: 'success',
+                                title: response.message
+                            });
+                        },
+                        error: function(xhr) {
+                            var errorMessage = xhr.responseJSON?.message || 'Something went wrong.';
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Cannot Reactivate',
+                                text: errorMessage
+                            });
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+@endsection
