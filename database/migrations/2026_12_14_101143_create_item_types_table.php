@@ -1,31 +1,26 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
-
-class ItemType extends Model
+return new class extends Migration
 {
-    use SoftDeletes;
-
-    protected $fillable = [
-        'name',
-        'code',
-        'description',
-        'status',
-    ];
-
-    protected function casts(): array
+    public function up(): void
     {
-        return [
-            'status' => 'boolean',
-        ];
+        Schema::create('item_types', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->string('code')->unique();
+            $table->text('description')->nullable();
+            $table->boolean('status')->default(true);
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
-    public function businessItems(): HasMany
+    public function down(): void
     {
-        return $this->hasMany(BusinessItem::class);
+        Schema::dropIfExists('item_types');
     }
-}
+};

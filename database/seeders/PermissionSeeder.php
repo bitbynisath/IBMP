@@ -2,22 +2,38 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 
 class PermissionSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[\Spatie\Permission\PermissionRegistrar::class]
+            ->forgetCachedPermissions();
 
-        Permission::create(['name' => 'view tasks']);
-        Permission::create(['name' => 'add tasks']);
-        Permission::create(['name' => 'update tasks']);
-        Permission::create(['name' => 'delete tasks']);
+        $permissions = [
+            // Task Permissions
+            'view tasks',
+            'add tasks',
+            'update tasks',
+            'delete tasks',
+
+            // Business Item Permissions
+            'view business items',
+            'add business items',
+            'update business items',
+            'delete business items',
+        ];
+
+        foreach ($permissions as $permission) {
+            Permission::firstOrCreate([
+                'name' => $permission,
+                'guard_name' => 'web',
+            ]);
+        }
+
+        app()[\Spatie\Permission\PermissionRegistrar::class]
+            ->forgetCachedPermissions();
     }
 }
