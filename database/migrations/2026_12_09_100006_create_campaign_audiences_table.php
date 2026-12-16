@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('eligibility', 200)->nullable();
             $table->smallInteger('age_min')->nullable();
             $table->smallInteger('age_max')->nullable();
+            $table->timestamps();
         });
     }
 

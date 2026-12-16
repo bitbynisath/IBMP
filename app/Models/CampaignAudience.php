@@ -10,8 +10,6 @@ class CampaignAudience extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     public const TYPES = ['Primary', 'Secondary'];
 
     protected $fillable = [

@@ -10,8 +10,6 @@ class CampaignLocation extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     protected $fillable = [
         'campaign_id',
         'location',

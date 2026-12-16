@@ -11,8 +11,6 @@ class CreativeVersion extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     protected $fillable = [
         'creative_id',
         'version_no',

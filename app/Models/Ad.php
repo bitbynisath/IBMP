@@ -12,8 +12,6 @@ class Ad extends Model
 
     public const TYPES = ['Paid', 'Organic'];
 
-    public const PLATFORMS = ['Facebook', 'Instagram', 'Google', 'TikTok', 'YouTube', 'WhatsApp'];
-
     public const STATUSES = ['Draft', 'Active', 'Paused', 'Stopped'];
 
     protected $fillable = [

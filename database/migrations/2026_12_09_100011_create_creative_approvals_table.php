@@ -18,6 +18,7 @@ return new class extends Migration
             $table->enum('decision', ['Approved', 'Changes Requested', 'Rejected']);
             $table->string('comment', 255)->nullable();
             $table->timestamp('decided_at')->nullable();
+            $table->timestamps();
         });
     }
 

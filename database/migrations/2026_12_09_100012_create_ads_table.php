@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('creative_version_id')->constrained('creative_versions')->restrictOnDelete();
             $table->enum('type', ['Paid', 'Organic']);
-            $table->enum('platform', ['Facebook', 'Instagram', 'Google', 'TikTok', 'YouTube', 'WhatsApp']);
+            $table->string('platform', 100);
             $table->string('ad_ref', 100)->nullable();
             $table->enum('status', ['Draft', 'Active', 'Paused', 'Stopped'])->default('Draft');
             $table->timestamp('launched_at')->nullable();

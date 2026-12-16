@@ -10,8 +10,6 @@ class CreativeAssignment extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     public const ROLES = ['Designer', 'Copywriter'];
 
     public const STATUSES = ['Pending', 'In Progress', 'Done'];

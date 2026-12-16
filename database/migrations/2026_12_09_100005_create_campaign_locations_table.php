@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('campaign_id')->constrained('campaigns')->restrictOnDelete();
             $table->string('location', 150);
             $table->integer('radius_km')->nullable();
+            $table->timestamps();
         });
     }
 

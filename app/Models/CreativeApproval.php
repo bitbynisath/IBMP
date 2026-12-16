@@ -10,8 +10,6 @@ class CreativeApproval extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
-
     public const DECISIONS = ['Approved', 'Changes Requested', 'Rejected'];
 
     protected $fillable = [

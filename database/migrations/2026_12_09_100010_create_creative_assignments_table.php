@@ -19,6 +19,7 @@ return new class extends Migration
             $table->date('request_date');
             $table->date('due_date')->nullable();
             $table->enum('status', ['Pending', 'In Progress', 'Done'])->default('Pending');
+            $table->timestamps();
         });
     }
 

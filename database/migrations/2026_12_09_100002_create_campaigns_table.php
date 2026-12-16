@@ -19,7 +19,7 @@ return new class extends Migration
             // TODO: add ->constrained('attachments')->restrictOnDelete() when attachments module is connected
             $table->foreignId('image_attachment_id')->nullable()->index();
             $table->enum('objective', ['Awareness', 'Lead Generation', 'Conversion', 'Retargeting']);
-            $table->enum('platform', ['Facebook', 'Instagram', 'Google', 'TikTok', 'YouTube', 'WhatsApp'])->nullable();
+            $table->string('platform', 100)->nullable();
             $table->string('language', 100)->nullable();
             $table->date('start_date');
             $table->date('end_date');

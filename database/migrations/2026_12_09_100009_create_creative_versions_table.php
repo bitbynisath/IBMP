@@ -19,6 +19,7 @@ return new class extends Migration
             $table->foreignId('attachment_id')->nullable()->index();
             $table->foreignId('submitted_by')->constrained('users')->restrictOnDelete();
             $table->timestamp('submitted_at')->nullable();
+            $table->timestamps();
         });
     }
 
