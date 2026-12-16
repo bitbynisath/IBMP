@@ -46,7 +46,7 @@ class MarketingPlanCalculator
     public static function forPlan(MarketingPlan $plan): array
     {
         return self::calculate(
-            $plan->target_enrollment,
+            (int) $plan->target_enrollment,
             (float) $plan->lead_to_qualified_rate,
             (float) $plan->qualified_to_conversion_rate,
             (float) $plan->expected_cpl,
@@ -54,20 +54,45 @@ class MarketingPlanCalculator
         );
     }
 
+    /** False while a draft misses a number the figures are calculated from. */
+    public static function hasFigures(MarketingPlan $plan): bool
+    {
+        return ! in_array(null, [
+            $plan->target_enrollment,
+            $plan->lead_to_qualified_rate,
+            $plan->qualified_to_conversion_rate,
+            $plan->expected_cpl,
+            $plan->testing_reserve,
+        ], true);
+    }
+
+    /** A draft may be unfinished, a submitted plan may not. Same fields as "Submit for approval" in the form. */
+    public static function isComplete(MarketingPlan $plan): bool
+    {
+        return self::hasFigures($plan)
+            && $plan->period_start !== null
+            && $plan->period_end !== null
+            && $plan->target_revenue !== null
+            && ($plan->assumption_source !== 'Manual' || $plan->assumption_note !== null);
+    }
+
     /**
      * Numbers for the stat cards and status chips on the list page.
      *
-     * @return array{total: int, counts: array<string, int>, ceiling: float}
+     * @return array{total: int, recent: int, counts: array<string, int>, ceiling: float}
      */
     public static function summary(): array
     {
-        $counts = MarketingPlan::query()
-            ->selectRaw('status, count(*) as total')
+        // "recent" = added in the last 30 days
+        $rows = MarketingPlan::query()
+            ->selectRaw('status, count(*) as total, sum(case when created_at >= ? then 1 else 0 end) as recent', [now()->subDays(30)])
             ->groupBy('status')
-            ->pluck('total', 'status');
+            ->get();
+        $counts = $rows->pluck('total', 'status');
 
         return [
             'total' => (int) $counts->sum(),
+            'recent' => (int) $rows->sum('recent'),
             'counts' => collect(['Draft', 'Pending Approval', 'Approved', 'Active', 'Rejected', 'Closed'])
                 ->mapWithKeys(fn ($status) => [$status => (int) ($counts[$status] ?? 0)])
                 ->all(),

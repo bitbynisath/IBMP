@@ -18,6 +18,7 @@
         /* ---------- Modals ---------- */
         .mp-modal.fade .modal-dialog { transform: translateY(16px); }
         .mp-modal.show .modal-dialog { transform: none; }
+        .mp-btn-draft { --bs-btn-color: var(--ibmp-accent); --bs-btn-border-color: var(--ibmp-accent); --bs-btn-hover-color: var(--ibmp-accent-hover); --bs-btn-hover-bg: var(--ibmp-surface); --bs-btn-hover-border-color: var(--ibmp-accent-hover); --bs-btn-active-color: var(--ibmp-accent-hover); --bs-btn-active-bg: var(--ibmp-tint); --bs-btn-active-border-color: var(--ibmp-accent-hover); --bs-btn-disabled-color: var(--ibmp-accent); --bs-btn-disabled-border-color: var(--ibmp-accent); }
 
         .mp-notice, .mp-comment { display: flex; gap: .6rem; padding: .7rem 1rem; border-radius: 12px; background: var(--ibmp-surface); font-size: .85rem; }
         .mp-notice { margin-bottom: 1rem; }
@@ -68,7 +69,6 @@
             height: 100%;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             gap: 1.25rem;
             padding: 1.25rem;
             border: 0;
@@ -93,13 +93,29 @@
             transition: background-color .2s ease, color .2s ease;
         }
         .mp-stat-value { align-self: flex-start; font-size: 1.75rem; font-weight: 500; letter-spacing: -.02em; line-height: 1; }
-        .mp-stat-arrow { position: absolute; top: .35rem; right: .45rem; color: var(--ibmp-accent); font-size: .8rem; opacity: 0; transition: opacity .2s ease; }
+        .mp-stat-arrow { position: absolute; top: .35rem; right: .45rem; color: var(--ibmp-accent); font-size: .8rem; opacity: 0; transform: translateX(-4px); transition: opacity .2s ease, transform .2s ease; }
+        /* Like the dashboard: the number stays still and the card grows to show the line */
+        .mp-stat-detail {
+            max-height: 0;
+            margin-top: -1.25rem; /* cancels the card's gap while hidden */
+            overflow: hidden;
+            color: var(--ibmp-accent-hover);
+            font-size: .72rem;
+            line-height: 1.4;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            opacity: 0;
+            transition: max-height .25s ease, margin-top .25s ease, opacity .25s ease;
+        }
+        .mp-stat:hover .mp-stat-detail, .mp-stat:focus-visible .mp-stat-detail { max-height: 1.25rem; margin-top: -.85rem; opacity: 1; }
+        button.mp-stat[aria-pressed="true"] { outline: 2px solid var(--ibmp-accent); outline-offset: -2px; }
         .mp-stat:hover, .mp-stat:focus-visible { background: var(--ibmp-tint); transform: translateY(-2px); }
         .mp-stat:hover .mp-stat-icon, .mp-stat:focus-visible .mp-stat-icon { color: var(--ibmp-bg); background: var(--ibmp-accent); }
-        .mp-stat:hover .mp-stat-arrow, .mp-stat:focus-visible .mp-stat-arrow { opacity: 1; }
+        .mp-stat:hover .mp-stat-arrow, .mp-stat:focus-visible .mp-stat-arrow { opacity: 1; transform: none; }
         .mp-stat.is-dark { color: var(--ibmp-bg); background: var(--ibmp-dark); }
-        .mp-stat.is-dark .mp-stat-label, .mp-stat.is-dark .mp-stat-arrow { color: var(--ibmp-on-dark-muted); }
+        .mp-stat.is-dark .mp-stat-label, .mp-stat.is-dark .mp-stat-arrow, .mp-stat.is-dark .mp-stat-detail { color: var(--ibmp-on-dark-muted); }
         .mp-stat.is-dark .mp-stat-icon { color: var(--ibmp-bg); background: var(--ibmp-on-dark-overlay); }
+        .mp-stat.is-dark[aria-pressed="true"] { outline-color: var(--ibmp-on-dark-muted); }
         .mp-stat.is-dark .ibmp-delta { color: var(--ibmp-on-dark-muted); }
         .mp-stat.is-dark:hover, .mp-stat.is-dark:focus-visible { background: var(--mp-dark-hover); }
         .mp-stat.is-dark:hover .mp-stat-icon, .mp-stat.is-dark:focus-visible .mp-stat-icon { color: var(--ibmp-dark); background: var(--ibmp-bg); }
@@ -164,13 +180,20 @@
         tr.mp-wave > td.mp-changed { animation: mp-wave 1.2s ease-out calc(var(--i, 0) * 60ms) backwards, mp-slide-in .4s var(--ibmp-ease-morph); }
         @keyframes mp-slide-in { from { opacity: 0; transform: translateY(8px); } }
 
+        /* Small and touch screens have no hover: the detail line always shows */
+        @media (max-width: 899.98px), (hover: none) {
+            .mp-stat .mp-stat-detail, .mp-stat:hover .mp-stat-detail, .mp-stat:focus-visible .mp-stat-detail { max-height: none; margin-top: -.85rem; white-space: normal; opacity: 1; }
+            .mp-stat-arrow { display: none; }
+        }
+
         @media (max-width: 575.98px) {
             .mp-stat { padding: 1rem; }
             .mp-stat-value { font-size: 1.3rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .mp-stat:hover, .mp-stat:focus-visible { transform: none; }
+            .mp-stat:hover, .mp-stat:focus-visible, .mp-stat-arrow { transform: none; }
+            .mp-stat-arrow, .mp-stat-detail { transition: none; }
             .mp-progress::after { width: 100%; }
         }
 
@@ -184,10 +207,10 @@
 @section('content')
     @php
         $statCards = [
-            ['key' => 'total', 'label' => 'Total plans', 'icon' => 'ti-clipboard-list', 'statuses' => '', 'value' => $summary['total']],
-            ['key' => 'pending', 'label' => 'Pending approval', 'icon' => 'ti-hourglass', 'statuses' => 'Pending Approval', 'value' => $summary['counts']['Pending Approval']],
-            ['key' => 'active', 'label' => 'Active plans', 'icon' => 'ti-player-play', 'statuses' => 'Active', 'value' => $summary['counts']['Active']],
-            ['key' => 'ceiling', 'label' => 'Approved ceiling', 'icon' => 'ti-wallet', 'statuses' => 'Approved,Active', 'value' => $summary['ceiling']],
+            ['key' => 'total', 'label' => 'Total plans', 'icon' => 'ti-clipboard-list', 'statuses' => '', 'value' => $summary['total'], 'detail' => 'added in the last 30 days'],
+            ['key' => 'pending', 'label' => 'Pending approval', 'icon' => 'ti-hourglass', 'statuses' => 'Pending Approval', 'value' => $summary['counts']['Pending Approval'], 'detail' => 'Waiting for a decision · View'],
+            ['key' => 'active', 'label' => 'Active plans', 'icon' => 'ti-player-play', 'statuses' => 'Active', 'value' => $summary['counts']['Active'], 'detail' => 'Running now · View'],
+            ['key' => 'ceiling', 'label' => 'Approved ceiling', 'icon' => 'ti-wallet', 'statuses' => 'Approved,Active', 'value' => $summary['ceiling'], 'detail' => 'Active and approved plans'],
         ];
     @endphp
 
@@ -196,7 +219,7 @@
             <h2 class="h4 mb-1">Marketing plans</h2>
             <p class="text-muted small mb-0">Set targets, assumptions and the working budget for each period.</p>
         </div>
-        @can('add marketing plans')
+        @can('add marketing plan')
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-marketing-plan-modal" id="btn-add-marketing-plan">
                 <i class="ti ti-plus me-1" aria-hidden="true"></i> New Plan
             </button>
@@ -206,12 +229,14 @@
     <div class="row g-3 mb-4">
         @foreach ($statCards as $card)
             <div class="col-6 col-xl-3">
-                <button type="button" class="mp-stat {{ $loop->first ? 'is-dark' : '' }}" data-filter-statuses="{{ $card['statuses'] }}">
+                <button type="button" class="mp-stat {{ $loop->first ? 'is-dark' : '' }}" data-filter-statuses="{{ $card['statuses'] }}" data-label="{{ $card['label'] }}"
+                    aria-label="{{ $card['label'] }}: {{ $card['key'] === 'ceiling' ? 'LKR ' : '' }}{{ number_format($card['value']) }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
                     <span class="mp-stat-top">
                         <span class="mp-stat-label">{{ $card['label'] }}</span>
                         <span class="mp-stat-icon"><i class="ti {{ $card['icon'] }}" aria-hidden="true"></i></span>
                     </span>
                     <span class="mp-stat-value" data-stat="{{ $card['key'] }}" data-value="{{ $card['value'] }}">{{ $card['key'] === 'ceiling' ? 'LKR ' : '' }}{{ number_format($card['value']) }}</span>
+                    <span class="mp-stat-detail" aria-hidden="true">@if ($loop->first)<span id="recent-plans">{{ $summary['recent'] }}</span> @endif{{ $card['detail'] }}</span>
                     <i class="ti ti-arrow-up-right mp-stat-arrow" aria-hidden="true"></i>
                 </button>
             </div>
@@ -290,12 +315,12 @@
 
                                     <div class="col-sm-6">
                                         <label for="add-period-start" class="form-label">Period start</label>
-                                        <input type="date" class="form-control" id="add-period-start" placeholder="Select date" name="period_start" required>
+                                        <input type="date" class="form-control" id="add-period-start" placeholder="Select date" name="period_start">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="add-period-end" class="form-label">Period end</label>
-                                        <input type="date" class="form-control" id="add-period-end" placeholder="Select date" name="period_end" required>
+                                        <input type="date" class="form-control" id="add-period-end" placeholder="Select date" name="period_end">
                                     </div>
 
                                     <div class="col-12">
@@ -322,12 +347,12 @@
 
                                     <div class="col-sm-6">
                                         <label for="add-lead-rate" class="form-label">Lead → qualified (%)</label>
-                                        <input type="number" class="form-control" id="add-lead-rate" name="lead_to_qualified_rate" min="0.1" max="100" step="0.1" required>
+                                        <input type="number" class="form-control" id="add-lead-rate" name="lead_to_qualified_rate" min="0.1" max="100" step="0.1">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="add-enroll-rate" class="form-label">Qualified → enrolled (%)</label>
-                                        <input type="number" class="form-control" id="add-enroll-rate" name="qualified_to_conversion_rate" min="0.1" max="100" step="0.1" required>
+                                        <input type="number" class="form-control" id="add-enroll-rate" name="qualified_to_conversion_rate" min="0.1" max="100" step="0.1">
                                     </div>
 
                                     <div class="col-12 mt-2" id="add-adjusted" role="status" hidden><span class="mp-adjusted">Adjusted from benchmark</span></div>
@@ -339,22 +364,22 @@
 
                                     <div class="col-sm-6">
                                         <label for="add-enrollment" class="form-label">Target enrollment</label>
-                                        <input type="number" class="form-control" id="add-enrollment" name="target_enrollment" min="1" max="1000000" step="1" required>
+                                        <input type="number" class="form-control" id="add-enrollment" name="target_enrollment" min="1" max="1000000" step="1">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="add-revenue" class="form-label">Target revenue (LKR)</label>
-                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="add-revenue" name="target_revenue" required>
+                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="add-revenue" name="target_revenue">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="add-cpl" class="form-label">Expected CPL (LKR)</label>
-                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="add-cpl" name="expected_cpl" required>
+                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="add-cpl" name="expected_cpl">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="add-reserve" class="form-label">Testing reserve (LKR)</label>
-                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="add-reserve" name="testing_reserve" required>
+                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="add-reserve" name="testing_reserve">
                                         <button type="button" class="btn btn-link btn-sm px-0" id="add-auto-reserve" aria-pressed="false">Use 10% of base media</button>
                                     </div>
                                 </div>
@@ -393,7 +418,8 @@
                     </div>
                     <div class="modal-footer border-0 pt-0">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary" data-loading="Saving" data-success="Added">Save</button>
+                        <button type="submit" name="save_type" value="draft" class="btn mp-btn-draft" data-loading="Saving" data-success="Saved">Save as draft</button>
+                        <button type="submit" name="save_type" value="submit" class="btn btn-primary" data-loading="Submitting" data-success="Submitted">Submit for approval</button>
                     </div>
                 </form>
             </div>
@@ -441,12 +467,12 @@
 
                                     <div class="col-sm-6">
                                         <label for="edit-period-start" class="form-label">Period start</label>
-                                        <input type="date" class="form-control" id="edit-period-start" placeholder="Select date" name="period_start" required>
+                                        <input type="date" class="form-control" id="edit-period-start" placeholder="Select date" name="period_start">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-period-end" class="form-label">Period end</label>
-                                        <input type="date" class="form-control" id="edit-period-end" placeholder="Select date" name="period_end" required>
+                                        <input type="date" class="form-control" id="edit-period-end" placeholder="Select date" name="period_end">
                                     </div>
 
                                     <div class="col-12">
@@ -473,12 +499,12 @@
 
                                     <div class="col-sm-6">
                                         <label for="edit-lead-rate" class="form-label">Lead → qualified (%)</label>
-                                        <input type="number" class="form-control" id="edit-lead-rate" name="lead_to_qualified_rate" min="0.1" max="100" step="0.1" required>
+                                        <input type="number" class="form-control" id="edit-lead-rate" name="lead_to_qualified_rate" min="0.1" max="100" step="0.1">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-enroll-rate" class="form-label">Qualified → enrolled (%)</label>
-                                        <input type="number" class="form-control" id="edit-enroll-rate" name="qualified_to_conversion_rate" min="0.1" max="100" step="0.1" required>
+                                        <input type="number" class="form-control" id="edit-enroll-rate" name="qualified_to_conversion_rate" min="0.1" max="100" step="0.1">
                                     </div>
 
                                     <div class="col-12 mt-2" id="edit-adjusted" role="status" hidden><span class="mp-adjusted">Adjusted from benchmark</span></div>
@@ -490,22 +516,22 @@
 
                                     <div class="col-sm-6">
                                         <label for="edit-enrollment" class="form-label">Target enrollment</label>
-                                        <input type="number" class="form-control" id="edit-enrollment" name="target_enrollment" min="1" max="1000000" step="1" required>
+                                        <input type="number" class="form-control" id="edit-enrollment" name="target_enrollment" min="1" max="1000000" step="1">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-revenue" class="form-label">Target revenue (LKR)</label>
-                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-revenue" name="target_revenue" required>
+                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-revenue" name="target_revenue">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-cpl" class="form-label">Expected CPL (LKR)</label>
-                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-cpl" name="expected_cpl" required>
+                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-cpl" name="expected_cpl">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-reserve" class="form-label">Testing reserve (LKR)</label>
-                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-reserve" name="testing_reserve" required>
+                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-reserve" name="testing_reserve">
                                         <button type="button" class="btn btn-link btn-sm px-0" id="edit-auto-reserve" aria-pressed="false">Use 10% of base media</button>
                                     </div>
                                 </div>
@@ -544,7 +570,8 @@
                     </div>
                     <div class="modal-footer border-0 pt-0">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary" data-loading="Saving" data-success="Updated">Save</button>
+                        <button type="submit" name="save_type" value="draft" class="btn mp-btn-draft" data-loading="Saving" data-success="Saved">Save as draft</button>
+                        <button type="submit" name="save_type" value="submit" class="btn btn-primary" data-loading="Submitting" data-success="Submitted">Submit for approval</button>
                     </div>
                 </form>
             </div>
@@ -755,6 +782,18 @@
                 });
             }
 
+            // Only "Submit for approval" needs every field; a draft needs just the name
+            function isSubmitting(element) {
+                var button = $(element.form).validate().submitButton;
+
+                return !!button && button.value === 'submit';
+            }
+
+            // An empty field of a draft stays empty instead of becoming 0
+            function moneyOrEmpty(value) {
+                return value === '' ? '' : money(value);
+            }
+
             function setupPlanForm(prefix) {
                 var $form = $('#' + prefix + '-marketing-plan-form');
 
@@ -831,6 +870,8 @@
                     ceiling: summary.ceiling
                 };
 
+                $('#recent-plans').text(summary.recent);
+
                 $('[data-stat]').each(function() {
                     var $stat = $(this);
                     var key = $stat.attr('data-stat');
@@ -841,14 +882,17 @@
                         return;
                     }
 
+                    var $card = $stat.closest('.mp-stat');
+
                     $stat.attr('data-value', newValue);
+                    $card.attr('aria-label', $card.attr('data-label') + ': ' + (key === 'ceiling' ? 'LKR ' : '') + money(newValue));
                     countUp(this, oldValue, newValue, key === 'ceiling' ? compactMoney : money);
 
                     if (key === 'total' && !IBMP.reducedMotion()) {
                         var $change = $('<span class="ibmp-delta" aria-hidden="true"></span>')
                             .text((newValue > oldValue ? '+' : '−') + Math.abs(newValue - oldValue))
-                            .css({ left: this.offsetLeft + this.offsetWidth + 12, bottom: '1.6rem' })
-                            .appendTo($stat.parent());
+                            .css({ left: this.offsetLeft + this.offsetWidth + 12, bottom: $card[0].offsetHeight - this.offsetTop - this.offsetHeight + 6 })
+                            .appendTo($card);
 
                         setTimeout(function() {
                             $change.remove();
@@ -923,6 +967,10 @@
                     $(this).attr('aria-pressed', pressed ? 'true' : 'false');
                 });
 
+                $('.mp-stat').each(function() {
+                    $(this).attr('aria-pressed', $(this).attr('data-filter-statuses') === statuses ? 'true' : 'false');
+                });
+
                 $('#btn-clear-filters').prop('hidden', !(statuses || $('#filter-from').val() || $('#filter-to').val() || $('#filter-search').val()));
                 table.search($('#filter-search').val()).draw();
             }
@@ -962,6 +1010,7 @@
 
             $('#add-marketing-plan-modal').on('show.bs.modal', function() {
                 $('#add-marketing-plan-form').trigger('reset');
+                $('#add-marketing-plan-form').validate().submitButton = null;
                 addStart.clear();
                 addEnd.clear();
                 $('#add-marketing-plan-form').validate().resetForm();
@@ -978,6 +1027,7 @@
                 var nextVersion = Number($button.attr('data-version')) + 1;
 
                 $('#edit-marketing-plan-form').trigger('reset');
+                $('#edit-marketing-plan-form').validate().submitButton = null;
                 $('#edit-marketing-plan-form').validate().resetForm();
                 $('#edit-marketing-plan-form .is-invalid').removeClass('is-invalid');
 
@@ -992,13 +1042,13 @@
                 $('#edit-enroll-rate').val($button.attr('data-qualified_to_conversion_rate'));
                 $('#edit-note').val($button.attr('data-assumption_note'));
                 $('#edit-enrollment').val($button.attr('data-target_enrollment'));
-                $('#edit-revenue').val(money($button.attr('data-target_revenue')));
-                $('#edit-cpl').val(money($button.attr('data-expected_cpl')));
-                $('#edit-reserve').val(money($button.attr('data-testing_reserve')));
+                $('#edit-revenue').val(moneyOrEmpty($button.attr('data-target_revenue')));
+                $('#edit-cpl').val(moneyOrEmpty($button.attr('data-expected_cpl')));
+                $('#edit-reserve').val(moneyOrEmpty($button.attr('data-testing_reserve')));
 
                 $('#edit-notice').prop('hidden', status === 'Draft').find('span').text(status === 'Pending Approval'
-                    ? 'This plan is waiting for approval. Saving returns it to Draft, so submit it again afterwards.'
-                    : 'Saving creates v' + nextVersion + ' and returns it to Draft for re-approval.');
+                    ? 'This plan is waiting for approval. Save as draft takes it back; Submit for approval sends your changes.'
+                    : 'Saving creates v' + nextVersion + ', which needs approval again.');
 
                 $('#edit-marketing-plan-modal').removeData('benchmark');
                 closeBenchmarks('edit');
@@ -1026,44 +1076,46 @@
                         maxlength: 255
                     },
                     period_start: {
-                        required: true
+                        required: isSubmitting
                     },
                     period_end: {
-                        required: true,
+                        required: isSubmitting,
                         notBefore: '#add-period-start'
                     },
                     lead_to_qualified_rate: {
-                        required: true,
+                        required: isSubmitting,
                         min: 0.1,
                         max: 100,
                         step: 0.1
                     },
                     qualified_to_conversion_rate: {
-                        required: true,
+                        required: isSubmitting,
                         min: 0.1,
                         max: 100,
                         step: 0.1
                     },
                     assumption_note: {
-                        required: '#add-source-manual:checked',
+                        required: function(element) {
+                            return isSubmitting(element) && $('#add-source-manual').is(':checked');
+                        },
                         maxlength: 255
                     },
                     target_enrollment: {
-                        required: true,
+                        required: isSubmitting,
                         digits: true,
                         min: 1,
                         max: 1000000
                     },
                     target_revenue: {
-                        required: true,
+                        required: isSubmitting,
                         money: true
                     },
                     expected_cpl: {
-                        required: true,
+                        required: isSubmitting,
                         money: true
                     },
                     testing_reserve: {
-                        required: true,
+                        required: isSubmitting,
                         money: true
                     }
                 },
@@ -1114,7 +1166,8 @@
                     error.insertAfter($visible.length ? $visible : element);
                 },
                 submitHandler: function(form) {
-                    var $button = $(form).find('[type="submit"]');
+                    var $button = $(this.submitButton);
+                    var $otherButton = $(form).find('[type="submit"]').not($button);
 
                     $.ajax({
                         url: form.action,
@@ -1125,11 +1178,13 @@
                         beforeSend: function() {
                             $(form).addClass('is-busy');
                             IBMP.button.loading($button[0]);
+                            $otherButton.prop('disabled', true);
                         },
                         success: function(response) {
                             IBMP.button.success($button[0], function() {
                                 $(form).removeClass('is-busy');
                                 IBMP.button.reset($button[0]);
+                                $otherButton.prop('disabled', false);
                                 $('#add-marketing-plan-modal').modal('hide');
                                 Toast.fire({
                                     icon: 'success',
@@ -1144,6 +1199,7 @@
                         error: function(xhr) {
                             $(form).removeClass('is-busy');
                             IBMP.button.reset($button[0]);
+                            $otherButton.prop('disabled', false);
                             var errorMessage = 'Something went wrong.';
                             if (xhr.responseJSON?.message) {
                                 errorMessage = xhr.responseJSON.message;
@@ -1169,44 +1225,46 @@
                         maxlength: 255
                     },
                     period_start: {
-                        required: true
+                        required: isSubmitting
                     },
                     period_end: {
-                        required: true,
+                        required: isSubmitting,
                         notBefore: '#edit-period-start'
                     },
                     lead_to_qualified_rate: {
-                        required: true,
+                        required: isSubmitting,
                         min: 0.1,
                         max: 100,
                         step: 0.1
                     },
                     qualified_to_conversion_rate: {
-                        required: true,
+                        required: isSubmitting,
                         min: 0.1,
                         max: 100,
                         step: 0.1
                     },
                     assumption_note: {
-                        required: '#edit-source-manual:checked',
+                        required: function(element) {
+                            return isSubmitting(element) && $('#edit-source-manual').is(':checked');
+                        },
                         maxlength: 255
                     },
                     target_enrollment: {
-                        required: true,
+                        required: isSubmitting,
                         digits: true,
                         min: 1,
                         max: 1000000
                     },
                     target_revenue: {
-                        required: true,
+                        required: isSubmitting,
                         money: true
                     },
                     expected_cpl: {
-                        required: true,
+                        required: isSubmitting,
                         money: true
                     },
                     testing_reserve: {
-                        required: true,
+                        required: isSubmitting,
                         money: true
                     }
                 },
@@ -1257,7 +1315,8 @@
                     error.insertAfter($visible.length ? $visible : element);
                 },
                 submitHandler: function(form) {
-                    var $button = $(form).find('[type="submit"]');
+                    var $button = $(this.submitButton);
+                    var $otherButton = $(form).find('[type="submit"]').not($button);
 
                     $.ajax({
                         url: form.action,
@@ -1268,6 +1327,7 @@
                         beforeSend: function() {
                             $(form).addClass('is-busy');
                             IBMP.button.loading($button[0]);
+                            $otherButton.prop('disabled', true);
                         },
                         success: function(response) {
                             IBMP.button.success($button[0], function() {
@@ -1277,6 +1337,7 @@
                                 }).get();
 
                                 IBMP.button.reset($button[0]);
+                                $otherButton.prop('disabled', false);
                                 $('#edit-marketing-plan-modal').modal('hide');
                                 Toast.fire({
                                     icon: 'success',
@@ -1291,6 +1352,7 @@
                         error: function(xhr) {
                             $(form).removeClass('is-busy');
                             IBMP.button.reset($button[0]);
+                            $otherButton.prop('disabled', false);
                             var errorMessage = 'Something went wrong.';
                             if (xhr.responseJSON?.message) {
                                 errorMessage = xhr.responseJSON.message;

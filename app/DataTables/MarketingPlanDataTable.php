@@ -20,8 +20,8 @@ class MarketingPlanDataTable
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         $user = auth()->user();
-        $canUpdate = $user?->can('update marketing plans') ?? false;
-        $canDelete = $user?->can('delete marketing plans') ?? false;
+        $canUpdate = $user?->can('update marketing plan') ?? false;
+        $canDelete = $user?->can('delete marketing plan') ?? false;
 
         return (new EloquentDataTable($query))
             ->addColumn('plan', function (MarketingPlan $plan) {
@@ -32,10 +32,16 @@ class MarketingPlanDataTable
             ->addColumn('business_item', function (MarketingPlan $plan) {
                 return '<span class="mp-muted">'.($plan->business_item_id ? 'Item #'.$plan->business_item_id : 'Not linked yet').'</span>';
             })
-            ->addColumn('period', fn (MarketingPlan $plan) => $plan->period_start->format('j M Y').' – '.$plan->period_end->format('j M Y'))
-            ->editColumn('target_enrollment', fn (MarketingPlan $plan) => number_format($plan->target_enrollment))
-            ->editColumn('target_revenue', fn (MarketingPlan $plan) => MarketingPlanCalculator::money($plan->target_revenue))
-            ->addColumn('working_ceiling', fn (MarketingPlan $plan) => MarketingPlanCalculator::money(MarketingPlanCalculator::forPlan($plan)['ceiling']))
+            ->addColumn('period', function (MarketingPlan $plan) {
+                if (! $plan->period_start && ! $plan->period_end) {
+                    return '—';
+                }
+
+                return ($plan->period_start?->format('j M Y') ?? '—').' – '.($plan->period_end?->format('j M Y') ?? '—');
+            })
+            ->editColumn('target_enrollment', fn (MarketingPlan $plan) => $plan->target_enrollment === null ? '—' : number_format($plan->target_enrollment))
+            ->editColumn('target_revenue', fn (MarketingPlan $plan) => $plan->target_revenue === null ? '—' : MarketingPlanCalculator::money($plan->target_revenue))
+            ->addColumn('working_ceiling', fn (MarketingPlan $plan) => MarketingPlanCalculator::hasFigures($plan) ? MarketingPlanCalculator::money(MarketingPlanCalculator::forPlan($plan)['ceiling']) : '—')
             ->editColumn('version', fn (MarketingPlan $plan) => 'v'.$plan->version)
             ->addColumn('status_badge', function (MarketingPlan $plan) {
                 return match ($plan->status) {
@@ -72,10 +78,10 @@ class MarketingPlanDataTable
                         .' data-version="'.$plan->version.'"'
                         .' data-name="'.e($plan->name).'"'
                         .' data-objective="'.e($plan->objective).'"'
-                        .' data-period_start="'.$plan->period_start->format('Y-m-d').'"'
-                        .' data-period_end="'.$plan->period_end->format('Y-m-d').'"'
-                        .' data-lead_to_qualified_rate="'.round($plan->lead_to_qualified_rate * 100, 1).'"'
-                        .' data-qualified_to_conversion_rate="'.round($plan->qualified_to_conversion_rate * 100, 1).'"'
+                        .' data-period_start="'.$plan->period_start?->format('Y-m-d').'"'
+                        .' data-period_end="'.$plan->period_end?->format('Y-m-d').'"'
+                        .' data-lead_to_qualified_rate="'.($plan->lead_to_qualified_rate === null ? '' : round($plan->lead_to_qualified_rate * 100, 1)).'"'
+                        .' data-qualified_to_conversion_rate="'.($plan->qualified_to_conversion_rate === null ? '' : round($plan->qualified_to_conversion_rate * 100, 1)).'"'
                         .' data-assumption_source="'.e($plan->assumption_source).'"'
                         .' data-assumption_note="'.e($plan->assumption_note).'"'
                         .' data-target_enrollment="'.$plan->target_enrollment.'"'

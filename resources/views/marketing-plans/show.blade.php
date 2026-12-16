@@ -18,6 +18,8 @@
         /* ---------- Modals ---------- */
         .mp-modal.fade .modal-dialog { transform: translateY(16px); }
         .mp-modal.show .modal-dialog { transform: none; }
+        .mp-btn-reject { --bs-btn-color: var(--ibmp-bg); --bs-btn-bg: var(--ibmp-danger-solid); --bs-btn-border-color: var(--ibmp-danger-solid); --bs-btn-hover-color: var(--ibmp-bg); --bs-btn-hover-bg: var(--ibmp-confirm-text); --bs-btn-hover-border-color: var(--ibmp-confirm-text); --bs-btn-active-color: var(--ibmp-bg); --bs-btn-active-bg: var(--ibmp-confirm-text); --bs-btn-active-border-color: var(--ibmp-confirm-text); --bs-btn-disabled-color: var(--ibmp-bg); --bs-btn-disabled-bg: var(--ibmp-danger-solid); --bs-btn-disabled-border-color: var(--ibmp-danger-solid); }
+        .mp-btn-draft { --bs-btn-color: var(--ibmp-accent); --bs-btn-border-color: var(--ibmp-accent); --bs-btn-hover-color: var(--ibmp-accent-hover); --bs-btn-hover-bg: var(--ibmp-surface); --bs-btn-hover-border-color: var(--ibmp-accent-hover); --bs-btn-active-color: var(--ibmp-accent-hover); --bs-btn-active-bg: var(--ibmp-tint); --bs-btn-active-border-color: var(--ibmp-accent-hover); --bs-btn-disabled-color: var(--ibmp-accent); --bs-btn-disabled-border-color: var(--ibmp-accent); }
 
         .mp-notice, .mp-comment { display: flex; gap: .6rem; padding: .7rem 1rem; border-radius: 12px; background: var(--ibmp-surface); font-size: .85rem; }
         .mp-notice { margin-bottom: 1rem; }
@@ -69,10 +71,10 @@
         .mp-comment.is-rejected .ti { color: inherit; }
 
         /* Progress line: five equal columns, so the line runs from 10% to 90% */
-        .mp-steps { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: 0 0 1.5rem; padding: 0; list-style: none; color: var(--ibmp-faint); font-size: .78rem; text-align: center; }
-        .mp-steps::before, .mp-steps::after { position: absolute; top: 8px; left: 10%; height: 2px; content: ''; }
-        .mp-steps::before { width: 80%; background: var(--ibmp-line); }
-        .mp-steps::after { width: calc(var(--step) * 20%); background: var(--ibmp-accent); transition: width .8s var(--ibmp-ease-tab); }
+        .mp-steps { position: relative; display: grid; grid-template-columns: repeat(var(--steps), 1fr); margin: 0 0 1.5rem; padding: 0; list-style: none; color: var(--ibmp-faint); font-size: .78rem; text-align: center; }
+        .mp-steps::before, .mp-steps::after { position: absolute; top: 8px; left: calc(50% / var(--steps)); height: 2px; content: ''; }
+        .mp-steps::before { width: calc(100% - 100% / var(--steps)); background: var(--ibmp-line); }
+        .mp-steps::after { width: calc(var(--step) * 100% / var(--steps)); background: var(--ibmp-accent); transition: width .8s var(--ibmp-ease-tab); }
         .mp-steps.is-static::after { transition: none; }
         .mp-step-dot { position: relative; z-index: 1; display: block; width: 18px; height: 18px; margin: 0 auto .4rem; border: 2px solid var(--ibmp-line); border-radius: 50%; background: var(--ibmp-bg); }
         .mp-steps .is-done .mp-step-dot { border-color: var(--ibmp-accent); background: var(--ibmp-accent); }
@@ -102,6 +104,46 @@
         .mp-panel { height: 100%; padding: 1.25rem; border: 1px solid var(--ibmp-line); border-radius: 16px; }
         .mp-panel h3 { margin-bottom: 1rem; font-size: 1rem; }
         .mp-note { margin: 1rem 0 0; color: var(--ibmp-body); font-size: .85rem; overflow-wrap: anywhere; }
+
+        /* ---------- Status history ---------- */
+        .mp-history { height: auto; margin-top: 1rem; padding: 0; }
+        .mp-history h3 { margin: 0; }
+        .mp-history-toggle { width: 100%; display: flex; align-items: center; gap: .75rem; padding: 1rem 1.25rem; border: 0; border-radius: 16px; color: var(--ibmp-text); background: transparent; font-size: 1rem; text-align: left; transition: background-color .2s ease; }
+        .mp-history-toggle:hover { background: var(--ibmp-surface); }
+        .mp-history-toggle:focus-visible { outline: 2px solid var(--ibmp-accent); outline-offset: -2px; }
+        .mp-history-toggle > .ti-history { color: var(--ibmp-accent); font-size: 1.2rem; }
+        .mp-history-toggle > span { flex: 1; font-weight: 500; }
+        .mp-history-toggle > .ti-chevron-down { color: var(--ibmp-body); transition: transform .2s ease; }
+        .mp-history-toggle[aria-expanded="true"] > .ti-chevron-down { transform: rotate(180deg); }
+
+        .mp-timeline:focus { outline: 0; }
+        .mp-timeline { margin: 0; padding: .5rem 1.25rem 1.25rem; list-style: none; }
+        .mp-timeline li { position: relative; padding: 0 0 1.25rem 46px; overflow-wrap: anywhere; }
+        .mp-timeline li::before { position: absolute; top: 0; bottom: 0; left: 14px; width: 2px; background: var(--ibmp-line); content: ''; }
+        .mp-timeline li:last-child { padding-bottom: 0; }
+        .mp-timeline li:last-child::before { bottom: auto; height: 8px; }
+        .mp-timeline-dot { position: absolute; top: 0; left: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: var(--ibmp-bg); background: var(--ibmp-status-pending); font-size: .95rem; }
+        .is-submitted > .mp-timeline-dot { background: var(--ibmp-status-progress); }
+        .is-revised > .mp-timeline-dot, .is-resubmitted > .mp-timeline-dot { color: var(--ibmp-accent); background: var(--ibmp-tint); }
+        .is-approved > .mp-timeline-dot, .is-activated > .mp-timeline-dot { background: var(--ibmp-accent); }
+        .is-rejected > .mp-timeline-dot { background: var(--ibmp-danger-solid); }
+        .is-closed > .mp-timeline-dot { background: var(--ibmp-dark); }
+        .mp-timeline .is-now { padding-top: 4px; color: var(--ibmp-accent); font-size: .9rem; font-weight: 500; }
+        .is-now > .mp-timeline-dot { top: 8px; left: 8px; width: 14px; height: 14px; border: 3px solid var(--ibmp-accent); background: var(--ibmp-bg); box-shadow: 0 0 0 5px var(--ibmp-ring); }
+        .mp-timeline-title { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; padding-top: 4px; font-size: .9rem; font-weight: 500; }
+        .mp-timeline-title span { padding: .05rem .5rem; border-radius: 999px; color: var(--ibmp-accent-hover); background: var(--ibmp-surface); font-size: .7rem; }
+        .mp-timeline-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .4rem; margin: .2rem 0 0; color: var(--ibmp-body); font-size: .78rem; }
+        .mp-timeline-avatar { width: 18px; height: 18px; display: inline-grid; place-items: center; border-radius: 50%; color: var(--ibmp-text); font-size: .5rem; font-weight: 600; }
+        .mp-timeline-box { margin: .5rem 0 0; padding: .6rem .85rem; border-radius: 10px; background: var(--ibmp-surface); font-size: .82rem; }
+        .is-rejected > .mp-timeline-box { color: var(--ibmp-confirm-text); background: var(--ibmp-confirm-bg); }
+        .mp-timeline-box div { display: flex; flex-wrap: wrap; gap: .1rem .4rem; padding: .1rem 0; }
+        .mp-timeline-box s { color: var(--ibmp-body); }
+        .mp-timeline-box b { font-weight: 500; }
+        .mp-timeline-note { margin: 0; padding: .5rem 1.25rem 0; color: var(--ibmp-body); font-size: .8rem; }
+        .mp-timeline-earlier { margin: 0 1.25rem; padding: .5rem 0; font-size: .82rem; }
+        .mp-timeline li.is-entering { animation: mp-event-in .25s ease-out calc(var(--i, 0) * 40ms) backwards; }
+        @keyframes mp-event-in { from { opacity: 0; transform: translateY(6px); } }
+
         .mp-empty { padding: 2.5rem 1rem; text-align: center; }
         .mp-empty i { color: var(--ibmp-faint); font-size: 2rem; }
         .mp-empty h3 { margin: .5rem 0 .25rem; font-size: 1rem; }
@@ -110,6 +152,11 @@
         @media (max-width: 575.98px) {
             .mp-steps { font-size: .68rem; }
             .mp-panes { padding: .75rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mp-history-toggle, .mp-history-toggle > .ti-chevron-down { transition: none; }
+            .mp-timeline li.is-entering { animation: none; }
         }
 
         /* ---------- Calendar ---------- */
@@ -124,8 +171,19 @@
         $calc = \App\Support\MarketingPlanCalculator::class;
         $rejected = $plan->status === 'Rejected';
 
-        $steps = ['Draft', 'Pending', $rejected ? 'Rejected' : 'Approved', 'Active', 'Closed'];
-        $currentStep = ['Draft' => 0, 'Pending Approval' => 1, 'Approved' => 2, 'Rejected' => 2, 'Active' => 3, 'Closed' => 4][$plan->status];
+        // A draft can be unfinished: show "—" for what can't be calculated yet
+        $hasFigures = $calc::hasFigures($plan);
+        $figure = fn ($value) => $hasFigures ? $calc::money($value) : '—';
+
+        // Steps start where the plan started: Draft, or Submitted when it was sent straight away.
+        // Such a plan that is back in draft has no current step (-1).
+        $steps = ['Submitted', 'Pending approval', $rejected ? 'Rejected' : 'Approved', 'Active', 'Closed'];
+        $currentStep = ['Draft' => -1, 'Pending Approval' => 1, 'Approved' => 2, 'Rejected' => 2, 'Active' => 3, 'Closed' => 4][$plan->status];
+
+        if (\App\Support\MarketingPlanHistory::startedAsDraft($plan)) {
+            array_unshift($steps, 'Draft');
+            $currentStep++;
+        }
 
         // Next workflow step: route, label, icon, loading text, success text
         $action = [
@@ -138,10 +196,16 @@
         $keyFigures = [
             ['Target revenue', $plan->target_revenue, 'LKR '],
             ['Target enrollment', $plan->target_enrollment, ''],
-            ['Required leads', $figures['leads'], ''],
+            ['Required leads', $hasFigures ? $figures['leads'] : null, ''],
             ['Expected CPL', $plan->expected_cpl, 'LKR '],
-            ['Working ceiling', $figures['ceiling'], 'LKR '],
+            ['Working ceiling', $hasFigures ? $figures['ceiling'] : null, 'LKR '],
         ];
+
+        // Status history: icon per event, avatar colour per person
+        $historyIcons = ['created' => 'ti-file-plus', 'submitted' => 'ti-send', 'revised' => 'ti-pencil', 'resubmitted' => 'ti-pencil',
+            'approved' => 'ti-check', 'rejected' => 'ti-x', 'activated' => 'ti-player-play', 'closed' => 'ti-lock'];
+        $earlierEvents = max(0, count($timeline) - 6); // the latest 6 are shown first
+        $avatarColors = ['--ibmp-tint', '--ibmp-confirm-bg', '--ibmp-line', '--ibmp-mid-2'];
 
         $share = fn ($part, $whole) => $whole > 0 ? round($part / $whole * 100, 2) : 0;
         $funnel = ['Leads needed' => $figures['leads'], 'Qualified' => $figures['qualified'], 'Enrolled' => $figures['enrolled']];
@@ -157,7 +221,7 @@
                 <span>v{{ $plan->version }}</span>
                 {{-- TODO: show the item's name when the Business Items module is connected --}}
                 <span>Business item: {{ $plan->business_item_id ? 'Item #'.$plan->business_item_id : 'Not linked yet' }}</span>
-                <span>{{ $plan->period_start->format('j M Y') }} – {{ $plan->period_end->format('j M Y') }}</span>
+                <span>{{ $plan->period_start || $plan->period_end ? ($plan->period_start?->format('j M Y') ?? '—').' – '.($plan->period_end?->format('j M Y') ?? '—') : 'No period yet' }}</span>
             </div>
             <h2 class="h4 mb-1">{{ $plan->name }}</h2>
             @if ($plan->objective)
@@ -172,7 +236,7 @@
         </div>
 
         <div class="mp-detail-actions">
-            @can('update marketing plans')
+            @can('update marketing plan')
                 @if ($plan->status !== 'Closed')
                     <button type="button" class="btn btn-outline-secondary btn-edit-marketing-plan"
                         data-id="{{ $plan->id }}"
@@ -180,10 +244,10 @@
                         data-version="{{ $plan->version }}"
                         data-name="{{ $plan->name }}"
                         data-objective="{{ $plan->objective }}"
-                        data-period_start="{{ $plan->period_start->format('Y-m-d') }}"
-                        data-period_end="{{ $plan->period_end->format('Y-m-d') }}"
-                        data-lead_to_qualified_rate="{{ round($plan->lead_to_qualified_rate * 100, 1) }}"
-                        data-qualified_to_conversion_rate="{{ round($plan->qualified_to_conversion_rate * 100, 1) }}"
+                        data-period_start="{{ $plan->period_start?->format('Y-m-d') }}"
+                        data-period_end="{{ $plan->period_end?->format('Y-m-d') }}"
+                        data-lead_to_qualified_rate="{{ $plan->lead_to_qualified_rate === null ? '' : round($plan->lead_to_qualified_rate * 100, 1) }}"
+                        data-qualified_to_conversion_rate="{{ $plan->qualified_to_conversion_rate === null ? '' : round($plan->qualified_to_conversion_rate * 100, 1) }}"
                         data-assumption_source="{{ $plan->assumption_source }}"
                         data-assumption_note="{{ $plan->assumption_note }}"
                         data-target_enrollment="{{ $plan->target_enrollment }}"
@@ -200,10 +264,13 @@
                     </button>
                 @endif
             @endcan
-            @can('approve marketing plans')
+            @can('approve marketing plan')
                 @if ($plan->status === 'Pending Approval')
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#review-marketing-plan-modal">
-                        <i class="ti ti-clipboard-check me-1" aria-hidden="true"></i>Review
+                    <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#reject-marketing-plan-modal">
+                        <i class="ti ti-x me-1" aria-hidden="true"></i>Reject
+                    </button>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#approve-marketing-plan-modal">
+                        <i class="ti ti-check me-1" aria-hidden="true"></i>Approve
                     </button>
                 @endif
             @endcan
@@ -217,7 +284,7 @@
         </div>
     @endif
 
-    <ol class="mp-steps {{ $rejected ? 'is-rejected' : '' }}" id="mp-steps" data-step="{{ $currentStep }}" style="--step: {{ $currentStep }}" aria-label="Approval progress">
+    <ol class="mp-steps {{ $rejected ? 'is-rejected' : '' }}" id="mp-steps" data-step="{{ max(0, $currentStep) }}" style="--steps: {{ count($steps) }}; --step: {{ max(0, $currentStep) }}" aria-label="Approval progress">
         @foreach ($steps as $i => $step)
             <li class="{{ $i < $currentStep ? 'is-done' : ($i === $currentStep ? 'is-current' : '') }}" @if ($i === $currentStep) aria-current="step" @endif>
                 <span class="mp-step-dot" aria-hidden="true"></span>{{ $step }}
@@ -229,7 +296,11 @@
         @foreach ($keyFigures as [$label, $value, $prefix])
             <div class="mp-figure {{ $loop->last ? 'is-dark' : '' }}">
                 <span>{{ $label }}</span>
-                <strong>{{ $prefix }}<span data-countup="{{ (float) $value }}">{{ $calc::money($value) }}</span></strong>
+                @if ($value === null)
+                    <strong>—</strong>
+                @else
+                    <strong>{{ $prefix }}<span data-countup="{{ (float) $value }}">{{ $calc::money($value) }}</span></strong>
+                @endif
             </div>
         @endforeach
     </div>
@@ -251,9 +322,9 @@
                             <h3>Assumptions</h3>
                             <dl class="mp-facts">
                                 <div><dt>Source</dt><dd>{{ $plan->assumption_source }}</dd></div>
-                                <div><dt>Lead → qualified</dt><dd>{{ $calc::percent($plan->lead_to_qualified_rate) }}</dd></div>
-                                <div><dt>Qualified → enrolled</dt><dd>{{ $calc::percent($plan->qualified_to_conversion_rate) }}</dd></div>
-                                <div><dt>Overall conversion</dt><dd>{{ $calc::percent($figures['overall']) }}</dd></div>
+                                <div><dt>Lead → qualified</dt><dd>{{ $plan->lead_to_qualified_rate === null ? '—' : $calc::percent($plan->lead_to_qualified_rate) }}</dd></div>
+                                <div><dt>Qualified → enrolled</dt><dd>{{ $plan->qualified_to_conversion_rate === null ? '—' : $calc::percent($plan->qualified_to_conversion_rate) }}</dd></div>
+                                <div><dt>Overall conversion</dt><dd>{{ $hasFigures ? $calc::percent($figures['overall']) : '—' }}</dd></div>
                             </dl>
                             <p class="mp-note">{{ $plan->assumption_note ?: 'No assumption note.' }}</p>
                         </div>
@@ -263,7 +334,7 @@
                             <h3>Funnel</h3>
                             @foreach ($funnel as $label => $value)
                                 <div class="mp-bar-row">
-                                    <span>{{ $label }}</span><strong>{{ number_format($value) }}</strong>
+                                    <span>{{ $label }}</span><strong>{{ $figure($value) }}</strong>
                                     <span class="mp-bar"><span style="width: {{ $share($value, $figures['leads']) }}%"></span></span>
                                 </div>
                             @endforeach
@@ -274,15 +345,58 @@
                             <h3>Media ceiling (LKR)</h3>
                             @foreach ($media as $label => $value)
                                 <div class="mp-bar-row">
-                                    <span>{{ $label }}</span><strong>{{ $calc::money($value) }}</strong>
+                                    <span>{{ $label }}</span><strong>{{ $figure($value) }}</strong>
                                     <span class="mp-bar"><span style="width: {{ $share($value, $figures['ceiling']) }}%"></span></span>
                                 </div>
                             @endforeach
                             <dl class="mp-facts">
-                                <div><dt>Working ceiling</dt><dd>{{ $calc::money($figures['ceiling']) }}</dd></div>
-                                <div><dt>Cost per enrollment</dt><dd>{{ $calc::money($figures['cost_per_enrollment']) }}</dd></div>
+                                <div><dt>Working ceiling</dt><dd>{{ $figure($figures['ceiling']) }}</dd></div>
+                                <div><dt>Cost per enrollment</dt><dd>{{ $figure($figures['cost_per_enrollment']) }}</dd></div>
                             </dl>
                         </div>
+                    </div>
+                </div>
+
+                <div class="mp-panel mp-history">
+                    <h3>
+                        <button type="button" class="mp-history-toggle" data-bs-toggle="collapse" data-bs-target="#status-history" aria-expanded="false" aria-controls="status-history">
+                            <i class="ti ti-history" aria-hidden="true"></i>
+                            <span>Status history</span>
+                            <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                        </button>
+                    </h3>
+                    <div class="collapse" id="status-history">
+                        @unless (\App\Support\MarketingPlanHistory::isFullyRecorded($plan))
+                            <p class="mp-timeline-note">Earlier changes weren't recorded.</p>
+                        @endunless
+                        @if ($earlierEvents)
+                            <button type="button" class="btn btn-link mp-timeline-earlier" id="btn-earlier-events">Show {{ $earlierEvents }} earlier {{ $earlierEvents === 1 ? 'event' : 'events' }}</button>
+                        @endif
+                        <ol class="mp-timeline" tabindex="-1">
+                            @foreach ($timeline as $event)
+                                <li class="is-{{ $event['event'] }}" @if ($loop->index < $earlierEvents) hidden @endif>
+                                    <span class="mp-timeline-dot" aria-hidden="true"><i class="ti {{ $historyIcons[$event['event']] }}"></i></span>
+                                    <p class="mp-timeline-title">{{ $event['title'] }} @if ($event['version'])<span>v{{ $event['version'] }}</span>@endif</p>
+                                    <p class="mp-timeline-meta">
+                                        <span class="mp-timeline-avatar" style="background: var({{ $avatarColors[$event['user']->id % 4] }})" aria-hidden="true">{{ mb_strtoupper(collect(explode(' ', $event['user']->name))->take(2)->map(fn ($name) => mb_substr($name, 0, 1))->implode('')) }}</span>
+                                        {{ $event['user']->name }} · <time datetime="{{ $event['at']->toIso8601String() }}">{{ $event['at']->format('j M Y, g:i A') }}</time>
+                                    </p>
+                                    @if ($event['comment'])
+                                        <p class="mp-timeline-box">{{ $event['event'] === 'rejected' ? '“'.$event['comment'].'”' : $event['comment'] }}</p>
+                                    @endif
+                                    @if ($event['changes'])
+                                        <div class="mp-timeline-box">
+                                            @foreach ($event['changes'] as $label => [$old, $new])
+                                                <div>{{ $label }} <s>{{ $old }}</s> <span aria-hidden="true">→</span> <b>{{ $new }}</b></div>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </li>
+                            @endforeach
+                            <li class="is-now" aria-current="true">
+                                <span class="mp-timeline-dot" aria-hidden="true"></span>Now: {{ \App\Support\MarketingPlanHistory::now($plan) }}
+                            </li>
+                        </ol>
                     </div>
                 </div>
             </div>
@@ -345,12 +459,12 @@
 
                                     <div class="col-sm-6">
                                         <label for="edit-period-start" class="form-label">Period start</label>
-                                        <input type="date" class="form-control" id="edit-period-start" placeholder="Select date" name="period_start" required>
+                                        <input type="date" class="form-control" id="edit-period-start" placeholder="Select date" name="period_start">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-period-end" class="form-label">Period end</label>
-                                        <input type="date" class="form-control" id="edit-period-end" placeholder="Select date" name="period_end" required>
+                                        <input type="date" class="form-control" id="edit-period-end" placeholder="Select date" name="period_end">
                                     </div>
 
                                     <div class="col-12">
@@ -377,12 +491,12 @@
 
                                     <div class="col-sm-6">
                                         <label for="edit-lead-rate" class="form-label">Lead → qualified (%)</label>
-                                        <input type="number" class="form-control" id="edit-lead-rate" name="lead_to_qualified_rate" min="0.1" max="100" step="0.1" required>
+                                        <input type="number" class="form-control" id="edit-lead-rate" name="lead_to_qualified_rate" min="0.1" max="100" step="0.1">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-enroll-rate" class="form-label">Qualified → enrolled (%)</label>
-                                        <input type="number" class="form-control" id="edit-enroll-rate" name="qualified_to_conversion_rate" min="0.1" max="100" step="0.1" required>
+                                        <input type="number" class="form-control" id="edit-enroll-rate" name="qualified_to_conversion_rate" min="0.1" max="100" step="0.1">
                                     </div>
 
                                     <div class="col-12 mt-2" id="edit-adjusted" role="status" hidden><span class="mp-adjusted">Adjusted from benchmark</span></div>
@@ -394,22 +508,22 @@
 
                                     <div class="col-sm-6">
                                         <label for="edit-enrollment" class="form-label">Target enrollment</label>
-                                        <input type="number" class="form-control" id="edit-enrollment" name="target_enrollment" min="1" max="1000000" step="1" required>
+                                        <input type="number" class="form-control" id="edit-enrollment" name="target_enrollment" min="1" max="1000000" step="1">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-revenue" class="form-label">Target revenue (LKR)</label>
-                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-revenue" name="target_revenue" required>
+                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-revenue" name="target_revenue">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-cpl" class="form-label">Expected CPL (LKR)</label>
-                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-cpl" name="expected_cpl" required>
+                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-cpl" name="expected_cpl">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-reserve" class="form-label">Testing reserve (LKR)</label>
-                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-reserve" name="testing_reserve" required>
+                                        <input type="text" inputmode="decimal" class="form-control mp-money" id="edit-reserve" name="testing_reserve">
                                         <button type="button" class="btn btn-link btn-sm px-0" id="edit-auto-reserve" aria-pressed="false">Use 10% of base media</button>
                                     </div>
                                 </div>
@@ -448,43 +562,59 @@
                     </div>
                     <div class="modal-footer border-0 pt-0">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary" data-loading="Saving" data-success="Updated">Save</button>
+                        <button type="submit" name="save_type" value="draft" class="btn mp-btn-draft" data-loading="Saving" data-success="Saved">Save as draft</button>
+                        <button type="submit" name="save_type" value="submit" class="btn btn-primary" data-loading="Submitting" data-success="Submitted">Submit for approval</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- Review Marketing Plan Modal -->
-    <div class="modal fade mp-modal" id="review-marketing-plan-modal" tabindex="-1" aria-labelledby="review-marketing-plan-title" aria-hidden="true">
+    <!-- Approve Marketing Plan Modal -->
+    <div class="modal fade mp-modal" id="approve-marketing-plan-modal" tabindex="-1" aria-labelledby="approve-marketing-plan-title" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" style="border-radius: 1rem; border: none;">
-                <form id="review-marketing-plan-form" action="{{ route('marketing-plans.review', $plan) }}" method="POST" data-ajax-form>
+                <form id="approve-marketing-plan-form" action="{{ route('marketing-plans.approve', $plan) }}" method="POST" data-ajax-form>
                     <div class="modal-header border-0 pb-0">
-                        <h5 class="modal-title fw-semibold" id="review-marketing-plan-title">Review Marketing Plan</h5>
+                        <h5 class="modal-title fw-semibold" id="approve-marketing-plan-title">Approve Marketing Plan</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        {{-- The review is refused if the plan changed after this page was opened --}}
+                        {{-- Refused if the plan changed after this page was opened --}}
+                        <input type="hidden" name="updated_at" value="{{ $plan->updated_at->timestamp }}">
+
+                        <p class="mb-0">Approve this plan?</p>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary" data-loading="Approving" data-success="Approved">Approve</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Marketing Plan Modal -->
+    <div class="modal fade mp-modal" id="reject-marketing-plan-modal" tabindex="-1" aria-labelledby="reject-marketing-plan-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 1rem; border: none;">
+                <form id="reject-marketing-plan-form" action="{{ route('marketing-plans.reject', $plan) }}" method="POST" data-ajax-form>
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-semibold" id="reject-marketing-plan-title">Reject Marketing Plan</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        {{-- Refused if the plan changed after this page was opened --}}
                         <input type="hidden" name="updated_at" value="{{ $plan->updated_at->timestamp }}">
 
                         <div class="mb-3">
-                            <label for="review-decision" class="form-label">Decision</label>
-                            <select class="form-select" id="review-decision" name="decision" required>
-                                <option value="Approved">Approve</option>
-                                <option value="Rejected">Reject</option>
-                            </select>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="review-comment" class="form-label">Comment</label>
-                            <textarea class="form-control" id="review-comment" name="comment" rows="3" maxlength="255"></textarea>
-                            <div class="form-text">Required when you reject the plan.</div>
+                            <label for="reject-comment" class="form-label">Reason for rejection</label>
+                            <textarea class="form-control" id="reject-comment" name="comment" rows="3" maxlength="255" required></textarea>
                         </div>
                     </div>
                     <div class="modal-footer border-0 pt-0">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary" data-loading="Submitting" data-success="Submitted">Save</button>
+                        <button type="submit" class="btn mp-btn-reject" data-loading="Rejecting" data-success="Rejected">Reject</button>
                     </div>
                 </form>
             </div>
@@ -669,6 +799,18 @@
                 });
             }
 
+            // Only "Submit for approval" needs every field; a draft needs just the name
+            function isSubmitting(element) {
+                var button = $(element.form).validate().submitButton;
+
+                return !!button && button.value === 'submit';
+            }
+
+            // An empty field of a draft stays empty instead of becoming 0
+            function moneyOrEmpty(value) {
+                return value === '' ? '' : money(value);
+            }
+
             function setupPlanForm(prefix) {
                 var $form = $('#' + prefix + '-marketing-plan-form');
 
@@ -736,10 +878,33 @@
             function reloadPage(message) {
                 sessionStorage.setItem('marketing-plan', JSON.stringify({
                     message: message,
-                    step: $('#mp-steps').attr('data-step')
+                    step: $('#mp-steps').attr('data-step'),
+                    historyOpen: $('#status-history').hasClass('show'),
+                    historyEvents: $('.mp-timeline li').length
                 }));
                 window.location.reload();
             }
+
+            // Status history: events fade in one after another, 0.5s at most in total
+            function showEvents($events) {
+                $events.each(function(index) {
+                    this.style.setProperty('--i', Math.min(index, 6));
+                }).addClass('is-entering').on('animationend', function() {
+                    $(this).removeClass('is-entering');
+                });
+            }
+
+            $('#status-history').on('show.bs.collapse', function() {
+                showEvents($('.mp-timeline li:not([hidden])'));
+            });
+
+            $('#btn-earlier-events').on('click', function() {
+                var $earlier = $('.mp-timeline li[hidden]').prop('hidden', false);
+
+                $(this).remove();
+                $('.mp-timeline').trigger('focus');
+                showEvents($earlier);
+            });
 
             var saved = JSON.parse(sessionStorage.getItem('marketing-plan'));
             sessionStorage.removeItem('marketing-plan');
@@ -754,6 +919,17 @@
                     $(steps).removeClass('is-static');
                     steps.style.setProperty('--step', $(steps).attr('data-step'));
                 }, 50);
+
+                // Keep the status history open if it was open before the change
+                if (saved.historyOpen) {
+                    $('#status-history').addClass('show');
+                    $('.mp-history-toggle').attr('aria-expanded', 'true');
+
+                    // Only the new event fades in ("Now" is always the last item)
+                    if ($('.mp-timeline li').length > saved.historyEvents) {
+                        showEvents($('.mp-timeline li').slice(saved.historyEvents - 1));
+                    }
+                }
 
                 Toast.fire({
                     icon: 'success',
@@ -773,6 +949,7 @@
                 var nextVersion = Number($button.attr('data-version')) + 1;
 
                 $('#edit-marketing-plan-form').trigger('reset');
+                $('#edit-marketing-plan-form').validate().submitButton = null;
                 $('#edit-marketing-plan-form').validate().resetForm();
                 $('#edit-marketing-plan-form .is-invalid').removeClass('is-invalid');
 
@@ -787,13 +964,13 @@
                 $('#edit-enroll-rate').val($button.attr('data-qualified_to_conversion_rate'));
                 $('#edit-note').val($button.attr('data-assumption_note'));
                 $('#edit-enrollment').val($button.attr('data-target_enrollment'));
-                $('#edit-revenue').val(money($button.attr('data-target_revenue')));
-                $('#edit-cpl').val(money($button.attr('data-expected_cpl')));
-                $('#edit-reserve').val(money($button.attr('data-testing_reserve')));
+                $('#edit-revenue').val(moneyOrEmpty($button.attr('data-target_revenue')));
+                $('#edit-cpl').val(moneyOrEmpty($button.attr('data-expected_cpl')));
+                $('#edit-reserve').val(moneyOrEmpty($button.attr('data-testing_reserve')));
 
                 $('#edit-notice').prop('hidden', status === 'Draft').find('span').text(status === 'Pending Approval'
-                    ? 'This plan is waiting for approval. Saving returns it to Draft, so submit it again afterwards.'
-                    : 'Saving creates v' + nextVersion + ' and returns it to Draft for re-approval.');
+                    ? 'This plan is waiting for approval. Save as draft takes it back; Submit for approval sends your changes.'
+                    : 'Saving creates v' + nextVersion + ', which needs approval again.');
 
                 $('#edit-marketing-plan-modal').removeData('benchmark');
                 closeBenchmarks('edit');
@@ -802,10 +979,10 @@
                 $('#edit-marketing-plan-modal').modal('show');
             });
 
-            $('#review-marketing-plan-modal').on('show.bs.modal', function() {
-                $('#review-marketing-plan-form').trigger('reset');
-                $('#review-marketing-plan-form').validate().resetForm();
-                $('#review-marketing-plan-form .is-invalid').removeClass('is-invalid');
+            $('#reject-marketing-plan-modal').on('show.bs.modal', function() {
+                $('#reject-marketing-plan-form').trigger('reset');
+                $('#reject-marketing-plan-form').validate().resetForm();
+                $('#reject-marketing-plan-form .is-invalid').removeClass('is-invalid');
             });
 
             $.validator.addMethod('money', function(value, element) {
@@ -827,44 +1004,46 @@
                         maxlength: 255
                     },
                     period_start: {
-                        required: true
+                        required: isSubmitting
                     },
                     period_end: {
-                        required: true,
+                        required: isSubmitting,
                         notBefore: '#edit-period-start'
                     },
                     lead_to_qualified_rate: {
-                        required: true,
+                        required: isSubmitting,
                         min: 0.1,
                         max: 100,
                         step: 0.1
                     },
                     qualified_to_conversion_rate: {
-                        required: true,
+                        required: isSubmitting,
                         min: 0.1,
                         max: 100,
                         step: 0.1
                     },
                     assumption_note: {
-                        required: '#edit-source-manual:checked',
+                        required: function(element) {
+                            return isSubmitting(element) && $('#edit-source-manual').is(':checked');
+                        },
                         maxlength: 255
                     },
                     target_enrollment: {
-                        required: true,
+                        required: isSubmitting,
                         digits: true,
                         min: 1,
                         max: 1000000
                     },
                     target_revenue: {
-                        required: true,
+                        required: isSubmitting,
                         money: true
                     },
                     expected_cpl: {
-                        required: true,
+                        required: isSubmitting,
                         money: true
                     },
                     testing_reserve: {
-                        required: true,
+                        required: isSubmitting,
                         money: true
                     }
                 },
@@ -915,12 +1094,52 @@
                     error.insertAfter($visible.length ? $visible : element);
                 },
                 submitHandler: function(form) {
-                    var $button = $(form).find('[type="submit"]');
+                    var $button = $(this.submitButton);
+                    var $otherButton = $(form).find('[type="submit"]').not($button);
 
                     $.ajax({
                         url: form.action,
                         method: 'POST',
                         data: planFormData(form),
+                        processData: false,
+                        contentType: false,
+                        beforeSend: function() {
+                            $(form).addClass('is-busy');
+                            IBMP.button.loading($button[0]);
+                            $otherButton.prop('disabled', true);
+                        },
+                        success: function(response) {
+                            IBMP.button.success($button[0], function() {
+                                $(form).removeClass('is-busy');
+                                reloadPage(response.message);
+                            });
+                        },
+                        error: function(xhr) {
+                            $(form).removeClass('is-busy');
+                            IBMP.button.reset($button[0]);
+                            $otherButton.prop('disabled', false);
+                            var errorMessage = 'Something went wrong.';
+                            if (xhr.responseJSON?.message) {
+                                errorMessage = xhr.responseJSON.message;
+                            }
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: errorMessage
+                            });
+                        }
+                    });
+                }
+            });
+
+            $('#approve-marketing-plan-form').validate({
+                submitHandler: function(form) {
+                    var $button = $(form).find('[type="submit"]');
+
+                    $.ajax({
+                        url: form.action,
+                        method: 'POST',
+                        data: new FormData(form),
                         processData: false,
                         contentType: false,
                         beforeSend: function() {
@@ -950,22 +1169,14 @@
                 }
             });
 
-            $('#review-marketing-plan-form').validate({
+            $('#reject-marketing-plan-form').validate({
                 rules: {
-                    decision: {
-                        required: true
-                    },
                     comment: {
-                        required: function() {
-                            return $('#review-decision').val() === 'Rejected';
-                        },
+                        required: true,
                         maxlength: 255
                     }
                 },
                 messages: {
-                    decision: {
-                        required: 'Please select decision'
-                    },
                     comment: {
                         required: 'Please say why the plan is rejected'
                     }

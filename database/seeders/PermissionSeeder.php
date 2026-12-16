@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\PermissionCategory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
@@ -15,16 +16,32 @@ class PermissionSeeder extends Seeder
     {
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        Permission::create(['name' => 'view tasks']);
-        Permission::create(['name' => 'add tasks']);
-        Permission::create(['name' => 'update tasks']);
-        Permission::create(['name' => 'delete tasks']);
+        $categories = [
+            'Tasks' => [
+                'view tasks',
+                'add tasks',
+                'update tasks',
+                'delete tasks',
+            ],
 
-        // Marketing Planning: Marketing Plans
-        Permission::create(['name' => 'view marketing plans']);
-        Permission::create(['name' => 'add marketing plans']);
-        Permission::create(['name' => 'update marketing plans']);
-        Permission::create(['name' => 'delete marketing plans']);
-        Permission::create(['name' => 'approve marketing plans']);
+            'Marketing Plans' => [
+                'view marketing plan',
+                'add marketing plan',
+                'update marketing plan',
+                'delete marketing plan',
+                'approve marketing plan',
+            ],
+        ];
+
+        foreach ($categories as $categoryName => $permissions) {
+            $category = PermissionCategory::firstOrCreate(['name' => $categoryName]);
+
+            foreach ($permissions as $permission) {
+                Permission::updateOrCreate(
+                    ['name' => $permission, 'guard_name' => 'web'],
+                    ['category_id' => $category->id],
+                );
+            }
+        }
     }
 }
