@@ -3,7 +3,6 @@
 namespace App\DataTables;
 
 use App\Models\Creative;
-use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
@@ -11,13 +10,14 @@ use Yajra\DataTables\Html\Column;
 
 class CreativeDataTable
 {
-    public function __construct(protected HtmlBuilder $builder) {}
-
-    /**
-     * @param  QueryBuilder<Creative>  $query
-     */
-    public function dataTable(QueryBuilder $query): EloquentDataTable
+    public function __construct(protected HtmlBuilder $builder)
     {
+    }
+
+    public function ajax(): JsonResponse
+    {
+        $query = Creative::with(['campaign', 'campaignPhase', 'creator'])->select('creatives.*');
+
         $user = auth()->user();
         $canUpdate = $user?->can('update creatives') ?? false;
         $canDelete = $user?->can('delete creatives') ?? false;
@@ -71,22 +71,8 @@ class CreativeDataTable
 
                 return $actions.'</div>';
             })
-            ->rawColumns(['status_badge', 'actions']);
-    }
-
-    /**
-     * @return QueryBuilder<Creative>
-     */
-    public function query(Creative $model): QueryBuilder
-    {
-        return $model->newQuery()
-            ->with(['campaign', 'campaignPhase', 'creator'])
-            ->select('creatives.*');
-    }
-
-    public function ajax(): JsonResponse
-    {
-        return $this->dataTable($this->query(new Creative))->toJson();
+            ->rawColumns(['status_badge', 'actions'])
+            ->toJson();
     }
 
     public function html(): HtmlBuilder
@@ -98,10 +84,7 @@ class CreativeDataTable
             ->minifiedAjax(route('creatives.data'));
     }
 
-    /**
-     * @return array<int, Column>
-     */
-    public function getColumns(): array
+    protected function getColumns(): array
     {
         return [
             Column::make('title')->title('Title'),
@@ -111,13 +94,7 @@ class CreativeDataTable
             Column::make('creator')->name('creator.name')->title('Created By')->orderable(false),
             Column::make('created_at')->title('Created On')->searchable(false),
             Column::make('status_badge')->name('status')->title('Status')->orderable(false)->searchable(false),
-            Column::computed('actions')
-                ->title('Actions')
-                ->exportable(false)
-                ->printable(false)
-                ->searchable(false)
-                ->orderable(false)
-                ->addClass('creative-actions'),
+            Column::computed('actions')->title('Actions'),
         ];
     }
 }

@@ -4,7 +4,6 @@ namespace App\DataTables;
 
 use App\Models\Campaign;
 use App\Models\MarketingPlan;
-use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
@@ -12,17 +11,18 @@ use Yajra\DataTables\Html\Column;
 
 class CampaignDataTable
 {
-    public function __construct(protected HtmlBuilder $builder) {}
-
-    /**
-     * @param  QueryBuilder<Campaign>  $query
-     */
-    public function dataTable(QueryBuilder $query): EloquentDataTable
+    public function __construct(protected HtmlBuilder $builder)
     {
+    }
+
+    public function ajax(): JsonResponse
+    {
+        $query = Campaign::with('owner')->select('campaigns.*');
+        $marketingPlans = MarketingPlan::pluck('name', 'id');
+
         $user = auth()->user();
         $canUpdate = $user?->can('update campaigns') ?? false;
         $canDelete = $user?->can('delete campaigns') ?? false;
-        $marketingPlans = MarketingPlan::pluck('name', 'id');
 
         return (new EloquentDataTable($query))
             ->editColumn('platform', fn (Campaign $campaign) => $campaign->platform ?? 'All Platforms')
@@ -83,22 +83,8 @@ class CampaignDataTable
 
                 return $actions.'</div>';
             })
-            ->rawColumns(['status_badge', 'actions']);
-    }
-
-    /**
-     * @return QueryBuilder<Campaign>
-     */
-    public function query(Campaign $model): QueryBuilder
-    {
-        return $model->newQuery()
-            ->with('owner')
-            ->select('campaigns.*');
-    }
-
-    public function ajax(): JsonResponse
-    {
-        return $this->dataTable($this->query(new Campaign))->toJson();
+            ->rawColumns(['status_badge', 'actions'])
+            ->toJson();
     }
 
     public function html(): HtmlBuilder
@@ -110,10 +96,7 @@ class CampaignDataTable
             ->minifiedAjax(route('campaigns.data'));
     }
 
-    /**
-     * @return array<int, Column>
-     */
-    public function getColumns(): array
+    protected function getColumns(): array
     {
         return [
             Column::make('name')->title('Campaign Name'),
@@ -124,13 +107,7 @@ class CampaignDataTable
             Column::make('proposed_budget')->title('Budget'),
             Column::make('owner')->name('owner.name')->title('Owner')->orderable(false),
             Column::make('status_badge')->name('status')->title('Status')->orderable(false)->searchable(false),
-            Column::computed('actions')
-                ->title('Actions')
-                ->exportable(false)
-                ->printable(false)
-                ->searchable(false)
-                ->orderable(false)
-                ->addClass('campaign-actions'),
+            Column::computed('actions')->title('Actions'),
         ];
     }
-}   
+}
