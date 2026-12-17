@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\BusinessItemController;
 use App\Http\Controllers\MyTaskController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TaskController;
@@ -15,6 +16,41 @@ Route::get('/dashboard', DashboardController::class)
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+
+    // Business Item Routes
+
+    Route::get('/business-items', [BusinessItemController::class, 'index'])
+        ->name('business-items.index')
+        ->middleware('permission:view business items');
+
+    Route::get('/business-items/data', [BusinessItemController::class, 'data'])
+        ->name('business-items.data')
+        ->middleware('permission:view business items');
+
+    Route::get('/business-items/create', [BusinessItemController::class, 'create'])
+        ->name('business-items.create')
+        ->middleware('permission:add business items');
+
+    Route::post('/business-items', [BusinessItemController::class, 'store'])
+        ->name('business-items.store')
+        ->middleware('permission:add business items');
+
+    Route::get('/business-items/{businessItem}', [BusinessItemController::class, 'show'])
+        ->name('business-items.show')
+        ->middleware('permission:view business items');
+
+    Route::get('/business-items/{businessItem}/edit', [BusinessItemController::class, 'edit'])
+        ->name('business-items.edit')
+        ->middleware('permission:update business items');
+
+    Route::put('/business-items/{businessItem}', [BusinessItemController::class, 'update'])
+        ->name('business-items.update')
+        ->middleware('permission:update business items');
+
+    Route::delete('/business-items/{businessItem}', [BusinessItemController::class, 'destroy'])
+        ->name('business-items.destroy')
+        ->middleware('permission:delete business items');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

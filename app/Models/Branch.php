@@ -41,4 +41,8 @@ class Branch extends Model
     {
         return $this->hasMany(Department::class);
     }
+    public function businessItems(): HasMany
+    {
+        return $this->hasMany(BusinessItem::class);
+    }
 }
