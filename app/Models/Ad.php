@@ -14,6 +14,8 @@ class Ad extends Model
 
     public const STATUSES = ['Draft', 'Active', 'Paused', 'Stopped'];
 
+    public const PLATFORMS = ['Facebook', 'Instagram', 'Google', 'TikTok', 'YouTube', 'WhatsApp'];
+
     protected $fillable = [
         'creative_version_id',
         'type',

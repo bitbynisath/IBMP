@@ -4,32 +4,47 @@ namespace App\DataTables;
 
 use App\Models\Campaign;
 use App\Models\MarketingPlan;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Column;
+use Yajra\DataTables\Services\DataTable;
 
-class CampaignDataTable
+class CampaignDataTable extends DataTable
 {
-    public function __construct(protected HtmlBuilder $builder)
+    public function dataTable(QueryBuilder $query): EloquentDataTable
     {
-    }
-
-    public function ajax(): JsonResponse
-    {
-        $query = Campaign::with('owner')->select('campaigns.*');
-        $marketingPlans = MarketingPlan::pluck('name', 'id');
-
         $user = auth()->user();
+
         $canUpdate = $user?->can('update campaigns') ?? false;
         $canDelete = $user?->can('delete campaigns') ?? false;
 
+        $marketingPlans = MarketingPlan::pluck('name', 'id');
+
         return (new EloquentDataTable($query))
-            ->editColumn('platform', fn (Campaign $campaign) => $campaign->platform ?? 'All Platforms')
-            ->editColumn('start_date', fn (Campaign $campaign) => $campaign->start_date?->format('d M Y'))
-            ->editColumn('end_date', fn (Campaign $campaign) => $campaign->end_date?->format('d M Y'))
-            ->editColumn('proposed_budget', fn (Campaign $campaign) => $campaign->proposed_budget !== null ? number_format((float) $campaign->proposed_budget, 2) : '—')
-            ->addColumn('owner', fn (Campaign $campaign) => $campaign->owner->name ?? '—')
+
+            ->editColumn('platform', function (Campaign $campaign) {
+                return $campaign->platform ?? 'All Platforms';
+            })
+
+            ->editColumn('start_date', function (Campaign $campaign) {
+                return $campaign->start_date?->format('d M Y');
+            })
+
+            ->editColumn('end_date', function (Campaign $campaign) {
+                return $campaign->end_date?->format('d M Y');
+            })
+
+            ->editColumn('proposed_budget', function (Campaign $campaign) {
+                return $campaign->proposed_budget !== null
+                    ? number_format((float) $campaign->proposed_budget, 2)
+                    : '—';
+            })
+
+            ->addColumn('owner', function (Campaign $campaign) {
+                return $campaign->owner?->name ?? '—';
+            })
+
             ->addColumn('status_badge', function (Campaign $campaign) {
                 $class = match ($campaign->status) {
                     'Active' => 'text-bg-success',
@@ -43,6 +58,7 @@ class CampaignDataTable
 
                 return '<span class="badge rounded-pill '.$class.'">'.e($campaign->status).'</span>';
             })
+
             ->addColumn('actions', function (Campaign $campaign) use ($canUpdate, $canDelete, $marketingPlans) {
                 $data = ' data-id="'.$campaign->id.'"'
                     .' data-name="'.e($campaign->name).'"'
@@ -60,54 +76,93 @@ class CampaignDataTable
                     .' data-revenue-target="'.e($campaign->revenue_target).'"'
                     .' data-proposed-budget="'.e($campaign->proposed_budget).'"'
                     .' data-owner-id="'.e($campaign->owner_id).'"'
-                    .' data-owner="'.e($campaign->owner->name ?? '').'"'
+                    .' data-owner="'.e($campaign->owner?->name ?? '').'"'
                     .' data-status="'.e($campaign->status).'"';
 
-                $actions = '<div class="btn-group btn-group-sm" role="group">';
+                $buttons = '<div class="btn-group btn-group-sm" role="group">';
 
-                $actions .= '<button type="button" class="btn btn-outline-secondary btn-view-campaign"'
+                $buttons .= '<button type="button" class="btn btn-outline-secondary btn-view-campaign"'
                     .$data
                     .' title="View"><i class="ti ti-eye"></i></button>';
 
                 if ($canUpdate) {
-                    $actions .= '<button type="button" class="btn btn-outline-primary btn-edit-campaign"'
+                    $buttons .= '<button type="button" class="btn btn-outline-primary btn-edit-campaign"'
                         .$data
                         .' title="Edit"><i class="ti ti-pencil"></i></button>';
                 }
 
                 if ($canDelete) {
-                    $actions .= '<button type="button" class="btn btn-outline-danger btn-delete-campaign"'
+                    $buttons .= '<button type="button" class="btn btn-outline-danger btn-delete-campaign"'
                         .' data-url="'.e(route('campaigns.destroy', $campaign)).'"'
                         .' title="Delete"><i class="ti ti-trash"></i></button>';
                 }
 
-                return $actions.'</div>';
+                return $buttons.'</div>';
             })
+
             ->rawColumns(['status_badge', 'actions'])
-            ->toJson();
+            ->setRowId('id');
+    }
+
+    public function query(Campaign $model): QueryBuilder
+    {
+        return $model->newQuery()
+            ->with('owner')
+            ->select('campaigns.*');
     }
 
     public function html(): HtmlBuilder
     {
-        return $this->builder
+        return $this->builder()
             ->setTableId('campaigns-table')
             ->addTableClass('table-hover align-middle w-100')
             ->columns($this->getColumns())
-            ->minifiedAjax(route('campaigns.data'));
+            ->minifiedAjax();
     }
 
-    protected function getColumns(): array
+    public function getColumns(): array
     {
         return [
-            Column::make('name')->title('Campaign Name'),
-            Column::make('objective')->title('Objective'),
-            Column::make('platform')->title('Platform'),
-            Column::make('start_date')->title('Start Date'),
-            Column::make('end_date')->title('End Date'),
-            Column::make('proposed_budget')->title('Budget'),
-            Column::make('owner')->name('owner.name')->title('Owner')->orderable(false),
-            Column::make('status_badge')->name('status')->title('Status')->orderable(false)->searchable(false),
-            Column::computed('actions')->title('Actions'),
+            Column::make('name')
+                ->title('Campaign Name'),
+
+            Column::make('objective')
+                ->title('Objective'),
+
+            Column::make('platform')
+                ->title('Platform'),
+
+            Column::make('start_date')
+                ->title('Start Date'),
+
+            Column::make('end_date')
+                ->title('End Date'),
+
+            Column::make('proposed_budget')
+                ->title('Budget'),
+
+            Column::make('owner')
+                ->name('owner.name')
+                ->title('Owner')
+                ->orderable(false),
+
+            Column::make('status_badge')
+                ->name('status')
+                ->title('Status')
+                ->orderable(false)
+                ->searchable(false),
+
+            Column::computed('actions')
+                ->title('Actions')
+                ->exportable(false)
+                ->printable(false)
+                ->orderable(false)
+                ->searchable(false),
         ];
+    }
+
+    protected function filename(): string
+    {
+        return 'Campaigns_'.date('YmdHis');
     }
 }

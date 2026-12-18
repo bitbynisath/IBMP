@@ -14,28 +14,24 @@ use Illuminate\Validation\Rule;
 
 class CampaignController extends Controller
 {
-    /** @return mixed */
-    public function index(CampaignDataTable $dataTable)
+    public function index(CampaignDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
+        // Campaigns per status: one grouped query.
+        $byStatus = Campaign::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
-        $counts = [
-            'total' => Campaign::count(),
-            'active' => Campaign::where('status', 'Active')->count(),
-            'completed' => Campaign::where('status', 'Completed')->count(),
-            'draft' => Campaign::where('status', 'Draft')->count(),
-        ];
-
-        $users = User::orderBy('name')->get(['id', 'name']);
-        $marketingPlans = MarketingPlan::orderBy('name')->get(['id', 'name']);
-
-        return view('campaigns.index', compact('dataTable', 'counts', 'users', 'marketingPlans'));
-    }
-
-    /** @return JsonResponse */
-    public function data(Request $request, CampaignDataTable $dataTable): JsonResponse
-    {
-        return $dataTable->ajax();
+        return $dataTable->render('campaigns.index', [
+            'counts' => [
+                'total' => (int) $byStatus->sum(),
+                'active' => (int) ($byStatus['Active'] ?? 0),
+                'completed' => (int) ($byStatus['Completed'] ?? 0),
+                'draft' => (int) ($byStatus['Draft'] ?? 0),
+            ],
+            'users' => User::orderBy('name')->get(['id', 'name']),
+            'marketingPlans' => MarketingPlan::orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     public function store(Request $request): JsonResponse

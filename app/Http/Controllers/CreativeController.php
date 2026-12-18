@@ -14,28 +14,24 @@ use Illuminate\Validation\Rule;
 
 class CreativeController extends Controller
 {
-    /** @return mixed */
-    public function index(CreativeDataTable $dataTable)
+    public function index(CreativeDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
+        // Creatives per status: one grouped query.
+        $byStatus = Creative::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
-        $counts = [
-            'total' => Creative::count(),
-            'in_progress' => Creative::where('status', 'In Progress')->count(),
-            'submitted' => Creative::where('status', 'Submitted')->count(),
-            'approved' => Creative::where('status', 'Approved')->count(),
-        ];
-
-        $campaigns = Campaign::orderBy('name')->get(['id', 'name']);
-        $campaignPhases = CampaignPhase::orderBy('start_date')->get(['id', 'campaign_id', 'phase_type', 'start_date', 'end_date']);
-
-        return view('creatives.index', compact('dataTable', 'counts', 'campaigns', 'campaignPhases'));
-    }
-
-    /** @return JsonResponse */
-    public function data(Request $request, CreativeDataTable $dataTable): JsonResponse
-    {
-        return $dataTable->ajax();
+        return $dataTable->render('creatives.index', [
+            'counts' => [
+                'total' => (int) $byStatus->sum(),
+                'in_progress' => (int) ($byStatus['In Progress'] ?? 0),
+                'submitted' => (int) ($byStatus['Submitted'] ?? 0),
+                'approved' => (int) ($byStatus['Approved'] ?? 0),
+            ],
+            'campaigns' => Campaign::orderBy('name')->get(['id', 'name']),
+            'campaignPhases' => CampaignPhase::orderBy('start_date')->get(['id', 'campaign_id', 'phase_type', 'start_date', 'end_date']),
+        ]);
     }
 
     public function store(Request $request): JsonResponse
