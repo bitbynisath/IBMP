@@ -45,35 +45,34 @@ class TaskDataTable
                 $task->user?->name ?? '—'
             )
 
-            ->addColumn('actions', function (Task $task) use (
-                $canUpdate,
-                $canDelete
-            ) {
+            ->addColumn('actions', function (Task $task) use ($canUpdate, $canDelete) {
 
-                if (! $canUpdate && ! $canDelete) {
-                    return '';
-                }
-
-                $html = '<div class="btn-group btn-group-sm">';
-
-                if ($canUpdate) {
-                    $html .= '<button type="button"
-                        class="btn btn-outline-primary btn-edit-task"
-                        data-id="' . $task->id . '">
-                        <i class="ti ti-pencil"></i>
-                    </button>';
-                }
-
-                if ($canDelete) {
-                    $html .= '<button type="button"
-                        class="btn btn-outline-danger btn-delete-task"
-                        data-url="' . e(route('tasks.destroy', $task)) . '">
-                        <i class="ti ti-trash"></i>
-                    </button>';
-                }
-
-                return $html . '</div>';
-            })
+            if (! $canUpdate && ! $canDelete) {
+                return '';
+            }
+        
+            $actions = '<div class="btn-group btn-group-sm" role="group">';
+        
+            if ($canUpdate) {
+                $actions .= '<button type="button"
+                    class="btn btn-outline-primary btn-edit-task"
+                    data-id="' . $task->id . '"
+                    title="Edit">
+                    <i class="ti ti-pencil"></i>
+                </button>';
+            }
+        
+            if ($canDelete) {
+                $actions .= '<button type="button"
+                    class="btn btn-outline-danger btn-delete-task"
+                    data-url="' . e(route('tasks.destroy', $task)) . '"
+                    title="Delete">
+                    <i class="ti ti-trash"></i>
+                </button>';
+            }
+        
+            return $actions . '</div>';
+        })
 
             ->rawColumns(['status_badge', 'actions']);
     }
