@@ -6,31 +6,26 @@ use App\DataTables\CreativeAssignmentDataTable;
 use App\Models\Creative;
 use App\Models\CreativeAssignment;
 use App\Models\User;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class CreativeAssignmentController extends Controller
 {
-    public function index(CreativeAssignmentDataTable $dataTable): mixed
+    /** @return mixed */
+    public function index(CreativeAssignmentDataTable $dataTable)
     {
-        // Assignments per status: one grouped query.
-        $byStatus = CreativeAssignment::query()
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
+        $dataTable = $dataTable->html();
+        $creatives = Creative::orderBy('title')->get(['id', 'title']);
+        $users = User::orderBy('name')->get(['id', 'name']);
 
-        return $dataTable->render('creative-assignments.index', [
-            'counts' => [
-                'total' => (int) $byStatus->sum(),
-                'pending' => (int) ($byStatus['Pending'] ?? 0),
-                'in_progress' => (int) ($byStatus['In Progress'] ?? 0),
-                'done' => (int) ($byStatus['Done'] ?? 0),
-            ],
-            'creatives' => Creative::orderBy('title')->get(['id', 'title']),
-            'users' => User::orderBy('name')->get(['id', 'name']),
-        ]);
+        return view('creative-assignments.index', compact('dataTable', 'creatives', 'users'));
+    }
+
+    /** @return JsonResponse */
+    public function data(Request $request, CreativeAssignmentDataTable $dataTable): JsonResponse
+    {
+        return $dataTable->ajax();
     }
 
     public function store(Request $request): JsonResponse
@@ -70,9 +65,9 @@ class CreativeAssignmentController extends Controller
             'status' => ['required', Rule::in(CreativeAssignment::STATUSES)],
         ]);
 
-        $assignment = CreativeAssignment::findOrFail($validated['id']);
+        $creativeAssignment = CreativeAssignment::findOrFail($validated['id']);
 
-        $assignment->update([
+        $creativeAssignment->update([
             'creative_id' => $validated['creative_id'],
             'assignee_id' => $validated['assignee_id'],
             'role' => $validated['role'],
@@ -88,13 +83,7 @@ class CreativeAssignmentController extends Controller
 
     public function destroy(CreativeAssignment $creativeAssignment): JsonResponse
     {
-        try {
-            $creativeAssignment->delete();
-        } catch (QueryException $e) {
-            return response()->json([
-                'message' => 'This creative assignment cannot be deleted because other records are linked to it.',
-            ], 422);
-        }
+        $creativeAssignment->delete();
 
         return response()->json([
             'message' => 'Creative assignment deleted successfully.',

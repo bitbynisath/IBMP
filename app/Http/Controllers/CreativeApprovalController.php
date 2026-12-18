@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\DataTables\CreativeApprovalDataTable;
 use App\Models\CreativeApproval;
 use App\Models\CreativeVersion;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,23 +12,19 @@ use Illuminate\Validation\Rule;
 
 class CreativeApprovalController extends Controller
 {
-    public function index(CreativeApprovalDataTable $dataTable): mixed
+    /** @return mixed */
+    public function index(CreativeApprovalDataTable $dataTable)
     {
-        // Approvals per decision: one grouped query.
-        $byDecision = CreativeApproval::query()
-            ->selectRaw('decision, COUNT(*) as total')
-            ->groupBy('decision')
-            ->pluck('total', 'decision');
+        $dataTable = $dataTable->html();
+        $creativeVersions = CreativeVersion::with('creative:id,title')->orderBy('creative_id')->orderBy('version_no')->get(['id', 'creative_id', 'version_no']);
 
-        return $dataTable->render('creative-approvals.index', [
-            'counts' => [
-                'total' => (int) $byDecision->sum(),
-                'approved' => (int) ($byDecision['Approved'] ?? 0),
-                'changes_requested' => (int) ($byDecision['Changes Requested'] ?? 0),
-                'rejected' => (int) ($byDecision['Rejected'] ?? 0),
-            ],
-            'creativeVersions' => CreativeVersion::with('creative:id,title')->orderBy('creative_id')->orderBy('version_no')->get(['id', 'creative_id', 'version_no']),
-        ]);
+        return view('creative-approvals.index', compact('dataTable', 'creativeVersions'));
+    }
+
+    /** @return JsonResponse */
+    public function data(Request $request, CreativeApprovalDataTable $dataTable): JsonResponse
+    {
+        return $dataTable->ajax();
     }
 
     public function store(Request $request): JsonResponse
@@ -40,7 +35,6 @@ class CreativeApprovalController extends Controller
             'comment' => ['nullable', 'string', 'max:255'],
         ]);
 
-        // The logged-in user is the approver, and the decision is made now.
         CreativeApproval::create([
             'creative_version_id' => $validated['creative_version_id'],
             'approver_id' => Auth::id(),
@@ -63,14 +57,13 @@ class CreativeApprovalController extends Controller
             'comment' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $approval = CreativeApproval::findOrFail($validated['id']);
+        $creativeApproval = CreativeApproval::findOrFail($validated['id']);
 
-        $approval->update([
+        $creativeApproval->update([
             'creative_version_id' => $validated['creative_version_id'],
             'decision' => $validated['decision'],
             'comment' => $validated['comment'] ?? null,
-            // A changed decision gets a new decision time.
-            'decided_at' => $approval->decision !== $validated['decision'] ? now() : $approval->decided_at,
+            'decided_at' => $creativeApproval->decision !== $validated['decision'] ? now() : $creativeApproval->decided_at,
         ]);
 
         return response()->json([
@@ -80,13 +73,7 @@ class CreativeApprovalController extends Controller
 
     public function destroy(CreativeApproval $creativeApproval): JsonResponse
     {
-        try {
-            $creativeApproval->delete();
-        } catch (QueryException $e) {
-            return response()->json([
-                'message' => 'This creative approval cannot be deleted because other records are linked to it.',
-            ], 422);
-        }
+        $creativeApproval->delete();
 
         return response()->json([
             'message' => 'Creative approval deleted successfully.',

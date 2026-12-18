@@ -5,30 +5,25 @@ namespace App\Http\Controllers;
 use App\DataTables\CampaignAudienceDataTable;
 use App\Models\Campaign;
 use App\Models\CampaignAudience;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class CampaignAudienceController extends Controller
 {
-    public function index(CampaignAudienceDataTable $dataTable): mixed
+    /** @return mixed */
+    public function index(CampaignAudienceDataTable $dataTable)
     {
-        // Audiences per type: one grouped query.
-        $byType = CampaignAudience::query()
-            ->selectRaw('type, COUNT(*) as total')
-            ->groupBy('type')
-            ->pluck('total', 'type');
+        $dataTable = $dataTable->html();
+        $campaigns = Campaign::orderBy('name')->get(['id', 'name']);
 
-        return $dataTable->render('campaign-audiences.index', [
-            'counts' => [
-                'total' => (int) $byType->sum(),
-                'primary' => (int) ($byType['Primary'] ?? 0),
-                'secondary' => (int) ($byType['Secondary'] ?? 0),
-                'campaigns' => CampaignAudience::distinct()->count('campaign_id'),
-            ],
-            'campaigns' => Campaign::orderBy('name')->get(['id', 'name']),
-        ]);
+        return view('campaign-audiences.index', compact('dataTable', 'campaigns'));
+    }
+
+    /** @return JsonResponse */
+    public function data(Request $request, CampaignAudienceDataTable $dataTable): JsonResponse
+    {
+        return $dataTable->ajax();
     }
 
     public function store(Request $request): JsonResponse
@@ -68,9 +63,9 @@ class CampaignAudienceController extends Controller
             'age_max' => ['nullable', 'integer', 'min:0', 'max:120', Rule::when($request->filled('age_min'), 'gte:age_min')],
         ]);
 
-        $audience = CampaignAudience::findOrFail($validated['id']);
+        $campaignAudience = CampaignAudience::findOrFail($validated['id']);
 
-        $audience->update([
+        $campaignAudience->update([
             'campaign_id' => $validated['campaign_id'],
             'type' => $validated['type'],
             'description' => $validated['description'],
@@ -86,13 +81,7 @@ class CampaignAudienceController extends Controller
 
     public function destroy(CampaignAudience $campaignAudience): JsonResponse
     {
-        try {
-            $campaignAudience->delete();
-        } catch (QueryException $e) {
-            return response()->json([
-                'message' => 'This campaign audience cannot be deleted because other records are linked to it.',
-            ], 422);
-        }
+        $campaignAudience->delete();
 
         return response()->json([
             'message' => 'Campaign audience deleted successfully.',

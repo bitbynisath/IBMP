@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\DataTables\AdDataTable;
 use App\Models\Ad;
 use App\Models\CreativeVersion;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,23 +12,19 @@ use Illuminate\Validation\Rule;
 
 class AdController extends Controller
 {
-    public function index(AdDataTable $dataTable): mixed
+    /** @return mixed */
+    public function index(AdDataTable $dataTable)
     {
-        // Ads per status: one grouped query.
-        $byStatus = Ad::query()
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
+        $dataTable = $dataTable->html();
+        $creativeVersions = CreativeVersion::with('creative:id,title')->orderBy('creative_id')->orderBy('version_no')->get(['id', 'creative_id', 'version_no']);
 
-        return $dataTable->render('ads.index', [
-            'counts' => [
-                'total' => (int) $byStatus->sum(),
-                'active' => (int) ($byStatus['Active'] ?? 0),
-                'paused' => (int) ($byStatus['Paused'] ?? 0),
-                'draft' => (int) ($byStatus['Draft'] ?? 0),
-            ],
-            'creativeVersions' => CreativeVersion::with('creative:id,title')->orderBy('creative_id')->orderBy('version_no')->get(['id', 'creative_id', 'version_no']),
-        ]);
+        return view('ads.index', compact('dataTable', 'creativeVersions'));
+    }
+
+    /** @return JsonResponse */
+    public function data(Request $request, AdDataTable $dataTable): JsonResponse
+    {
+        return $dataTable->ajax();
     }
 
     public function store(Request $request): JsonResponse
@@ -42,7 +37,6 @@ class AdController extends Controller
             'status' => ['required', Rule::in(Ad::STATUSES)],
         ]);
 
-        // An ad saved as Active is launched now by the logged-in user.
         $isActive = $validated['status'] === 'Active';
 
         Ad::create([
@@ -73,7 +67,6 @@ class AdController extends Controller
 
         $ad = Ad::findOrFail($validated['id']);
 
-        // The first time an ad becomes Active, record when and by whom it was launched.
         $launchesNow = $validated['status'] === 'Active' && $ad->launched_at === null;
 
         $ad->update([
@@ -93,13 +86,7 @@ class AdController extends Controller
 
     public function destroy(Ad $ad): JsonResponse
     {
-        try {
-            $ad->delete();
-        } catch (QueryException $e) {
-            return response()->json([
-                'message' => 'This ad cannot be deleted because other records are linked to it.',
-            ], 422);
-        }
+        $ad->delete();
 
         return response()->json([
             'message' => 'Ad deleted successfully.',

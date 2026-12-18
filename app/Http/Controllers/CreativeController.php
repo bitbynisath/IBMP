@@ -6,7 +6,6 @@ use App\DataTables\CreativeDataTable;
 use App\Models\Campaign;
 use App\Models\CampaignPhase;
 use App\Models\Creative;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,29 +13,31 @@ use Illuminate\Validation\Rule;
 
 class CreativeController extends Controller
 {
-    public function index(CreativeDataTable $dataTable): mixed
+    /** @return mixed */
+    public function index(CreativeDataTable $dataTable)
     {
-        // Creatives per status: one grouped query.
-        $byStatus = Creative::query()
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
+        $dataTable = $dataTable->html();
+        $campaigns = Campaign::orderBy('name')->get(['id', 'name']);
+        $campaignPhases = CampaignPhase::orderBy('start_date')->get(['id', 'campaign_id', 'phase_type']);
 
-        return $dataTable->render('creatives.index', [
-            'counts' => [
-                'total' => (int) $byStatus->sum(),
-                'in_progress' => (int) ($byStatus['In Progress'] ?? 0),
-                'submitted' => (int) ($byStatus['Submitted'] ?? 0),
-                'approved' => (int) ($byStatus['Approved'] ?? 0),
-            ],
-            'campaigns' => Campaign::orderBy('name')->get(['id', 'name']),
-            'campaignPhases' => CampaignPhase::orderBy('start_date')->get(['id', 'campaign_id', 'phase_type', 'start_date', 'end_date']),
-        ]);
+        return view('creatives.index', compact('dataTable', 'campaigns', 'campaignPhases'));
+    }
+
+    /** @return JsonResponse */
+    public function data(Request $request, CreativeDataTable $dataTable): JsonResponse
+    {
+        return $dataTable->ajax();
     }
 
     public function store(Request $request): JsonResponse
     {
-        $validated = $request->validate($this->rules($request));
+        $validated = $request->validate([
+            'campaign_id' => ['required', 'exists:campaigns,id'],
+            'campaign_phase_id' => ['nullable', Rule::exists('campaign_phases', 'id')->where('campaign_id', $request->input('campaign_id'))],
+            'type' => ['required', Rule::in(Creative::TYPES)],
+            'title' => ['required', 'string', 'max:200'],
+            'status' => ['required', Rule::in(Creative::STATUSES)],
+        ]);
 
         Creative::create([
             'campaign_id' => $validated['campaign_id'],
@@ -56,7 +57,11 @@ class CreativeController extends Controller
     {
         $validated = $request->validate([
             'id' => ['required', 'exists:creatives,id'],
-            ...$this->rules($request),
+            'campaign_id' => ['required', 'exists:campaigns,id'],
+            'campaign_phase_id' => ['nullable', Rule::exists('campaign_phases', 'id')->where('campaign_id', $request->input('campaign_id'))],
+            'type' => ['required', Rule::in(Creative::TYPES)],
+            'title' => ['required', 'string', 'max:200'],
+            'status' => ['required', Rule::in(Creative::STATUSES)],
         ]);
 
         $creative = Creative::findOrFail($validated['id']);
@@ -76,35 +81,10 @@ class CreativeController extends Controller
 
     public function destroy(Creative $creative): JsonResponse
     {
-        try {
-            $creative->delete();
-        } catch (QueryException $e) {
-            // Versions, assignments and approvals may restrict deletion of a creative that has them.
-            return response()->json([
-                'message' => 'This creative cannot be deleted because other records are linked to it.',
-            ], 422);
-        }
+        $creative->delete();
 
         return response()->json([
             'message' => 'Creative deleted successfully.',
         ]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function rules(Request $request): array
-    {
-        return [
-            'campaign_id' => ['required', 'exists:campaigns,id'],
-            // The phase must belong to the selected campaign.
-            'campaign_phase_id' => [
-                'nullable',
-                Rule::exists('campaign_phases', 'id')->where('campaign_id', $request->input('campaign_id')),
-            ],
-            'type' => ['required', Rule::in(Creative::TYPES)],
-            'title' => ['required', 'string', 'max:200'],
-            'status' => ['required', Rule::in(Creative::STATUSES)],
-        ];
     }
 }

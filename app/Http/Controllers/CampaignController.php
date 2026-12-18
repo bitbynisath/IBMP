@@ -6,7 +6,6 @@ use App\DataTables\CampaignDataTable;
 use App\Models\Campaign;
 use App\Models\MarketingPlan;
 use App\Models\User;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,24 +13,20 @@ use Illuminate\Validation\Rule;
 
 class CampaignController extends Controller
 {
-    public function index(CampaignDataTable $dataTable): mixed
+    /** @return mixed */
+    public function index(CampaignDataTable $dataTable)
     {
-        // Campaigns per status: one grouped query.
-        $byStatus = Campaign::query()
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
+        $dataTable = $dataTable->html();
+        $users = User::orderBy('name')->get(['id', 'name']);
+        $marketingPlans = MarketingPlan::orderBy('name')->get(['id', 'name']);
 
-        return $dataTable->render('campaigns.index', [
-            'counts' => [
-                'total' => (int) $byStatus->sum(),
-                'active' => (int) ($byStatus['Active'] ?? 0),
-                'completed' => (int) ($byStatus['Completed'] ?? 0),
-                'draft' => (int) ($byStatus['Draft'] ?? 0),
-            ],
-            'users' => User::orderBy('name')->get(['id', 'name']),
-            'marketingPlans' => MarketingPlan::orderBy('name')->get(['id', 'name']),
-        ]);
+        return view('campaigns.index', compact('dataTable', 'users', 'marketingPlans'));
+    }
+
+    /** @return JsonResponse */
+    public function data(Request $request, CampaignDataTable $dataTable): JsonResponse
+    {
+        return $dataTable->ajax();
     }
 
     public function store(Request $request): JsonResponse
@@ -119,14 +114,7 @@ class CampaignController extends Controller
 
     public function destroy(Campaign $campaign): JsonResponse
     {
-        try {
-            $campaign->delete();
-        } catch (QueryException $e) {
-            // Phases, audiences, creatives etc. use restrictOnDelete, so a campaign that has them cannot be deleted.
-            return response()->json([
-                'message' => 'This campaign cannot be deleted because other records are linked to it.',
-            ], 422);
-        }
+        $campaign->delete();
 
         return response()->json([
             'message' => 'Campaign deleted successfully.',

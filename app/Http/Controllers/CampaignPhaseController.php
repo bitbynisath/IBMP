@@ -5,26 +5,25 @@ namespace App\Http\Controllers;
 use App\DataTables\CampaignPhaseDataTable;
 use App\Models\Campaign;
 use App\Models\CampaignPhase;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class CampaignPhaseController extends Controller
 {
-    public function index(CampaignPhaseDataTable $dataTable): mixed
+    /** @return mixed */
+    public function index(CampaignPhaseDataTable $dataTable)
     {
-        $today = now()->toDateString();
+        $dataTable = $dataTable->html();
+        $campaigns = Campaign::orderBy('name')->get(['id', 'name']);
 
-        return $dataTable->render('campaign-phases.index', [
-            'counts' => [
-                'total' => CampaignPhase::count(),
-                'current' => CampaignPhase::where('start_date', '<=', $today)->where('end_date', '>=', $today)->count(),
-                'upcoming' => CampaignPhase::where('start_date', '>', $today)->count(),
-                'completed' => CampaignPhase::where('end_date', '<', $today)->count(),
-            ],
-            'campaigns' => Campaign::orderBy('name')->get(['id', 'name']),
-        ]);
+        return view('campaign-phases.index', compact('dataTable', 'campaigns'));
+    }
+
+    /** @return JsonResponse */
+    public function data(Request $request, CampaignPhaseDataTable $dataTable): JsonResponse
+    {
+        return $dataTable->ajax();
     }
 
     public function store(Request $request): JsonResponse
@@ -64,9 +63,9 @@ class CampaignPhaseController extends Controller
             'target_leads' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $phase = CampaignPhase::findOrFail($validated['id']);
+        $campaignPhase = CampaignPhase::findOrFail($validated['id']);
 
-        $phase->update([
+        $campaignPhase->update([
             'campaign_id' => $validated['campaign_id'],
             'phase_type' => $validated['phase_type'],
             'start_date' => $validated['start_date'],
@@ -82,14 +81,7 @@ class CampaignPhaseController extends Controller
 
     public function destroy(CampaignPhase $campaignPhase): JsonResponse
     {
-        try {
-            $campaignPhase->delete();
-        } catch (QueryException $e) {
-            // Creatives use restrictOnDelete, so a phase that has creatives cannot be deleted.
-            return response()->json([
-                'message' => 'This campaign phase cannot be deleted because other records are linked to it.',
-            ], 422);
-        }
+        $campaignPhase->delete();
 
         return response()->json([
             'message' => 'Campaign phase deleted successfully.',
