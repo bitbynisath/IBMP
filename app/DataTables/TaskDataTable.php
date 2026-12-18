@@ -17,97 +17,113 @@ class TaskDataTable
     /**
      * @param  QueryBuilder<Task>  $query
      */
-    public function dataTable(QueryBuilder $query): EloquentDataTable
+    public function dataTable($query): EloquentDataTable
     {
         $user = auth()->user();
+
         $canUpdate = $user?->can('update tasks') ?? false;
         $canDelete = $user?->can('delete tasks') ?? false;
 
         return (new EloquentDataTable($query))
+
+            ->addIndexColumn()
+
             ->addColumn('status_badge', function (Task $task) {
                 return match ($task->status) {
-                    'completed' => '<span class="badge rounded-pill text-bg-success">Completed</span>',
-                    'in_progress' => '<span class="badge rounded-pill text-bg-warning">In Progress</span>',
-                    default => '<span class="badge rounded-pill text-bg-secondary">Pending</span>',
+                    'completed' =>
+                        '<span class="badge text-bg-success">Completed</span>',
+
+                    'in_progress' =>
+                        '<span class="badge text-bg-warning">In Progress</span>',
+
+                    default =>
+                        '<span class="badge text-bg-secondary">Pending</span>',
                 };
             })
-            ->addColumn('created_by', fn (Task $task) => $task->user->name ?? '—')
+
+            ->addColumn('created_by', fn (Task $task) =>
+                $task->user?->name ?? '—'
+            )
+
             ->addColumn('actions', function (Task $task) use ($canUpdate, $canDelete) {
-                $actions = '<div class="btn-group btn-group-sm" role="group">';
 
-                if ($canUpdate) {
-                    $actions .= '<button type="button" class="btn btn-outline-primary btn-edit-task"'
-                        .' data-id="'.$task->id.'"'
-                        .' data-title="'.e($task->title).'"'
-                        .' data-description="'.e($task->description).'"'
-                        .' data-status="'.e($task->status).'"'
-                        .' title="Edit"><i class="ti ti-pencil"></i></button>';
-                }
+            if (! $canUpdate && ! $canDelete) {
+                return '';
+            }
+        
+            $actions = '<div class="btn-group btn-group-sm" role="group">';
+        
+            if ($canUpdate) {
+                $actions .= '<button type="button"
+                    class="btn btn-outline-primary btn-edit-task"
+                    data-id="' . $task->id . '"
+                    title="Edit">
+                    <i class="ti ti-pencil"></i>
+                </button>';
+            }
+        
+            if ($canDelete) {
+                $actions .= '<button type="button"
+                    class="btn btn-outline-danger btn-delete-task"
+                    data-url="' . e(route('tasks.destroy', $task)) . '"
+                    title="Delete">
+                    <i class="ti ti-trash"></i>
+                </button>';
+            }
+        
+            return $actions . '</div>';
+        })
 
-                if ($canDelete) {
-                    $actions .= '<button type="button" class="btn btn-outline-danger btn-delete-task"'
-                        .' data-url="'.e(route('tasks.destroy', $task)).'"'
-                        .' title="Delete"><i class="ti ti-trash"></i></button>';
-                }
-
-                return $actions.'</div>';
-            })
             ->rawColumns(['status_badge', 'actions']);
     }
 
-    /**
-     * @return QueryBuilder<Task>
-     */
-    public function query(Task $model): QueryBuilder
+    public function query(Task $model)
     {
         return $model->newQuery()
             ->with('user')
-            ->select('tasks.*');
-    }
-
-    public function ajax(): JsonResponse
-    {
-        return $this->dataTable($this->query(new Task))->toJson();
+            ->select('tasks.*')
+            ->latest();
     }
 
     public function html(): HtmlBuilder
     {
-        return $this->builder
+        return $this->builder()
             ->setTableId('tasks-table')
-            ->addTableClass('table-hover align-middle w-100')
             ->columns($this->getColumns())
-            ->minifiedAjax();
+            ->minifiedAjax()
+            ->parameters([
+                'responsive' => true,
+                'processing' => true,
+                'serverSide' => true,
+                'pageLength' => 25,
+            ]);
     }
 
-    public function render(string $view): View|JsonResponse
-    {
-        if (request()->ajax()) {
-            return $this->ajax();
-        }
-
-        return view($view, [
-            'dataTable' => $this->html(),
-        ]);
-    }
-
-    /**
-     * @return array<int, Column>
-     */
-    public function getColumns(): array
+    protected function getColumns(): array
     {
         return [
             Column::make('id')->title('ID'),
+
             Column::make('title')->title('Title'),
+
             Column::make('description')->title('Description'),
-            Column::make('status_badge')->name('status')->title('Status')->orderable(false)->searchable(false),
-            Column::make('created_by')->name('user.name')->title('Created By')->orderable(false),
+
+            Column::computed('status_badge')
+                ->name('status')
+                ->title('Status')
+                ->orderable(false)
+                ->searchable(false),
+
+            Column::computed('created_by')
+                ->name('user.name')
+                ->title('Created By'),
+
             Column::computed('actions')
                 ->title('Actions')
                 ->exportable(false)
                 ->printable(false)
                 ->searchable(false)
-                ->orderable(false)
-                ->addClass('task-actions'),
+                ->orderable(false),
         ];
     }
 }
