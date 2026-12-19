@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Models\MyTask;
-use App\Support\Navigation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -23,11 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Sidebar menu + badge counts. The partial is included twice (desktop +
+        // Sidebar badge counts. The partial is included twice (desktop +
         // mobile offcanvas), so once() keeps the work to one run per request.
         View::composer('layouts.partials.sidebar-nav', function ($view) {
             $view->with([
-                'navSections' => Navigation::forCurrentUser(),
                 'navBadges' => once(fn () => $this->navBadges()),
             ]);
         });
