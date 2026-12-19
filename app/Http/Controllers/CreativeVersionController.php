@@ -12,19 +12,11 @@ use Illuminate\Validation\Rule;
 
 class CreativeVersionController extends Controller
 {
-    /** @return mixed */
-    public function index(CreativeVersionDataTable $dataTable)
+    public function index(CreativeVersionDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
         $creatives = Creative::orderBy('title')->get(['id', 'title']);
 
-        return view('creative-versions.index', compact('dataTable', 'creatives'));
-    }
-
-    /** @return JsonResponse */
-    public function data(Request $request, CreativeVersionDataTable $dataTable): JsonResponse
-    {
-        return $dataTable->ajax();
+        return $dataTable->render('creative-versions.index', compact('creatives'));
     }
 
     public function store(Request $request): JsonResponse

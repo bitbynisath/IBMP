@@ -12,20 +12,12 @@ use Illuminate\Validation\Rule;
 
 class CreativeAssignmentController extends Controller
 {
-    /** @return mixed */
-    public function index(CreativeAssignmentDataTable $dataTable)
+    public function index(CreativeAssignmentDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
         $creatives = Creative::orderBy('title')->get(['id', 'title']);
         $users = User::orderBy('name')->get(['id', 'name']);
 
-        return view('creative-assignments.index', compact('dataTable', 'creatives', 'users'));
-    }
-
-    /** @return JsonResponse */
-    public function data(Request $request, CreativeAssignmentDataTable $dataTable): JsonResponse
-    {
-        return $dataTable->ajax();
+        return $dataTable->render('creative-assignments.index', compact('creatives', 'users'));
     }
 
     public function store(Request $request): JsonResponse

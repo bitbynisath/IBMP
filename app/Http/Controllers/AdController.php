@@ -12,19 +12,11 @@ use Illuminate\Validation\Rule;
 
 class AdController extends Controller
 {
-    /** @return mixed */
-    public function index(AdDataTable $dataTable)
+    public function index(AdDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
         $creativeVersions = CreativeVersion::with('creative:id,title')->orderBy('creative_id')->orderBy('version_no')->get(['id', 'creative_id', 'version_no']);
 
-        return view('ads.index', compact('dataTable', 'creativeVersions'));
-    }
-
-    /** @return JsonResponse */
-    public function data(Request $request, AdDataTable $dataTable): JsonResponse
-    {
-        return $dataTable->ajax();
+        return $dataTable->render('ads.index', compact('creativeVersions'));
     }
 
     public function store(Request $request): JsonResponse

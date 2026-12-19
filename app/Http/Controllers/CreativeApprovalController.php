@@ -12,19 +12,11 @@ use Illuminate\Validation\Rule;
 
 class CreativeApprovalController extends Controller
 {
-    /** @return mixed */
-    public function index(CreativeApprovalDataTable $dataTable)
+    public function index(CreativeApprovalDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
         $creativeVersions = CreativeVersion::with('creative:id,title')->orderBy('creative_id')->orderBy('version_no')->get(['id', 'creative_id', 'version_no']);
 
-        return view('creative-approvals.index', compact('dataTable', 'creativeVersions'));
-    }
-
-    /** @return JsonResponse */
-    public function data(Request $request, CreativeApprovalDataTable $dataTable): JsonResponse
-    {
-        return $dataTable->ajax();
+        return $dataTable->render('creative-approvals.index', compact('creativeVersions'));
     }
 
     public function store(Request $request): JsonResponse

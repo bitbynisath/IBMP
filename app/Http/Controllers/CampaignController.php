@@ -13,20 +13,12 @@ use Illuminate\Validation\Rule;
 
 class CampaignController extends Controller
 {
-    /** @return mixed */
-    public function index(CampaignDataTable $dataTable)
+    public function index(CampaignDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
         $users = User::orderBy('name')->get(['id', 'name']);
         $marketingPlans = MarketingPlan::orderBy('name')->get(['id', 'name']);
 
-        return view('campaigns.index', compact('dataTable', 'users', 'marketingPlans'));
-    }
-
-    /** @return JsonResponse */
-    public function data(Request $request, CampaignDataTable $dataTable): JsonResponse
-    {
-        return $dataTable->ajax();
+        return $dataTable->render('campaigns.index', compact('users', 'marketingPlans'));
     }
 
     public function store(Request $request): JsonResponse
