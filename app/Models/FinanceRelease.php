@@ -1,28 +1,23 @@
 <?php
 
 namespace App\Models;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FinanceRelease extends Model
 {
-    use HasFactory;
-
-    const UPDATED_AT = null;
-
     protected $fillable = [
         'budget_request_id',
+        'release_number',
         'released_amount',
         'release_date',
         'payment_method',
-        'reference_no',
-        'proof_attachment_id',
-        'finance_officer_id',
-        'notes',
-        'reconciliation_status',
+        'payment_reference',
+        'proof_file',
+        'released_by',
+        'status',
+        'remarks',
     ];
 
     protected function casts(): array
@@ -33,23 +28,28 @@ class FinanceRelease extends Model
         ];
     }
 
+    // Related budget request
     public function budgetRequest(): BelongsTo
     {
         return $this->belongsTo(BudgetRequest::class);
     }
 
-    public function financeOfficer(): BelongsTo
+    // User who released the finance
+    public function releasedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'finance_officer_id');
+        return $this->belongsTo(User::class, 'released_by');
     }
 
-    public function proofAttachment(): BelongsTo
+    // Expenses recorded under this finance release
+    public function marketingExpenses(): HasMany
     {
-        return $this->belongsTo(Attachment::class, 'proof_attachment_id');
+        return $this->hasMany(MarketingExpense::class);
     }
 
-    public function reconciliations(): HasMany
+    // Expense reconciliations for this release
+    public function expenseReconciliations(): HasMany
     {
         return $this->hasMany(ExpenseReconciliation::class);
     }
 }
+
