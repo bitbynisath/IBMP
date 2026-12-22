@@ -303,37 +303,45 @@
             });
 
             $('#organizations-table').on('click', '.btn-edit-organization', function() {
-                var $button = $(this);
-                var currentId = String($button.data('id'));
+                var currentId = String($(this).data('id'));
+                var showUrl = '{{ route('organizations.show', ['organization' => '__ID__']) }}'.replace('__ID__', currentId);
 
                 $('#edit-organization-form').trigger('reset');
                 $('#edit-organization-form').validate().resetForm();
                 $('#edit-organization-form .is-invalid').removeClass('is-invalid');
+                $('#edit-image-preview').attr('src', '').addClass('d-none');
 
-                $('#edit-id').val(currentId);
-                $('#edit-code').val($button.data('code'));
-                $('#edit-name').val($button.data('name'));
-                $('#edit-org-type').val($button.data('org-type'));
-                $('#edit-registration-no').val($button.data('registration-no'));
-                $('#edit-founded-by').val($button.data('founded-by'));
-                $('#edit-address').val($button.data('address'));
-                $('#edit-phone').val($button.data('phone'));
-                $('#edit-email').val($button.data('email'));
-                $('#edit-currency-code').val($button.data('currency-code'));
+                $.get(showUrl, function(response) {
+                    var org = response.organization;
 
-                $('#edit-parent-id option').show();
-                $('#edit-parent-id option[value="' + currentId + '"]').hide();
-                $('#edit-parent-id').val($button.data('parent-id') || '');
-                toggleParentSelect($('#edit-org-type'), $('#edit-parent-id'));
+                    $('#edit-id').val(org.id);
+                    $('#edit-code').val(org.code);
+                    $('#edit-name').val(org.name);
+                    $('#edit-org-type').val(org.org_type);
+                    $('#edit-registration-no').val(org.registration_no || '');
+                    $('#edit-founded-by').val(org.founded_by || '');
+                    $('#edit-address').val(org.address || '');
+                    $('#edit-phone').val(org.phone || '');
+                    $('#edit-email').val(org.email || '');
+                    $('#edit-currency-code').val(org.currency_code || 'LKR');
 
-                var imageUrl = $button.data('image-url');
-                if (imageUrl) {
-                    $('#edit-image-preview').attr('src', imageUrl).removeClass('d-none');
-                } else {
-                    $('#edit-image-preview').attr('src', '').addClass('d-none');
-                }
+                    $('#edit-parent-id option').show();
+                    $('#edit-parent-id option[value="' + currentId + '"]').hide();
+                    $('#edit-parent-id').val(org.parent_id || '');
+                    toggleParentSelect($('#edit-org-type'), $('#edit-parent-id'));
 
-                $('#edit-organization-modal').modal('show');
+                    if (org.image_url) {
+                        $('#edit-image-preview').attr('src', org.image_url).removeClass('d-none');
+                    }
+
+                    $('#edit-organization-modal').modal('show');
+                }).fail(function() {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Unable to load organization details.'
+                    });
+                });
             });
 
             var validationConfig = {

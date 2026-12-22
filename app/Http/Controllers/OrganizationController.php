@@ -25,25 +25,24 @@ class OrganizationController extends Controller
         protected DataScope $dataScope,
     ) {}
 
-    /** @return mixed */
-    public function index(OrganizationDataTable $dataTable)
+    public function index(OrganizationDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
-
-        $parentGroups = $this->dataScope
-            ->applyToOrganizations(
-                Organization::active()->where('org_type', 'group'),
-                Auth::user()
-            )
+        $parentGroups = Organization::active()
+            ->where('org_type', 'group')
             ->orderBy('name')
             ->get(['id', 'code', 'name']);
 
-        return view('organizations.index', compact('dataTable', 'parentGroups'));
+        return $dataTable->render('organizations.index', compact('parentGroups'));
     }
 
-    public function data(Request $request, OrganizationDataTable $dataTable): JsonResponse
+    public function show(int $id): JsonResponse
     {
-        return $dataTable->ajax();
+        $organization = Organization::findOrFail($id);
+        $organization->append('image_url');
+
+        return response()->json([
+            'organization' => $organization,
+        ]);
     }
 
     public function nextCode(): JsonResponse

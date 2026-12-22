@@ -4,6 +4,7 @@ namespace App\DataTables;
 
 use App\Models\Organization;
 use App\Services\DataScope;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
 use Yajra\DataTables\EloquentDataTable;
@@ -20,7 +21,7 @@ class OrganizationDataTable
     /**
      * @param  QueryBuilder<Organization>  $query
      */
-    public function dataTable(QueryBuilder $query): EloquentDataTable
+    public function dataTable($query): EloquentDataTable
     {
         $user = auth()->user();
         $canUpdate = $user?->can('update organizations') ?? false;
@@ -28,6 +29,7 @@ class OrganizationDataTable
         $canReactivate = $user?->can('reactivate organizations') ?? false;
 
         return (new EloquentDataTable($query))
+            ->addIndexColumn()
             ->addColumn('image_thumb', function (Organization $organization): string {
                 if ($organization->image_url) {
                     return '<img src="'.e($organization->image_url).'" alt="'.e($organization->name).'" class="rounded object-fit-cover" style="width: 36px; height: 36px;">';
@@ -37,15 +39,15 @@ class OrganizationDataTable
             })
             ->addColumn('org_type_badge', function (Organization $organization): string {
                 return match ($organization->org_type) {
-                    'group' => '<span class="badge rounded-pill text-bg-primary">Group</span>',
-                    default => '<span class="badge rounded-pill text-bg-info">Company</span>',
+                    'group' => '<span class="badge text-bg-primary">Group</span>',
+                    default => '<span class="badge text-bg-info">Company</span>',
                 };
             })
-            ->addColumn('parent_name', fn (Organization $organization): string => $organization->parent->name ?? '—')
+            ->addColumn('parent_name', fn (Organization $organization): string => $organization->parent?->name ?? '—')
             ->addColumn('status_badge', function (Organization $organization): string {
                 return match ($organization->status) {
-                    'active' => '<span class="badge rounded-pill text-bg-success">Active</span>',
-                    default => '<span class="badge rounded-pill text-bg-secondary">Inactive</span>',
+                    'active' => '<span class="badge text-bg-success">Active</span>',
+                    default => '<span class="badge text-bg-secondary">Inactive</span>',
                 };
             })
             ->addColumn('actions', function (Organization $organization) use ($canUpdate, $canDeactivate, $canReactivate): string {
@@ -54,17 +56,6 @@ class OrganizationDataTable
                 if ($canUpdate) {
                     $actions .= '<button type="button" class="btn btn-outline-primary btn-edit-organization"'
                         .' data-id="'.$organization->id.'"'
-                        .' data-code="'.e($organization->code).'"'
-                        .' data-name="'.e($organization->name).'"'
-                        .' data-org-type="'.e($organization->org_type).'"'
-                        .' data-parent-id="'.e((string) ($organization->parent_id ?? '')).'"'
-                        .' data-registration-no="'.e((string) ($organization->registration_no ?? '')).'"'
-                        .' data-founded-by="'.e((string) ($organization->founded_by ?? '')).'"'
-                        .' data-address="'.e((string) ($organization->address ?? '')).'"'
-                        .' data-phone="'.e((string) ($organization->phone ?? '')).'"'
-                        .' data-email="'.e((string) ($organization->email ?? '')).'"'
-                        .' data-currency-code="'.e($organization->currency_code).'"'
-                        .' data-image-url="'.e((string) ($organization->image_url ?? '')).'"'
                         .' title="Edit"><i class="ti ti-pencil"></i></button>';
                 }
 
@@ -87,10 +78,7 @@ class OrganizationDataTable
             ->rawColumns(['image_thumb', 'org_type_badge', 'status_badge', 'actions']);
     }
 
-    /**
-     * @return QueryBuilder<Organization>
-     */
-    public function query(Organization $model): QueryBuilder
+    public function query(Organization $model)
     {
         $query = $model->newQuery()
             ->with('parent')
@@ -103,39 +91,57 @@ class OrganizationDataTable
             $query->where('organizations.status', $status);
         }
 
-        return $query;
-    }
-
-    public function ajax(): JsonResponse
-    {
-        return $this->dataTable($this->query(new Organization))->toJson();
+        return $query->latest();
     }
 
     public function html(): HtmlBuilder
     {
-        return $this->builder
+        return $this->builder()
             ->setTableId('organizations-table')
             ->addTableClass('table-hover align-middle w-100')
             ->columns($this->getColumns())
-            ->ajax([
-                'url' => route('organizations.data'),
-                'data' => 'function(d) { d.status = $("#filter-status").val(); }',
+            ->minifiedAjax('', 'data.status = $("#filter-status").val();')
+            ->parameters([
+                'responsive' => true,
+                'processing' => true,
+                'serverSide' => true,
+                'pageLength' => 25,
             ]);
+    }
+
+    /**
+     * @param  array<string, mixed>|\Closure(): array<string, mixed>  $data
+     */
+    public function render(string $view, array|\Closure $data = []): View|JsonResponse
+    {
+        if (request()->ajax()) {
+            return $this->dataTable($this->query(new Organization))->toJson();
+        }
+
+        return view($view, [
+            'dataTable' => $this->html(),
+            ...value($data),
+        ]);
+    }
+
+    protected function builder(): HtmlBuilder
+    {
+        return $this->builder;
     }
 
     /**
      * @return array<int, Column>
      */
-    public function getColumns(): array
+    protected function getColumns(): array
     {
         return [
             Column::computed('image_thumb')->title('Image')->exportable(false)->printable(false)->searchable(false)->orderable(false),
             Column::make('code')->title('Code'),
             Column::make('name')->title('Name'),
-            Column::make('org_type_badge')->name('org_type')->title('Type')->orderable(false)->searchable(false),
-            Column::make('parent_name')->name('parent.name')->title('Parent')->orderable(false)->searchable(false),
+            Column::computed('org_type_badge')->name('org_type')->title('Type')->orderable(false)->searchable(false),
+            Column::computed('parent_name')->name('parent.name')->title('Parent')->orderable(false)->searchable(false),
             Column::make('currency_code')->title('Currency'),
-            Column::make('status_badge')->name('status')->title('Status')->orderable(false)->searchable(false),
+            Column::computed('status_badge')->name('status')->title('Status')->orderable(false)->searchable(false),
             Column::computed('actions')
                 ->title('Actions')
                 ->exportable(false)

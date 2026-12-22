@@ -43,12 +43,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/organizations', [OrganizationController::class, 'index'])
         ->name('organizations.index')
         ->middleware('permission:view organizations');
-    Route::get('/organizations/data', [OrganizationController::class, 'data'])
-        ->name('organizations.data')
-        ->middleware('permission:view organizations');
     Route::get('/organizations/next-code', [OrganizationController::class, 'nextCode'])
         ->name('organizations.next-code')
         ->middleware('permission:add organizations');
+    Route::get('/organizations/{organization}', [OrganizationController::class, 'show'])
+        ->name('organizations.show')
+        ->middleware('permission:update organizations');
     Route::post('/organizations', [OrganizationController::class, 'store'])
         ->name('organizations.store')
         ->middleware('permission:add organizations');
