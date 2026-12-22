@@ -1,78 +1,51 @@
 <?php
 
 namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BudgetRequest extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
-        'request_number',
-        'business_item_id',
         'campaign_id',
+        'budget_type',
         'requested_amount',
-        'request_description',
-        'attachment',
-        'created_by',
+        'currency',
+        'purpose',
+        'date_required',
+        'quotation_attachment_id',
+        'requested_by',
         'status',
-        'reviewed_by',
-        'review_reason',
-        'reviewed_at',
-        'approved_by',
-        'approved_amount',
-        'approval_reason',
-        'approved_at',
-        'rejection_reason',
     ];
 
     protected function casts(): array
     {
         return [
             'requested_amount' => 'decimal:2',
-            'approved_amount' => 'decimal:2',
-            'reviewed_at' => 'datetime',
-            'approved_at' => 'datetime',
+            'date_required' => 'date',
         ];
     }
 
-    // Campaign relationship
-    public function campaign(): BelongsTo
+    public function quotationAttachment(): BelongsTo
     {
-        return $this->belongsTo(Campaign::class);
+        return $this->belongsTo(Attachment::class, 'quotation_attachment_id');
     }
 
-    // Business Item relationship
-    public function businessItem(): BelongsTo
+    public function requester(): BelongsTo
     {
-        return $this->belongsTo(BusinessItem::class);
+        return $this->belongsTo(User::class, 'requested_by');
     }
 
-    // User who created the budget request
-    public function creator(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'created_by');
-    }
-
-    // User who reviewed the request
-    public function reviewer(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'reviewed_by');
-    }
-
-    // User who approved the request
-    public function approver(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'approved_by');
-    }
-
-    // Approval history
     public function approvals(): HasMany
     {
         return $this->hasMany(BudgetApproval::class);
     }
 
-    // Finance releases
     public function financeReleases(): HasMany
     {
         return $this->hasMany(FinanceRelease::class);

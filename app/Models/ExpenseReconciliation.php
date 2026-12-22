@@ -1,48 +1,46 @@
 <?php
 
 namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ExpenseReconciliation extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'finance_release_id',
-        'reconciled_by',
-        'total_released',
-        'total_spent',
-        'remaining_amount',
-        'discrepancy_amount',
+        'marketing_expense_id',
         'status',
-        'comments',
+        'reconciled_by',
         'reconciled_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'total_released' => 'decimal:2',
-            'total_spent' => 'decimal:2',
-            'remaining_amount' => 'decimal:2',
-            'discrepancy_amount' => 'decimal:2',
             'reconciled_at' => 'datetime',
         ];
     }
 
-    // Related finance release
     public function financeRelease(): BelongsTo
     {
         return $this->belongsTo(FinanceRelease::class);
     }
 
-    // User who reconciled the expenses
+    public function marketingExpense(): BelongsTo
+    {
+        return $this->belongsTo(MarketingExpense::class);
+    }
+
     public function reconciledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reconciled_by');
     }
 
-    // Reconciliation discrepancies
     public function discrepancies(): HasMany
     {
         return $this->hasMany(
