@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\MarketingFinance;
 
 use App\Http\Controllers\Controller;
-use App\Models\Attachment;
 use App\Models\BudgetRequest;
+use App\Services\MarketingFinance\BudgetRequestService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class BudgetRequestController extends Controller
@@ -25,12 +23,7 @@ class BudgetRequestController extends Controller
         ]);
     }
 
-    public function create()
-    {
-        return view('marketing_finance.budget_requests.create');
-    }
-
-    public function store(Request $request)
+    public function store(Request $request, BudgetRequestService $service): JsonResponse
     {
         $validated = $request->validate([
             'campaign_id' => ['nullable', 'integer'],
@@ -56,29 +49,15 @@ class BudgetRequestController extends Controller
             ])],
         ]);
 
-        $budgetRequest = DB::transaction(function () use ($request, $validated) {
-            $attachmentId = null;
+        $budgetRequest = $service->create(
+            $validated,
+            $request->file('quotation_attachment')
+        );
 
-            if ($request->hasFile('quotation_attachment')) {
-                $attachmentId = $this->storeAttachment($request->file('quotation_attachment'));
-            }
-
-            return BudgetRequest::create([
-                'campaign_id' => $validated['campaign_id'] ?? null,
-                'budget_type' => $validated['budget_type'],
-                'requested_amount' => $validated['requested_amount'],
-                'currency' => $validated['currency'],
-                'purpose' => $validated['purpose'],
-                'date_required' => $validated['date_required'],
-                'quotation_attachment_id' => $attachmentId,
-                'requested_by' => Auth::id(),
-                'status' => $validated['status'] ?? 'Draft',
-            ]);
-        });
-
-        return redirect()
-            ->route('budget-requests.index')
-            ->with('success', 'Budget request created successfully.');
+        return response()->json([
+            'message' => 'Budget request created successfully.',
+            'id' => $budgetRequest->id,
+        ], 201);
     }
 
     public function show(BudgetRequest $budgetRequest)
@@ -95,16 +74,11 @@ class BudgetRequestController extends Controller
         ]);
     }
 
-    public function edit(BudgetRequest $budgetRequest)
-    {
-        $budgetRequest->load('quotationAttachment');
-
-        return view('marketing_finance.budget_requests.edit', [
-            'budgetRequest' => $budgetRequest,
-        ]);
-    }
-
-    public function update(Request $request, BudgetRequest $budgetRequest)
+    public function update(
+        Request $request,
+        BudgetRequest $budgetRequest,
+        BudgetRequestService $service
+    ): JsonResponse
     {
         $validated = $request->validate([
             'campaign_id' => ['nullable', 'integer'],
@@ -130,68 +104,29 @@ class BudgetRequestController extends Controller
             ])],
         ]);
 
-        DB::transaction(function () use ($request, $validated, $budgetRequest) {
-            $oldAttachment = $budgetRequest->quotationAttachment;
+        $service->update(
+            $budgetRequest,
+            $validated,
+            $request->file('quotation_attachment')
+        );
 
-            $budgetRequest->update([
-                'campaign_id' => $validated['campaign_id'] ?? null,
-                'budget_type' => $validated['budget_type'],
-                'requested_amount' => $validated['requested_amount'],
-                'currency' => $validated['currency'],
-                'purpose' => $validated['purpose'],
-                'date_required' => $validated['date_required'],
-                'status' => $validated['status'],
-            ]);
-
-            if ($request->hasFile('quotation_attachment')) {
-                $newAttachmentId = $this->storeAttachment($request->file('quotation_attachment'));
-
-                $budgetRequest->update([
-                    'quotation_attachment_id' => $newAttachmentId,
-                ]);
-
-                if ($oldAttachment) {
-                    Storage::disk('public')->delete($oldAttachment->file_path);
-                    $oldAttachment->delete();
-                }
-            }
-        });
-
-        return redirect()
-            ->route('budget-requests.index')
-            ->with('success', 'Budget request updated successfully.');
-    }
-
-    public function destroy(BudgetRequest $budgetRequest)
-    {
-        DB::transaction(function () use ($budgetRequest) {
-            $attachment = $budgetRequest->quotationAttachment;
-
-            $budgetRequest->delete();
-
-            if ($attachment) {
-                Storage::disk('public')->delete($attachment->file_path);
-                $attachment->delete();
-            }
-        });
-
-        return redirect()
-            ->route('budget-requests.index')
-            ->with('success', 'Budget request deleted successfully.');
-    }
-
-    private function storeAttachment($file): int
-    {
-        $path = $file->store('attachments', 'public');
-
-        $attachment = Attachment::create([
-            'file_name' => $file->getClientOriginalName(),
-            'file_path' => $path,
-            'mime_type' => $file->getMimeType(),
-            'file_size' => $file->getSize(),
-            'uploaded_by' => Auth::id(),
+        return response()->json([
+            'message' => 'Budget request updated successfully.',
+            'id' => $budgetRequest->id,
         ]);
-
-        return $attachment->id;
     }
+
+    public function destroy(
+        BudgetRequest $budgetRequest,
+        BudgetRequestService $service
+    ): JsonResponse
+    {
+        $service->delete($budgetRequest);
+
+        return response()->json([
+            'message' => 'Budget request deleted successfully.',
+            'id' => $budgetRequest->id,
+        ]);
+    }
+
 }

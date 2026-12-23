@@ -22,7 +22,7 @@ return new class extends Migration
                 'service'
             ]);
 
-            $table->unsignedBigInteger('item_id');
+            $table->foreignId('item_id')->index();
 
             $table->string('item_name');
 

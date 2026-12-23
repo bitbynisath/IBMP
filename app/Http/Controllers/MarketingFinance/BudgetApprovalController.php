@@ -5,9 +5,9 @@ namespace App\Http\Controllers\MarketingFinance;
 use App\Http\Controllers\Controller;
 use App\Models\BudgetApproval;
 use App\Models\BudgetRequest;
+use App\Services\MarketingFinance\BudgetApprovalService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class BudgetApprovalController extends Controller
@@ -26,7 +26,11 @@ class BudgetApprovalController extends Controller
         ]);
     }
 
-    public function store(Request $request, BudgetRequest $budgetRequest)
+    public function store(
+        Request $request,
+        BudgetRequest $budgetRequest,
+        BudgetApprovalService $service
+    ): JsonResponse
     {
         $validated = $request->validate([
             'level' => ['required', 'integer', Rule::in([1, 2])],
@@ -44,32 +48,19 @@ class BudgetApprovalController extends Controller
             'comment' => ['nullable', 'string', 'max:255'],
         ]);
 
-        DB::transaction(function () use ($validated, $budgetRequest) {
-            BudgetApproval::create([
-                'budget_request_id' => $budgetRequest->id,
-                'level' => $validated['level'],
-                'approver_id' => Auth::id(),
-                'decision' => $validated['decision'],
-                'approved_amount' => $validated['approved_amount'] ?? null,
-                'comment' => $validated['comment'] ?? null,
-                'decided_at' => now(),
-            ]);
+        $approval = $service->create($budgetRequest, $validated);
 
-            $budgetRequest->update([
-                'status' => match ($validated['decision']) {
-                    'Approved' => $validated['level'] === 1 ? 'Approved L1' : 'Approved L2',
-                    'Rejected' => 'Rejected',
-                    'Returned' => 'Submitted',
-                },
-            ]);
-        });
-
-        return redirect()
-            ->route('budget-requests.show', $budgetRequest)
-            ->with('success', 'Budget approval decision recorded successfully.');
+        return response()->json([
+            'message' => 'Budget approval decision recorded successfully.',
+            'id' => $approval->id,
+        ], 201);
     }
 
-    public function update(Request $request, BudgetApproval $budgetApproval)
+    public function update(
+        Request $request,
+        BudgetApproval $budgetApproval,
+        BudgetApprovalService $service
+    ): JsonResponse
     {
         $validated = $request->validate([
             'level' => ['required', 'integer', Rule::in([1, 2])],
@@ -87,36 +78,24 @@ class BudgetApprovalController extends Controller
             'comment' => ['nullable', 'string', 'max:255'],
         ]);
 
-        DB::transaction(function () use ($validated, $budgetApproval) {
-            $budgetApproval->update([
-                'level' => $validated['level'],
-                'decision' => $validated['decision'],
-                'approved_amount' => $validated['approved_amount'] ?? null,
-                'comment' => $validated['comment'] ?? null,
-            ]);
+        $service->update($budgetApproval, $validated);
 
-            $budgetApproval->budgetRequest->update([
-                'status' => match ($validated['decision']) {
-                    'Approved' => $validated['level'] === 1 ? 'Approved L1' : 'Approved L2',
-                    'Rejected' => 'Rejected',
-                    'Returned' => 'Submitted',
-                },
-            ]);
-        });
-
-        return redirect()
-            ->route('budget-requests.show', $budgetApproval->budget_request_id)
-            ->with('success', 'Budget approval updated successfully.');
+        return response()->json([
+            'message' => 'Budget approval updated successfully.',
+            'id' => $budgetApproval->id,
+        ]);
     }
 
-    public function destroy(BudgetApproval $budgetApproval)
+    public function destroy(
+        BudgetApproval $budgetApproval,
+        BudgetApprovalService $service
+    ): JsonResponse
     {
-        $budgetRequestId = $budgetApproval->budget_request_id;
+        $service->delete($budgetApproval);
 
-        $budgetApproval->delete();
-
-        return redirect()
-            ->route('budget-requests.show', $budgetRequestId)
-            ->with('success', 'Budget approval deleted successfully.');
+        return response()->json([
+            'message' => 'Budget approval deleted successfully.',
+            'id' => $budgetApproval->id,
+        ]);
     }
 }

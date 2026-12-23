@@ -33,11 +33,6 @@ return new class extends Migration
             $table->text('remarks')->nullable();
 
             $table->timestamps();
-
-            $table->unique(
-                ['customer_payment_id', 'installment_number'],
-                'pay_inst_cust_inst_no_unique'
-            );
         });
     }
 

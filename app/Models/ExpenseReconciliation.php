@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ExpenseReconciliation extends Model
 {
@@ -41,11 +40,4 @@ class ExpenseReconciliation extends Model
         return $this->belongsTo(User::class, 'reconciled_by');
     }
 
-    public function discrepancies(): HasMany
-    {
-        return $this->hasMany(
-            ReconciliationDiscrepancy::class,
-            'reconciliation_id'
-        );
-    }
 }

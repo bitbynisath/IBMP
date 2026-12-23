@@ -5,10 +5,9 @@ namespace App\Http\Controllers\MarketingFinance;
 use App\Http\Controllers\Controller;
 use App\Models\ExpenseReconciliation;
 use App\Models\FinanceRelease;
-use App\Models\MarketingExpense;
+use App\Services\MarketingFinance\ExpenseReconciliationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ExpenseReconciliationController extends Controller
@@ -27,17 +26,11 @@ class ExpenseReconciliationController extends Controller
         ]);
     }
 
-    public function create(FinanceRelease $financeRelease)
-    {
-        return view('marketing_finance.expense_reconciliations.create', [
-            'financeRelease' => $financeRelease,
-            'marketingExpenses' => MarketingExpense::query()
-                ->latest('spent_on')
-                ->get(),
-        ]);
-    }
-
-    public function store(Request $request, FinanceRelease $financeRelease)
+    public function store(
+        Request $request,
+        FinanceRelease $financeRelease,
+        ExpenseReconciliationService $service
+    ): JsonResponse
     {
         $validated = $request->validate([
             'marketing_expense_id' => [
@@ -52,21 +45,12 @@ class ExpenseReconciliationController extends Controller
             'reconciled_at' => ['nullable', 'date'],
         ]);
 
-        DB::transaction(function () use ($validated, $financeRelease) {
-            $reconciliation = ExpenseReconciliation::create([
-                'finance_release_id' => $financeRelease->id,
-                'marketing_expense_id' => $validated['marketing_expense_id'],
-                'status' => $validated['status'],
-                'reconciled_by' => Auth::id(),
-                'reconciled_at' => $validated['reconciled_at'] ?? now(),
-            ]);
+        $reconciliation = $service->create($financeRelease, $validated);
 
-            $this->syncFinanceReleaseStatus($reconciliation->financeRelease);
-        });
-
-        return redirect()
-            ->route('finance-releases.show', $financeRelease)
-            ->with('success', 'Expense reconciliation created successfully.');
+        return response()->json([
+            'message' => 'Expense reconciliation created successfully.',
+            'id' => $reconciliation->id,
+        ], 201);
     }
 
     public function show(ExpenseReconciliation $expenseReconciliation)
@@ -83,22 +67,11 @@ class ExpenseReconciliationController extends Controller
         ]);
     }
 
-    public function edit(ExpenseReconciliation $expenseReconciliation)
-    {
-        $expenseReconciliation->load([
-            'financeRelease',
-            'marketingExpense',
-        ]);
-
-        return view('marketing_finance.expense_reconciliations.edit', [
-            'expenseReconciliation' => $expenseReconciliation,
-            'marketingExpenses' => MarketingExpense::query()
-                ->latest('spent_on')
-                ->get(),
-        ]);
-    }
-
-    public function update(Request $request, ExpenseReconciliation $expenseReconciliation)
+    public function update(
+        Request $request,
+        ExpenseReconciliation $expenseReconciliation,
+        ExpenseReconciliationService $service
+    ): JsonResponse
     {
         $validated = $request->validate([
             'finance_release_id' => [
@@ -118,52 +91,25 @@ class ExpenseReconciliationController extends Controller
             'reconciled_at' => ['nullable', 'date'],
         ]);
 
-        DB::transaction(function () use ($validated, $expenseReconciliation) {
-            $oldFinanceRelease = $expenseReconciliation->financeRelease;
+        $service->update($expenseReconciliation, $validated);
 
-            $expenseReconciliation->update([
-                'finance_release_id' => $validated['finance_release_id'],
-                'marketing_expense_id' => $validated['marketing_expense_id'],
-                'status' => $validated['status'],
-                'reconciled_at' => $validated['reconciled_at'] ?? $expenseReconciliation->reconciled_at,
-            ]);
-
-            $this->syncFinanceReleaseStatus($oldFinanceRelease);
-            $this->syncFinanceReleaseStatus($expenseReconciliation->financeRelease);
-        });
-
-        return redirect()
-            ->route('expense-reconciliations.show', $expenseReconciliation)
-            ->with('success', 'Expense reconciliation updated successfully.');
-    }
-
-    public function destroy(ExpenseReconciliation $expenseReconciliation)
-    {
-        DB::transaction(function () use ($expenseReconciliation) {
-            $financeRelease = $expenseReconciliation->financeRelease;
-
-            $expenseReconciliation->delete();
-
-            if ($financeRelease) {
-                $financeRelease->update([
-                    'reconciliation_status' => $financeRelease->expenseReconciliations()->exists()
-                        ? 'Reconciled'
-                        : 'Pending',
-                ]);
-            }
-        });
-
-        return redirect()
-            ->route('finance-releases.show', $expenseReconciliation->finance_release_id)
-            ->with('success', 'Expense reconciliation deleted successfully.');
-    }
-
-    private function syncFinanceReleaseStatus(FinanceRelease $financeRelease): void
-    {
-        $financeRelease->update([
-            'reconciliation_status' => $financeRelease->expenseReconciliations()->exists()
-                ? 'Reconciled'
-                : 'Pending',
+        return response()->json([
+            'message' => 'Expense reconciliation updated successfully.',
+            'id' => $expenseReconciliation->id,
         ]);
     }
+
+    public function destroy(
+        ExpenseReconciliation $expenseReconciliation,
+        ExpenseReconciliationService $service
+    ): JsonResponse
+    {
+        $service->delete($expenseReconciliation);
+
+        return response()->json([
+            'message' => 'Expense reconciliation deleted successfully.',
+            'id' => $expenseReconciliation->id,
+        ]);
+    }
+
 }

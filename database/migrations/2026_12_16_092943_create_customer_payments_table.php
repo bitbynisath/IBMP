@@ -14,7 +14,7 @@ return new class extends Migration
 
             $table->string('payment_number')->unique();
 
-            $table->unsignedBigInteger('customer_id');
+            $table->foreignId('customer_id')->index();
 
             $table->decimal('total_amount', 12, 2);
 

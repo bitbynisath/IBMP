@@ -1,11 +1,15 @@
 <?php
 
 namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PaymentVerification extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'payment_transaction_id',
         'verified_by',

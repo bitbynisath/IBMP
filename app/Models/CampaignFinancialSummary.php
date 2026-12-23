@@ -1,11 +1,15 @@
 <?php
 
 namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CampaignFinancialSummary extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'campaign_id',
         'total_budget_requested',
@@ -29,13 +33,11 @@ class CampaignFinancialSummary extends Model
         ];
     }
 
-    // Related campaign
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class);
     }
 
-    // User who generated the summary
     public function generatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'generated_by');

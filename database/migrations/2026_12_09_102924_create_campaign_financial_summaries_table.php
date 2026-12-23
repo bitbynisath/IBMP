@@ -9,34 +9,32 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('campaign_financial_summaries')) {
-            Schema::create('campaign_financial_summaries', function (Blueprint $table) {
-                $table->id();
+        Schema::create('campaign_financial_summaries', function (Blueprint $table) {
+            $table->id();
 
-                $table->foreignId('campaign_id')->index();
+            $table->foreignId('campaign_id')->index();
 
-                $table->decimal('total_budget_requested', 12, 2)->default(0);
+            $table->decimal('total_budget_requested', 12, 2)->default(0);
 
-                $table->decimal('total_budget_approved', 12, 2)->default(0);
+            $table->decimal('total_budget_approved', 12, 2)->default(0);
 
-                $table->decimal('total_released', 12, 2)->default(0);
+            $table->decimal('total_released', 12, 2)->default(0);
 
-                $table->decimal('total_expenses', 12, 2)->default(0);
+            $table->decimal('total_expenses', 12, 2)->default(0);
 
-                $table->decimal('remaining_budget', 12, 2)->default(0);
+            $table->decimal('remaining_budget', 12, 2)->default(0);
 
-                $table->timestamp('generated_at')->nullable();
+            $table->timestamp('generated_at')->nullable();
 
-                $table->foreignId('generated_by')
-                    ->nullable()
-                    ->constrained('users')
-                    ->nullOnDelete();
+            $table->foreignId('generated_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
 
-                $table->timestamps();
+            $table->timestamps();
 
-                $table->index('generated_at');
-            });
-        }
+            $table->index('generated_at');
+        });
     }
 
     public function down(): void

@@ -1,11 +1,15 @@
 <?php
 
 namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PaymentReceipt extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'customer_payment_id',
         'payment_transaction_id',
@@ -31,10 +35,7 @@ class PaymentReceipt extends Model
 
     public function paymentTransaction(): BelongsTo
     {
-        return $this->belongsTo(
-            PaymentTransaction::class,
-            'payment_transaction_id'
-        );
+        return $this->belongsTo(PaymentTransaction::class, 'payment_transaction_id');
     }
 
     public function generator(): BelongsTo

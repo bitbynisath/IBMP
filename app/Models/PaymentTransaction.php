@@ -1,12 +1,16 @@
 <?php
 
 namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PaymentTransaction extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'customer_payment_id',
         'payment_installment_id',
@@ -34,10 +38,7 @@ class PaymentTransaction extends Model
 
     public function installment(): BelongsTo
     {
-        return $this->belongsTo(
-            PaymentInstallment::class,
-            'payment_installment_id'
-        );
+        return $this->belongsTo(PaymentInstallment::class, 'payment_installment_id');
     }
 
     public function verification(): HasOne

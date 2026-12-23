@@ -5,8 +5,9 @@ namespace App\Http\Controllers\MarketingFinance;
 use App\Http\Controllers\Controller;
 use App\Models\CustomerPayment;
 use App\Models\PaymentInstallment;
+use App\Services\MarketingFinance\PaymentInstallmentService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class PaymentInstallmentController extends Controller
@@ -24,14 +25,11 @@ class PaymentInstallmentController extends Controller
         ]);
     }
 
-    public function create(CustomerPayment $customerPayment)
-    {
-        return view('marketing_finance.payment_installments.create', [
-            'customerPayment' => $customerPayment,
-        ]);
-    }
-
-    public function store(Request $request, CustomerPayment $customerPayment)
+    public function store(
+        Request $request,
+        CustomerPayment $customerPayment,
+        PaymentInstallmentService $service
+    ): JsonResponse
     {
         $validated = $request->validate([
             'installment_number' => [
@@ -41,8 +39,8 @@ class PaymentInstallmentController extends Controller
                 Rule::unique('payment_installments', 'installment_number')
                     ->where('customer_payment_id', $customerPayment->id),
             ],
-            'installment_amount' => ['required', 'numeric', 'min:0.01', 'max:999999999999.99'],
-            'paid_amount' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
+            'installment_amount' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],
+            'paid_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'due_date' => ['required', 'date'],
             'status' => ['required', 'string', Rule::in([
                 'pending',
@@ -53,34 +51,19 @@ class PaymentInstallmentController extends Controller
             'remarks' => ['nullable', 'string'],
         ]);
 
-        DB::transaction(function () use ($validated, $customerPayment) {
-            $paidAmount = min(
-                $validated['paid_amount'] ?? 0,
-                $validated['installment_amount']
-            );
+        $installment = $service->create($customerPayment, $validated);
 
-            PaymentInstallment::create([
-                'customer_payment_id' => $customerPayment->id,
-                'installment_number' => $validated['installment_number'],
-                'installment_amount' => $validated['installment_amount'],
-                'paid_amount' => $paidAmount,
-                'due_date' => $validated['due_date'],
-                'status' => $validated['status'],
-                'remarks' => $validated['remarks'] ?? null,
-            ]);
-
-            $this->syncCustomerPayment($customerPayment);
-        });
-
-        return redirect()
-            ->route('customer-payments.show', $customerPayment)
-            ->with('success', 'Payment installment created successfully.');
+        return response()->json([
+            'message' => 'Payment installment created successfully.',
+            'id' => $installment->id,
+        ], 201);
     }
 
     public function show(
         CustomerPayment $customerPayment,
-        PaymentInstallment $paymentInstallment
-    ) {
+        PaymentInstallment $paymentInstallment,
+        PaymentInstallmentService $service
+    ): JsonResponse {
         abort_unless(
             $paymentInstallment->customer_payment_id === $customerPayment->id,
             404
@@ -94,26 +77,11 @@ class PaymentInstallmentController extends Controller
         ]);
     }
 
-    public function edit(
-        CustomerPayment $customerPayment,
-        PaymentInstallment $paymentInstallment
-    ) {
-        abort_unless(
-            $paymentInstallment->customer_payment_id === $customerPayment->id,
-            404
-        );
-
-        return view('marketing_finance.payment_installments.edit', [
-            'customerPayment' => $customerPayment,
-            'paymentInstallment' => $paymentInstallment,
-        ]);
-    }
-
     public function update(
         Request $request,
         CustomerPayment $customerPayment,
         PaymentInstallment $paymentInstallment
-    ) {
+    ): JsonResponse {
         abort_unless(
             $paymentInstallment->customer_payment_id === $customerPayment->id,
             404
@@ -128,8 +96,8 @@ class PaymentInstallmentController extends Controller
                     ->where('customer_payment_id', $customerPayment->id)
                     ->ignore($paymentInstallment->id),
             ],
-            'installment_amount' => ['required', 'numeric', 'min:0.01', 'max:999999999999.99'],
-            'paid_amount' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
+            'installment_amount' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],
+            'paid_amount' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'due_date' => ['required', 'date'],
             'status' => ['required', 'string', Rule::in([
                 'pending',
@@ -140,79 +108,30 @@ class PaymentInstallmentController extends Controller
             'remarks' => ['nullable', 'string'],
         ]);
 
-        DB::transaction(function () use ($validated, $customerPayment, $paymentInstallment) {
-            $paidAmount = min(
-                $validated['paid_amount'],
-                $validated['installment_amount']
-            );
+        $service->update($customerPayment, $paymentInstallment, $validated);
 
-            $paymentInstallment->update([
-                'installment_number' => $validated['installment_number'],
-                'installment_amount' => $validated['installment_amount'],
-                'paid_amount' => $paidAmount,
-                'due_date' => $validated['due_date'],
-                'status' => $validated['status'],
-                'remarks' => $validated['remarks'] ?? null,
-            ]);
-
-            $this->syncCustomerPayment($customerPayment);
-        });
-
-        return redirect()
-            ->route('customer-payments.show', $customerPayment)
-            ->with('success', 'Payment installment updated successfully.');
+        return response()->json([
+            'message' => 'Payment installment updated successfully.',
+            'id' => $paymentInstallment->id,
+        ]);
     }
 
     public function destroy(
         CustomerPayment $customerPayment,
-        PaymentInstallment $paymentInstallment
-    ) {
+        PaymentInstallment $paymentInstallment,
+        PaymentInstallmentService $service
+    ): JsonResponse {
         abort_unless(
             $paymentInstallment->customer_payment_id === $customerPayment->id,
             404
         );
 
-        DB::transaction(function () use ($customerPayment, $paymentInstallment) {
-            $paymentInstallment->delete();
-            $this->syncCustomerPayment($customerPayment);
-        });
+        $service->delete($customerPayment, $paymentInstallment);
 
-        return redirect()
-            ->route('customer-payments.show', $customerPayment)
-            ->with('success', 'Payment installment deleted successfully.');
-    }
-
-    private function syncCustomerPayment(CustomerPayment $customerPayment): void
-    {
-        $paidAmount = $customerPayment->installments()->sum('paid_amount');
-        $paidAmount = min((float) $paidAmount, (float) $customerPayment->total_amount);
-
-        $customerPayment->update([
-            'paid_amount' => $paidAmount,
-            'balance_amount' => $customerPayment->total_amount - $paidAmount,
-            'payment_status' => $this->resolvePaymentStatus(
-                $customerPayment,
-                $paidAmount
-            ),
+        return response()->json([
+            'message' => 'Payment installment deleted successfully.',
+            'id' => $paymentInstallment->id,
         ]);
     }
 
-    private function resolvePaymentStatus(
-        CustomerPayment $customerPayment,
-        float $paidAmount
-    ): string {
-        if ($customerPayment->payment_status === 'cancelled') {
-            return 'cancelled';
-        }
-
-        if ($paidAmount >= (float) $customerPayment->total_amount) {
-            return 'paid';
-        }
-
-        if ($paidAmount > 0) {
-            return 'partially_paid';
-        }
-
-        return 'pending';
-    }
 }

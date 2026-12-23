@@ -1,12 +1,16 @@
 <?php
 
 namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PaymentInstallment extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'customer_payment_id',
         'installment_number',
@@ -34,10 +38,7 @@ class PaymentInstallment extends Model
 
     public function transactions(): HasMany
     {
-        return $this->hasMany(
-            PaymentTransaction::class,
-            'payment_installment_id'
-        );
+        return $this->hasMany(PaymentTransaction::class, 'payment_installment_id');
     }
 }
 

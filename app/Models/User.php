@@ -89,15 +89,7 @@ class User extends Authenticatable
         return $this->hasMany(ExpenseReconciliation::class, 'reconciled_by');
     }
 
-    public function reportedDiscrepancies(): HasMany
-    {
-        return $this->hasMany(ReconciliationDiscrepancy::class, 'reported_by');
-    }
-
-    public function resolvedDiscrepancies(): HasMany
-    {
-        return $this->hasMany(ReconciliationDiscrepancy::class, 'resolved_by');
-    }
+   
 
     public function generatedCampaignFinancialSummaries(): HasMany
     {
