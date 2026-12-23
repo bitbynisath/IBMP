@@ -11,7 +11,7 @@ class MarketingExpense extends Model
 {
     use HasFactory;
 
-    const UPDATED_AT = null;
+    public const UPDATED_AT = null;
 
     protected $fillable = [
         'campaign_id',
@@ -29,6 +29,7 @@ class MarketingExpense extends Model
         return [
             'amount' => 'decimal:2',
             'spent_on' => 'date',
+            'created_at' => 'datetime',
         ];
     }
 

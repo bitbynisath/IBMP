@@ -35,8 +35,9 @@ class ExpenseReconciliation extends Model
         return $this->belongsTo(MarketingExpense::class);
     }
 
-    public function reconciler(): BelongsTo
+    public function reconciledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reconciled_by');
     }
+
 }
