@@ -2,9 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
 class CourseClass extends Model
 {
+    use HasFactory;
+
     protected $table = 'course_classes';
     protected $primaryKey = 'class_id';
     public $timestamps = false;
@@ -14,14 +19,16 @@ class CourseClass extends Model
         'scheduled_time', 'status', 'attendance', 'not_arrived_reason',
     ];
 
-    protected $casts = ['scheduled_date' => 'date'];
+    protected $casts = [
+        'scheduled_date' => 'date',
+    ];
 
-    public function delivery()
+    public function delivery(): BelongsTo
     {
         return $this->belongsTo(ServiceDelivery::class, 'delivery_id', 'delivery_id');
     }
 
-    public function trainer()
+    public function trainer(): BelongsTo
     {
         return $this->belongsTo(Staff::class, 'trainer_id', 'staff_id');
     }

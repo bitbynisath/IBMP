@@ -7,6 +7,12 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::create('consultation_types', function (Blueprint $table) {
+            $table->increments('consultation_type_id');
+            $table->string('name', 100)->unique();
+            $table->boolean('is_active')->default(true);
+        });
+
         Schema::create('consultations', function (Blueprint $table) {
             $table->increments('consultation_id');
 
@@ -41,5 +47,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('consultations');
+        Schema::dropIfExists('consultation_types');
     }
 };

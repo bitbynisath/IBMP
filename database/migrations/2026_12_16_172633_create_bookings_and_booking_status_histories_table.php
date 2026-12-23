@@ -34,10 +34,38 @@ return new class extends Migration
 
             $table->index(['appointment_date', 'branch_id']);
         });
+
+        Schema::create('booking_status_histories', function (Blueprint $table) {
+            $table->increments('history_id');
+
+            $table->unsignedInteger('booking_id');
+            $table->foreign('booking_id')->references('booking_id')->on('bookings')->cascadeOnDelete();
+
+            $table->enum('old_status', ['SCHEDULED', 'CONFIRMED', 'ARRIVED', 'COMPLETED', 'RESCHEDULED', 'CANCELLED', 'NO_SHOW'])->nullable();
+            $table->enum('new_status', ['SCHEDULED', 'CONFIRMED', 'ARRIVED', 'COMPLETED', 'RESCHEDULED', 'CANCELLED', 'NO_SHOW']);
+            $table->date('old_date')->nullable();
+            $table->time('old_time')->nullable();
+            $table->date('new_date')->nullable();
+            $table->time('new_time')->nullable();
+            $table->string('reason', 255)->nullable();
+
+            $table->unsignedInteger('changed_by')->nullable();
+            $table->foreign('changed_by')->references('staff_id')->on('staff');
+
+            $table->dateTime('changed_at')->useCurrent();
+        });
+
+        Schema::table('service_deliveries', function (Blueprint $table) {
+            $table->foreign('booking_id')->references('booking_id')->on('bookings');
+        });
     }
 
     public function down(): void
     {
+        Schema::table('service_deliveries', function (Blueprint $table) {
+            $table->dropForeign(['booking_id']);
+        });
+        Schema::dropIfExists('booking_status_histories');
         Schema::dropIfExists('bookings');
     }
 };

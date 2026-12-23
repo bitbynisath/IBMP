@@ -13,17 +13,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('staff', function (Blueprint $table) {
-
-            // Primary Key
             $table->increments('staff_id');
-
-           // Branch ID - Foreign Key will be added later
-$table->foreignId('branch_id');
-
+            $table->foreignId('branch_id')->constrained('branches')->restrictOnDelete();
+            $table->foreignId('role_id')->nullable()->constrained('roles')->restrictOnDelete();
             $table->string('full_name', 150);
-
             $table->boolean('is_active')->default(true);
-
         });
     }
 
