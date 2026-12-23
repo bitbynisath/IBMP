@@ -9,10 +9,6 @@ class ServiceItem extends Model
 {
     use HasFactory;
 
-    protected $table = 'service_items';
-    protected $primaryKey = 'item_id';
-    public $timestamps = false;
-
     protected $fillable = [
         'item_name',
         'item_type',
@@ -23,5 +19,6 @@ class ServiceItem extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'total_sessions' => 'integer',
     ];
 }

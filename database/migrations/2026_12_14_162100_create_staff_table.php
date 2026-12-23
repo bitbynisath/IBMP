@@ -13,11 +13,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('staff', function (Blueprint $table) {
-            $table->increments('staff_id');
+            $table->id();
             $table->foreignId('branch_id')->constrained('branches')->restrictOnDelete();
             $table->foreignId('role_id')->nullable()->constrained('roles')->restrictOnDelete();
             $table->string('full_name', 150);
             $table->boolean('is_active')->default(true);
+            $table->timestamps();
         });
     }
 

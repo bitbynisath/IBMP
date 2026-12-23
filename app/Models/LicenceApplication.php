@@ -11,10 +11,6 @@ class LicenceApplication extends Model
 {
     use HasFactory;
 
-    protected $table = 'licence_applications';
-    protected $primaryKey = 'licence_id';
-    public $timestamps = false;
-
     protected $fillable = [
         'delivery_id',
         'licence_officer_id',
@@ -34,16 +30,16 @@ class LicenceApplication extends Model
 
     public function delivery(): BelongsTo
     {
-        return $this->belongsTo(ServiceDelivery::class, 'delivery_id', 'delivery_id');
+        return $this->belongsTo(ServiceDelivery::class, 'delivery_id', 'id');
     }
 
     public function officer(): BelongsTo
     {
-        return $this->belongsTo(Staff::class, 'licence_officer_id', 'staff_id');
+        return $this->belongsTo(Staff::class, 'licence_officer_id', 'id');
     }
 
     public function documents(): HasMany
     {
-        return $this->hasMany(LicenceDocument::class, 'licence_id', 'licence_id');
+        return $this->hasMany(LicenceDocument::class, 'licence_id', 'id');
     }
 }

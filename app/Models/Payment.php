@@ -11,10 +11,6 @@ class Payment extends Model
 {
     use HasFactory;
 
-    protected $table = 'payments';
-    protected $primaryKey = 'payment_id';
-    public $timestamps = false;
-
     protected $fillable = [
         'customer_id',
         'amount',
@@ -24,11 +20,11 @@ class Payment extends Model
 
     public function customer(): BelongsTo
     {
-        return $this->belongsTo(Customer::class, 'customer_id', 'customer_id');
+        return $this->belongsTo(Customer::class, 'customer_id', 'id');
     }
 
     public function bookings(): HasMany
     {
-        return $this->hasMany(Booking::class, 'payment_id', 'payment_id');
+        return $this->hasMany(Booking::class, 'payment_id', 'id');
     }
 }

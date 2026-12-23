@@ -12,10 +12,6 @@ class ServiceDelivery extends Model
 {
     use HasFactory;
 
-    protected $table = 'service_deliveries';
-    protected $primaryKey = 'delivery_id';
-    public $timestamps = false;
-
     protected $fillable = [
         'booking_id',
         'customer_id',
@@ -32,36 +28,36 @@ class ServiceDelivery extends Model
 
     public function booking(): BelongsTo
     {
-        return $this->belongsTo(Booking::class, 'booking_id', 'booking_id');
+        return $this->belongsTo(Booking::class, 'booking_id', 'id');
     }
 
     public function customer(): BelongsTo
     {
-        return $this->belongsTo(Customer::class, 'customer_id', 'customer_id');
+        return $this->belongsTo(Customer::class, 'customer_id', 'id');
     }
 
     public function serviceItem(): BelongsTo
     {
-        return $this->belongsTo(ServiceItem::class, 'item_id', 'item_id');
+        return $this->belongsTo(ServiceItem::class, 'item_id', 'id');
     }
 
     public function treatmentCase(): HasOne
     {
-        return $this->hasOne(TreatmentCase::class, 'delivery_id', 'delivery_id');
+        return $this->hasOne(TreatmentCase::class, 'delivery_id', 'id');
     }
 
     public function courseClasses(): HasMany
     {
-        return $this->hasMany(CourseClass::class, 'delivery_id', 'delivery_id');
+        return $this->hasMany(CourseClass::class, 'delivery_id', 'id');
     }
 
     public function courseExams(): HasMany
     {
-        return $this->hasMany(CourseExam::class, 'delivery_id', 'delivery_id');
+        return $this->hasMany(CourseExam::class, 'delivery_id', 'id');
     }
 
     public function licenceApplication(): HasOne
     {
-        return $this->hasOne(LicenceApplication::class, 'delivery_id', 'delivery_id');
+        return $this->hasOne(LicenceApplication::class, 'delivery_id', 'id');
     }
 }

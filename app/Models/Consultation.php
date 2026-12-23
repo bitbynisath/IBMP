@@ -10,10 +10,6 @@ class Consultation extends Model
 {
     use HasFactory;
 
-    protected $table = 'consultations';
-    protected $primaryKey = 'consultation_id';
-    public $timestamps = false;
-
     protected $fillable = [
         'booking_id',
         'customer_id',
@@ -37,12 +33,12 @@ class Consultation extends Model
 
     public function booking(): BelongsTo
     {
-        return $this->belongsTo(Booking::class, 'booking_id', 'booking_id');
+        return $this->belongsTo(Booking::class, 'booking_id', 'id');
     }
 
     public function customer(): BelongsTo
     {
-        return $this->belongsTo(Customer::class, 'customer_id', 'customer_id');
+        return $this->belongsTo(Customer::class, 'customer_id', 'id');
     }
 
     public function branch(): BelongsTo
@@ -52,16 +48,16 @@ class Consultation extends Model
 
     public function staff(): BelongsTo
     {
-        return $this->belongsTo(Staff::class, 'staff_id', 'staff_id');
+        return $this->belongsTo(Staff::class, 'staff_id', 'id');
     }
 
     public function type(): BelongsTo
     {
-        return $this->belongsTo(ConsultationType::class, 'consultation_type_id', 'consultation_type_id');
+        return $this->belongsTo(ConsultationType::class, 'consultation_type_id', 'id');
     }
 
     public function serviceItem(): BelongsTo
     {
-        return $this->belongsTo(ServiceItem::class, 'item_id', 'item_id');
+        return $this->belongsTo(ServiceItem::class, 'item_id', 'id');
     }
 }

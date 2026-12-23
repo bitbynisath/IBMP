@@ -12,14 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('inquiries', function (Blueprint $table) {
-    $table->increments('inquiry_id');
+            $table->id();
 
 
-            $table->unsignedInteger('customer_id');
+            $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete();
             // Branch ID
-            $table->foreignId('branch_id');
+            $table->foreignId('branch_id')->constrained('branches');
 
-            $table->unsignedInteger('item_id')->nullable();
+            $table->foreignId('item_id')->nullable()->constrained('service_items')->nullOnDelete();
 
             // Inquiry Source
             $table->enum('source', [
@@ -40,29 +40,11 @@ return new class extends Migration
             ])->default('NEW');
 
             // Staff Assignment
-            $table->unsignedInteger('assigned_staff_id')->nullable();
+            $table->foreignId('assigned_staff_id')->nullable()->constrained('staff')->nullOnDelete();
 
             $table->dateTime('assigned_at')->nullable();
 
-            $table->dateTime('created_at')->useCurrent();
-
-    // Customer Foreign Key
-$table->foreign('customer_id')
-    ->references('customer_id')
-    ->on('customers')
-    ->restrictOnDelete();
-
-// Service Item Foreign Key
-$table->foreign('item_id')
-    ->references('item_id')
-    ->on('service_items')
-    ->nullOnDelete();
-
-// Staff Foreign Key
-$table->foreign('assigned_staff_id')
-    ->references('staff_id')
-    ->on('staff')
-    ->nullOnDelete();
+            $table->timestamps();
 
     });
 }

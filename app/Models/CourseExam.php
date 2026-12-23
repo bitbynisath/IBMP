@@ -10,10 +10,6 @@ class CourseExam extends Model
 {
     use HasFactory;
 
-    protected $table = 'course_exams';
-    protected $primaryKey = 'exam_id';
-    public $timestamps = false;
-
     protected $fillable = ['delivery_id', 'exam_date', 'score', 'eligibility'];
 
     protected $casts = [
@@ -22,6 +18,6 @@ class CourseExam extends Model
 
     public function delivery(): BelongsTo
     {
-        return $this->belongsTo(ServiceDelivery::class, 'delivery_id', 'delivery_id');
+        return $this->belongsTo(ServiceDelivery::class, 'delivery_id', 'id');
     }
 }

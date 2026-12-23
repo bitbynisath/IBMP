@@ -10,10 +10,6 @@ class LicenceDocument extends Model
 {
     use HasFactory;
 
-    protected $table = 'licence_documents';
-    protected $primaryKey = 'document_id';
-    public $timestamps = false;
-
     protected $fillable = [
         'licence_id',
         'document_name',
@@ -30,11 +26,11 @@ class LicenceDocument extends Model
 
     public function licence(): BelongsTo
     {
-        return $this->belongsTo(LicenceApplication::class, 'licence_id', 'licence_id');
+        return $this->belongsTo(LicenceApplication::class, 'licence_id', 'id');
     }
 
     public function verifiedBy(): BelongsTo
     {
-        return $this->belongsTo(Staff::class, 'verified_by', 'staff_id');
+        return $this->belongsTo(Staff::class, 'verified_by', 'id');
     }
 }

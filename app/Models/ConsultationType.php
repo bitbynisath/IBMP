@@ -10,10 +10,6 @@ class ConsultationType extends Model
 {
     use HasFactory;
 
-    protected $table = 'consultation_types';
-    protected $primaryKey = 'consultation_type_id';
-    public $timestamps = false;
-
     protected $fillable = ['name', 'is_active'];
 
     protected $casts = [
@@ -22,6 +18,6 @@ class ConsultationType extends Model
 
     public function consultations(): HasMany
     {
-        return $this->hasMany(Consultation::class, 'consultation_type_id', 'consultation_type_id');
+        return $this->hasMany(Consultation::class, 'consultation_type_id', 'id');
     }
 }

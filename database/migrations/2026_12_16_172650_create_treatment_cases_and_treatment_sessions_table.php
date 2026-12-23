@@ -8,38 +8,30 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('treatment_cases', function (Blueprint $table) {
-            $table->increments('treatment_id');
+            $table->id();
+            $table->foreignId('delivery_id')->unique()->constrained('service_deliveries');
+            $table->foreignId('customer_id')->constrained('customers');
+            $table->foreignId('doctor_id')->nullable()->constrained('staff');
 
-            $table->unsignedInteger('delivery_id')->unique();
-            $table->foreign('delivery_id')->references('delivery_id')->on('service_deliveries');
-
-            $table->unsignedInteger('customer_id');
-            $table->foreign('customer_id')->references('customer_id')->on('customers');
-
-            $table->unsignedInteger('doctor_id')->nullable();
-            $table->foreign('doctor_id')->references('staff_id')->on('staff');
-
-            $table->unsignedInteger('total_sessions');
-            $table->unsignedInteger('completed_sessions')->default(0);
+            $table->integer('total_sessions');
+            $table->integer('completed_sessions')->default(0);
             $table->enum('status', ['IN_PROGRESS', 'COMPLETED', 'DROPPED'])->default('IN_PROGRESS');
             $table->string('closed_reason', 255)->nullable();
+            $table->timestamps();
         });
 
         Schema::create('treatment_sessions', function (Blueprint $table) {
-            $table->increments('session_id');
+            $table->id();
+            $table->foreignId('treatment_id')->constrained('treatment_cases')->cascadeOnDelete();
+            $table->foreignId('therapist_id')->nullable()->constrained('staff');
 
-            $table->unsignedInteger('treatment_id');
-            $table->foreign('treatment_id')->references('treatment_id')->on('treatment_cases')->cascadeOnDelete();
-
-            $table->unsignedInteger('therapist_id')->nullable();
-            $table->foreign('therapist_id')->references('staff_id')->on('staff');
-
-            $table->unsignedInteger('session_no');
+            $table->integer('session_no');
             $table->date('scheduled_date');
             $table->time('scheduled_time');
             $table->enum('status', ['SCHEDULED', 'ARRIVED', 'NOT_ARRIVED', 'RESCHEDULED', 'COMPLETED', 'DROPPED'])->default('SCHEDULED');
             $table->text('notes')->nullable();
             $table->string('not_arrived_reason', 255)->nullable();
+            $table->timestamps();
 
             $table->unique(['treatment_id', 'session_no']);
         });

@@ -11,7 +11,7 @@ return new class extends Migration
     {
         Schema::create('customers', function (Blueprint $table) {
 
-            $table->increments('customer_id');
+            $table->id();
 
             $table->string('full_name', 150);
 
@@ -19,7 +19,7 @@ return new class extends Migration
 
             $table->string('email', 150)->nullable();
 
-            $table->dateTime('created_at')->useCurrent();
+            $table->timestamps();
 
         });
     }

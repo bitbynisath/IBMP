@@ -10,10 +10,6 @@ class BookingStatusHistory extends Model
 {
     use HasFactory;
 
-    protected $table = 'booking_status_histories';
-    protected $primaryKey = 'history_id';
-    public $timestamps = false;
-
     protected $fillable = [
         'booking_id',
         'old_status',
@@ -33,11 +29,11 @@ class BookingStatusHistory extends Model
 
     public function booking(): BelongsTo
     {
-        return $this->belongsTo(Booking::class, 'booking_id', 'booking_id');
+        return $this->belongsTo(Booking::class, 'booking_id', 'id');
     }
 
     public function changedBy(): BelongsTo
     {
-        return $this->belongsTo(Staff::class, 'changed_by', 'staff_id');
+        return $this->belongsTo(Staff::class, 'changed_by', 'id');
     }
 }

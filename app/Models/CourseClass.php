@@ -10,10 +10,6 @@ class CourseClass extends Model
 {
     use HasFactory;
 
-    protected $table = 'course_classes';
-    protected $primaryKey = 'class_id';
-    public $timestamps = false;
-
     protected $fillable = [
         'delivery_id', 'trainer_id', 'module_name', 'scheduled_date',
         'scheduled_time', 'status', 'attendance', 'not_arrived_reason',
@@ -25,11 +21,11 @@ class CourseClass extends Model
 
     public function delivery(): BelongsTo
     {
-        return $this->belongsTo(ServiceDelivery::class, 'delivery_id', 'delivery_id');
+        return $this->belongsTo(ServiceDelivery::class, 'delivery_id', 'id');
     }
 
     public function trainer(): BelongsTo
     {
-        return $this->belongsTo(Staff::class, 'trainer_id', 'staff_id');
+        return $this->belongsTo(Staff::class, 'trainer_id', 'id');
     }
 }

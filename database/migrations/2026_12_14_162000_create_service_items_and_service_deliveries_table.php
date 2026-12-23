@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('service_items', function (Blueprint $table) {
-            $table->increments('item_id');
+            $table->id();
             $table->string('item_name', 150);
             $table->enum('item_type', [
                 'TREATMENT',
@@ -18,24 +18,23 @@ return new class extends Migration
                 'LICENCE'
             ]);
             $table->decimal('price', 10, 2);
-            $table->unsignedInteger('total_sessions')->nullable();
+            $table->integer('total_sessions')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->timestamps();
         });
 
         Schema::create('service_deliveries', function (Blueprint $table) {
-            $table->increments('delivery_id');
+            $table->id();
 
-            $table->unsignedInteger('booking_id');
-
-            $table->unsignedInteger('customer_id');
-            $table->foreign('customer_id')->references('customer_id')->on('customers');
-
-            $table->unsignedInteger('item_id');
-            $table->foreign('item_id')->references('item_id')->on('service_items');
+            // TODO: add ->constrained('bookings')->restrictOnDelete() when the bookings module is connected
+            $table->foreignId('booking_id')->nullable()->index();
+            $table->foreignId('customer_id')->constrained('customers');
+            $table->foreignId('item_id')->constrained('service_items');
 
             $table->enum('status', ['IN_PROGRESS', 'COMPLETED', 'DROPPED'])->default('IN_PROGRESS');
             $table->dateTime('started_at')->nullable();
             $table->dateTime('completed_at')->nullable();
+            $table->timestamps();
         });
     }
 

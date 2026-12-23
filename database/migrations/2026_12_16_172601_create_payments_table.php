@@ -8,14 +8,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('payments', function (Blueprint $table) {
-            $table->increments('payment_id');
+            $table->id();
 
-            $table->unsignedInteger('customer_id');
-            $table->foreign('customer_id')->references('customer_id')->on('customers');
+            $table->foreignId('customer_id')->constrained('customers');
 
             $table->decimal('amount', 10, 2);
             $table->enum('payment_type', ['FULL_PAYMENT', 'HALF_PAYMENT']);
             $table->enum('payment_status', ['PENDING', 'PAYMENT_SUCCESSFUL'])->default('PENDING');
+            $table->timestamps();
         });
     }
 
