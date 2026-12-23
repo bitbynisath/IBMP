@@ -11,7 +11,6 @@ use App\Services\DeactivationGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -96,45 +95,41 @@ class OrganizationController extends Controller
             $imageName = $this->uploadImage($request->file('image'));
         }
 
-        $organization = DB::transaction(function () use ($validated, $imageName): Organization {
-            $submittedCode = strtoupper(trim((string) ($validated['code'] ?? '')));
-            $suggestedCode = strtoupper($this->codeGenerator->peek('organization'));
+        $submittedCode = strtoupper(trim((string) ($validated['code'] ?? '')));
+        $suggestedCode = strtoupper($this->codeGenerator->peek('organization'));
 
-            if ($submittedCode === '' || $submittedCode === $suggestedCode) {
-                $code = $this->codeGenerator->next('organization');
-            } else {
-                $code = $submittedCode;
-                $this->codeGenerator->registerCustom('organization', $code);
-            }
+        if ($submittedCode === '' || $submittedCode === $suggestedCode) {
+            $code = $this->codeGenerator->next('organization');
+        } else {
+            $code = $submittedCode;
+            $this->codeGenerator->registerCustom('organization', $code);
+        }
 
-            $org = Organization::create([
-                'parent_id' => $validated['parent_id'] ?? null,
-                'org_type' => $validated['org_type'],
-                'code' => $code,
-                'name' => $validated['name'],
-                'registration_no' => $validated['registration_no'] ?? null,
-                'founded_by' => $validated['founded_by'] ?? null,
-                'address' => $validated['address'] ?? null,
-                'phone' => $validated['phone'] ?? null,
-                'email' => $validated['email'] ?? null,
-                'currency_code' => $validated['currency_code'] ?? 'LKR',
-                'image' => $imageName,
-                'status' => 'active',
-                'created_by' => Auth::id(),
-                'updated_by' => Auth::id(),
-            ]);
+        $organization = Organization::create([
+            'parent_id' => $validated['parent_id'] ?? null,
+            'org_type' => $validated['org_type'],
+            'code' => $code,
+            'name' => $validated['name'],
+            'registration_no' => $validated['registration_no'] ?? null,
+            'founded_by' => $validated['founded_by'] ?? null,
+            'address' => $validated['address'] ?? null,
+            'phone' => $validated['phone'] ?? null,
+            'email' => $validated['email'] ?? null,
+            'currency_code' => $validated['currency_code'] ?? 'LKR',
+            'image' => $imageName,
+            'status' => 'active',
+            'created_by' => Auth::id(),
+            'updated_by' => Auth::id(),
+        ]);
 
-            $this->auditLogger->record('create', $org, null, [
-                'code' => $org->code,
-                'name' => $org->name,
-                'org_type' => $org->org_type,
-                'parent_id' => $org->parent_id,
-                'currency_code' => $org->currency_code,
-                'status' => $org->status,
-            ]);
-
-            return $org;
-        });
+        $this->auditLogger->record('create', $organization, null, [
+            'code' => $organization->code,
+            'name' => $organization->name,
+            'org_type' => $organization->org_type,
+            'parent_id' => $organization->parent_id,
+            'currency_code' => $organization->currency_code,
+            'status' => $organization->status,
+        ]);
 
         return response()->json([
             'message' => 'Organization created successfully.',
@@ -197,28 +192,26 @@ class OrganizationController extends Controller
             'image' => $newImageName,
         ];
 
-        DB::transaction(function () use ($organization, $updates): void {
-            $previous = [];
-            $new = [];
+        $previous = [];
+        $new = [];
 
-            foreach ($updates as $field => $value) {
-                if ($organization->{$field} !== $value) {
-                    $previous[$field] = $organization->{$field};
-                    $new[$field] = $value;
-                }
+        foreach ($updates as $field => $value) {
+            if ($organization->{$field} !== $value) {
+                $previous[$field] = $organization->{$field};
+                $new[$field] = $value;
             }
+        }
 
-            $organization->update(array_merge($updates, [
-                'updated_by' => Auth::id(),
-            ]));
+        $organization->update(array_merge($updates, [
+            'updated_by' => Auth::id(),
+        ]));
 
-            $this->auditLogger->record(
-                'update',
-                $organization,
-                $previous ?: null,
-                $new ?: null
-            );
-        });
+        $this->auditLogger->record(
+            'update',
+            $organization,
+            $previous ?: null,
+            $new ?: null
+        );
 
         if ($oldImageToDelete && file_exists($oldImageToDelete)) {
             unlink($oldImageToDelete);
@@ -246,22 +239,20 @@ class OrganizationController extends Controller
             ], 422);
         }
 
-        DB::transaction(function () use ($organization, $validated): void {
-            $previousStatus = $organization->status;
+        $previousStatus = $organization->status;
 
-            $organization->update([
-                'status' => 'inactive',
-                'updated_by' => Auth::id(),
-            ]);
+        $organization->update([
+            'status' => 'inactive',
+            'updated_by' => Auth::id(),
+        ]);
 
-            $this->auditLogger->record(
-                'deactivate',
-                $organization,
-                ['status' => $previousStatus],
-                ['status' => 'inactive'],
-                $validated['reason'] ?? null
-            );
-        });
+        $this->auditLogger->record(
+            'deactivate',
+            $organization,
+            ['status' => $previousStatus],
+            ['status' => 'inactive'],
+            $validated['reason'] ?? null
+        );
 
         return response()->json([
             'message' => 'Organization deactivated successfully.',
@@ -283,21 +274,19 @@ class OrganizationController extends Controller
             }
         }
 
-        DB::transaction(function () use ($organization): void {
-            $previousStatus = $organization->status;
+        $previousStatus = $organization->status;
 
-            $organization->update([
-                'status' => 'active',
-                'updated_by' => Auth::id(),
-            ]);
+        $organization->update([
+            'status' => 'active',
+            'updated_by' => Auth::id(),
+        ]);
 
-            $this->auditLogger->record(
-                'reactivate',
-                $organization,
-                ['status' => $previousStatus],
-                ['status' => 'active']
-            );
-        });
+        $this->auditLogger->record(
+            'reactivate',
+            $organization,
+            ['status' => $previousStatus],
+            ['status' => 'active']
+        );
 
         return response()->json([
             'message' => 'Organization reactivated successfully.',

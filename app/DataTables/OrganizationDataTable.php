@@ -4,19 +4,19 @@ namespace App\DataTables;
 
 use App\Models\Organization;
 use App\Services\DataScope;
-use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
-use Illuminate\Http\JsonResponse;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Column;
+use Yajra\DataTables\Services\DataTable;
 
-class OrganizationDataTable
+class OrganizationDataTable extends DataTable
 {
     public function __construct(
-        protected HtmlBuilder $builder,
         protected DataScope $dataScope,
-    ) {}
+    ) {
+        parent::__construct();
+    }
 
     /**
      * @param  QueryBuilder<Organization>  $query
@@ -107,26 +107,6 @@ class OrganizationDataTable
                 'serverSide' => true,
                 'pageLength' => 25,
             ]);
-    }
-
-    /**
-     * @param  array<string, mixed>|\Closure(): array<string, mixed>  $data
-     */
-    public function render(string $view, array|\Closure $data = []): View|JsonResponse
-    {
-        if (request()->ajax()) {
-            return $this->dataTable($this->query(new Organization))->toJson();
-        }
-
-        return view($view, [
-            'dataTable' => $this->html(),
-            ...value($data),
-        ]);
-    }
-
-    protected function builder(): HtmlBuilder
-    {
-        return $this->builder;
     }
 
     /**
