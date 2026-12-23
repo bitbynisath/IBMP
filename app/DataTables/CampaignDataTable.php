@@ -86,19 +86,6 @@ class CampaignDataTable extends DataTable
                 $actions .= '<button type="button"
                     class="btn btn-outline-primary btn-edit-campaign"
                     data-id="' . $campaign->id . '"
-                    data-name="' . e($campaign->name) . '"
-                    data-marketing-plan-id="' . e($campaign->marketing_plan_id) . '"
-                    data-objective="' . e($campaign->objective) . '"
-                    data-platform="' . e($campaign->platform) . '"
-                    data-language="' . e($campaign->language) . '"
-                    data-start-date="' . e($campaign->start_date?->format('Y-m-d')) . '"
-                    data-end-date="' . e($campaign->end_date?->format('Y-m-d')) . '"
-                    data-lead-target="' . e($campaign->lead_target) . '"
-                    data-conversion-target="' . e($campaign->conversion_target) . '"
-                    data-revenue-target="' . e($campaign->revenue_target) . '"
-                    data-proposed-budget="' . e($campaign->proposed_budget) . '"
-                    data-owner-id="' . e($campaign->owner_id) . '"
-                    data-status="' . e($campaign->status) . '"
                     title="Edit">
                     <i class="ti ti-pencil"></i>
                 </button>';

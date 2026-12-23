@@ -77,11 +77,6 @@ class CreativeDataTable extends DataTable
                 $actions .= '<button type="button"
                     class="btn btn-outline-primary btn-edit-creative"
                     data-id="' . $creative->id . '"
-                    data-title="' . e($creative->title) . '"
-                    data-campaign-id="' . e($creative->campaign_id) . '"
-                    data-campaign-phase-id="' . e($creative->campaign_phase_id) . '"
-                    data-type="' . e($creative->type) . '"
-                    data-status="' . e($creative->status) . '"
                     title="Edit">
                     <i class="ti ti-pencil"></i>
                 </button>';

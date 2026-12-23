@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\PermissionCategory;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 
 class PermissionSeeder extends Seeder
 {
@@ -13,51 +14,84 @@ class PermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        Permission::firstOrCreate(['name' => 'view tasks']);
-        Permission::firstOrCreate(['name' => 'add tasks']);
-        Permission::firstOrCreate(['name' => 'update tasks']);
-        Permission::firstOrCreate(['name' => 'delete tasks']);
+        $permissions = [
+            'Tasks' => [
+                'view tasks',
+                'add tasks',
+                'update tasks',
+                'delete tasks',
+            ],
 
-        Permission::firstOrCreate(['name' => 'view campaigns']);
-        Permission::firstOrCreate(['name' => 'add campaigns']);
-        Permission::firstOrCreate(['name' => 'update campaigns']);
-        Permission::firstOrCreate(['name' => 'delete campaigns']);
+            'Campaigns' => [
+                'view campaigns',
+                'add campaigns',
+                'update campaigns',
+                'delete campaigns',
+            ],
 
-        Permission::firstOrCreate(['name' => 'view campaign audiences']);
-        Permission::firstOrCreate(['name' => 'add campaign audiences']);
-        Permission::firstOrCreate(['name' => 'update campaign audiences']);
-        Permission::firstOrCreate(['name' => 'delete campaign audiences']);
+            'Campaign Audiences' => [
+                'view campaign audiences',
+                'add campaign audiences',
+                'update campaign audiences',
+                'delete campaign audiences',
+            ],
 
-        Permission::firstOrCreate(['name' => 'view campaign phases']);
-        Permission::firstOrCreate(['name' => 'add campaign phases']);
-        Permission::firstOrCreate(['name' => 'update campaign phases']);
-        Permission::firstOrCreate(['name' => 'delete campaign phases']);
+            'Campaign Phases' => [
+                'view campaign phases',
+                'add campaign phases',
+                'update campaign phases',
+                'delete campaign phases',
+            ],
 
-        Permission::firstOrCreate(['name' => 'view creatives']);
-        Permission::firstOrCreate(['name' => 'add creatives']);
-        Permission::firstOrCreate(['name' => 'update creatives']);
-        Permission::firstOrCreate(['name' => 'delete creatives']);
+            'Creatives' => [
+                'view creatives',
+                'add creatives',
+                'update creatives',
+                'delete creatives',
+            ],
 
-        Permission::firstOrCreate(['name' => 'view creative versions']);
-        Permission::firstOrCreate(['name' => 'add creative versions']);
-        Permission::firstOrCreate(['name' => 'update creative versions']);
-        Permission::firstOrCreate(['name' => 'delete creative versions']);
+            'Creative Versions' => [
+                'view creative versions',
+                'add creative versions',
+                'update creative versions',
+                'delete creative versions',
+            ],
 
-        Permission::firstOrCreate(['name' => 'view creative assignments']);
-        Permission::firstOrCreate(['name' => 'add creative assignments']);
-        Permission::firstOrCreate(['name' => 'update creative assignments']);
-        Permission::firstOrCreate(['name' => 'delete creative assignments']);
+            'Creative Assignments' => [
+                'view creative assignments',
+                'add creative assignments',
+                'update creative assignments',
+                'delete creative assignments',
+            ],
 
-        Permission::firstOrCreate(['name' => 'view creative approvals']);
-        Permission::firstOrCreate(['name' => 'add creative approvals']);
-        Permission::firstOrCreate(['name' => 'update creative approvals']);
-        Permission::firstOrCreate(['name' => 'delete creative approvals']);
+            'Creative Approvals' => [
+                'view creative approvals',
+                'add creative approvals',
+                'update creative approvals',
+                'delete creative approvals',
+            ],
 
-        Permission::firstOrCreate(['name' => 'view ads']);
-        Permission::firstOrCreate(['name' => 'add ads']);
-        Permission::firstOrCreate(['name' => 'update ads']);
-        Permission::firstOrCreate(['name' => 'delete ads']);
+            'Ads' => [
+                'view ads',
+                'add ads',
+                'update ads',
+                'delete ads',
+            ],
+        ];
+
+        foreach ($permissions as $categoryName => $names) {
+            $category = PermissionCategory::firstOrCreate(['name' => $categoryName]);
+
+            foreach ($names as $name) {
+                Permission::updateOrCreate(
+                    ['name' => $name, 'guard_name' => 'web'],
+                    ['category_id' => $category->id]
+                );
+            }
+        }
+
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
     }
 }

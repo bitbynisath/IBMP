@@ -69,11 +69,6 @@ class AdDataTable extends DataTable
                 $actions .= '<button type="button"
                     class="btn btn-outline-primary btn-edit-ad"
                     data-id="' . $ad->id . '"
-                    data-creative-version-id="' . e($ad->creative_version_id) . '"
-                    data-type="' . e($ad->type) . '"
-                    data-platform="' . e($ad->platform) . '"
-                    data-ad-ref="' . e($ad->ad_ref) . '"
-                    data-status="' . e($ad->status) . '"
                     title="Edit">
                     <i class="ti ti-pencil"></i>
                 </button>';

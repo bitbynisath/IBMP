@@ -81,12 +81,6 @@ class CampaignPhaseDataTable extends DataTable
                 $actions .= '<button type="button"
                     class="btn btn-outline-primary btn-edit-phase"
                     data-id="' . $campaignPhase->id . '"
-                    data-campaign-id="' . e($campaignPhase->campaign_id) . '"
-                    data-phase-type="' . e($campaignPhase->phase_type) . '"
-                    data-start-date="' . e($campaignPhase->start_date?->format('Y-m-d')) . '"
-                    data-end-date="' . e($campaignPhase->end_date?->format('Y-m-d')) . '"
-                    data-budget="' . e($campaignPhase->budget) . '"
-                    data-target-leads="' . e($campaignPhase->target_leads) . '"
                     title="Edit">
                     <i class="ti ti-pencil"></i>
                 </button>';

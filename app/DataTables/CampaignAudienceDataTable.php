@@ -68,12 +68,6 @@ class CampaignAudienceDataTable extends DataTable
                 $actions .= '<button type="button"
                     class="btn btn-outline-primary btn-edit-audience"
                     data-id="' . $campaignAudience->id . '"
-                    data-description="' . e($campaignAudience->description) . '"
-                    data-campaign-id="' . e($campaignAudience->campaign_id) . '"
-                    data-type="' . e($campaignAudience->type) . '"
-                    data-eligibility="' . e($campaignAudience->eligibility) . '"
-                    data-age-min="' . e($campaignAudience->age_min) . '"
-                    data-age-max="' . e($campaignAudience->age_max) . '"
                     title="Edit">
                     <i class="ti ti-pencil"></i>
                 </button>';

@@ -71,12 +71,6 @@ class CreativeAssignmentDataTable extends DataTable
                 $actions .= '<button type="button"
                     class="btn btn-outline-primary btn-edit-assignment"
                     data-id="' . $creativeAssignment->id . '"
-                    data-creative-id="' . e($creativeAssignment->creative_id) . '"
-                    data-assignee-id="' . e($creativeAssignment->assignee_id) . '"
-                    data-role="' . e($creativeAssignment->role) . '"
-                    data-status="' . e($creativeAssignment->status) . '"
-                    data-request-date="' . e($creativeAssignment->request_date?->format('Y-m-d')) . '"
-                    data-due-date="' . e($creativeAssignment->due_date?->format('Y-m-d')) . '"
                     title="Edit">
                     <i class="ti ti-pencil"></i>
                 </button>';

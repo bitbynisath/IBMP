@@ -61,9 +61,6 @@ class CreativeVersionDataTable extends DataTable
                 $actions .= '<button type="button"
                     class="btn btn-outline-primary btn-edit-version"
                     data-id="' . $creativeVersion->id . '"
-                    data-creative-id="' . e($creativeVersion->creative_id) . '"
-                    data-version-no="' . e($creativeVersion->version_no) . '"
-                    data-submitted-at="' . e($creativeVersion->submitted_at?->format('Y-m-d\TH:i')) . '"
                     title="Edit">
                     <i class="ti ti-pencil"></i>
                 </button>';

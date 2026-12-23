@@ -73,9 +73,6 @@ class CreativeApprovalDataTable extends DataTable
                 $actions .= '<button type="button"
                     class="btn btn-outline-primary btn-edit-approval"
                     data-id="' . $creativeApproval->id . '"
-                    data-creative-version-id="' . e($creativeApproval->creative_version_id) . '"
-                    data-decision="' . e($creativeApproval->decision) . '"
-                    data-comment="' . e($creativeApproval->comment) . '"
                     title="Edit">
                     <i class="ti ti-pencil"></i>
                 </button>';
