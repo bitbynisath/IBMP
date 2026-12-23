@@ -26,6 +26,8 @@ class PaymentTransaction extends Model
     protected function casts(): array
     {
         return [
+            'customer_payment_id' => 'integer',
+            'payment_installment_id' => 'integer',
             'amount' => 'decimal:2',
             'payment_date' => 'datetime',
         ];

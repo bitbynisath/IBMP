@@ -5,9 +5,11 @@ namespace App\Http\Controllers\MarketingFinance;
 use App\Http\Controllers\Controller;
 use App\Models\CustomerPayment;
 use App\Models\PaymentReceipt;
-use App\Services\MarketingFinance\PaymentReceiptService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class PaymentReceiptController extends Controller
@@ -26,11 +28,7 @@ class PaymentReceiptController extends Controller
         ]);
     }
 
-    public function store(
-        Request $request,
-        CustomerPayment $customerPayment,
-        PaymentReceiptService $service
-    ): JsonResponse
+    public function store(Request $request, CustomerPayment $customerPayment): JsonResponse
     {
         $validated = $request->validate([
             'payment_transaction_id' => [
@@ -50,27 +48,38 @@ class PaymentReceiptController extends Controller
             'receipt_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ]);
 
-        $receipt = $service->create(
-            $customerPayment,
-            $validated,
-            $request->file('receipt_file')
-        );
+        $transaction = $customerPayment->transactions()
+            ->whereKey($validated['payment_transaction_id'])
+            ->firstOrFail();
+        $filePath = null;
+
+        if ($request->hasFile('receipt_file')) {
+            $filePath = $request->file('receipt_file')
+                ->store('payment-receipts', 'public');
+        }
+
+        PaymentReceipt::create([
+            'customer_payment_id' => $customerPayment->id,
+            'payment_transaction_id' => $transaction->id,
+            'receipt_number' => $validated['receipt_number'],
+            'amount' => $validated['amount'],
+            'issued_at' => $validated['issued_at'],
+            'file_path' => $filePath,
+            'generated_by' => Auth::id(),
+        ]);
 
         return response()->json([
             'message' => 'Payment receipt created successfully.',
-            'id' => $receipt->id,
         ], 201);
     }
 
-    public function show(
-        CustomerPayment $customerPayment,
-        PaymentReceipt $paymentReceipt,
-        PaymentReceiptService $service
-    ): JsonResponse {
-        abort_unless(
-            $paymentReceipt->customer_payment_id === $customerPayment->id,
-            404
-        );
+    public function show(CustomerPayment $customerPayment, PaymentReceipt $paymentReceipt): JsonResponse|View
+    {
+        if ($paymentReceipt->customer_payment_id !== $customerPayment->id) {
+            return response()->json([
+                'message' => 'Payment receipt not found.',
+            ], 404);
+        }
 
         $paymentReceipt->load([
             'customerPayment',
@@ -84,15 +93,13 @@ class PaymentReceiptController extends Controller
         ]);
     }
 
-    public function update(
-        Request $request,
-        CustomerPayment $customerPayment,
-        PaymentReceipt $paymentReceipt
-    ): JsonResponse {
-        abort_unless(
-            $paymentReceipt->customer_payment_id === $customerPayment->id,
-            404
-        );
+    public function update(Request $request, CustomerPayment $customerPayment, PaymentReceipt $paymentReceipt): JsonResponse
+    {
+        if ($paymentReceipt->customer_payment_id !== $customerPayment->id) {
+            return response()->json([
+                'message' => 'Payment receipt not found.',
+            ], 404);
+        }
 
         $validated = $request->validate([
             'payment_transaction_id' => [
@@ -114,12 +121,26 @@ class PaymentReceiptController extends Controller
             'receipt_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ]);
 
-        $service->update(
-            $customerPayment,
-            $paymentReceipt,
-            $validated,
-            $request->file('receipt_file')
-        );
+        $transaction = $customerPayment->transactions()
+            ->whereKey($validated['payment_transaction_id'])
+            ->firstOrFail();
+        $filePath = $paymentReceipt->file_path;
+
+        if ($request->hasFile('receipt_file')) {
+            if ($filePath) {
+                Storage::disk('public')->delete($filePath);
+            }
+            $filePath = $request->file('receipt_file')
+                ->store('payment-receipts', 'public');
+        }
+
+        $paymentReceipt->update([
+            'payment_transaction_id' => $transaction->id,
+            'receipt_number' => $validated['receipt_number'],
+            'amount' => $validated['amount'],
+            'issued_at' => $validated['issued_at'],
+            'file_path' => $filePath,
+        ]);
 
         return response()->json([
             'message' => 'Payment receipt updated successfully.',
@@ -127,17 +148,18 @@ class PaymentReceiptController extends Controller
         ]);
     }
 
-    public function destroy(
-        CustomerPayment $customerPayment,
-        PaymentReceipt $paymentReceipt,
-        PaymentReceiptService $service
-    ): JsonResponse {
-        abort_unless(
-            $paymentReceipt->customer_payment_id === $customerPayment->id,
-            404
-        );
+    public function destroy(CustomerPayment $customerPayment, PaymentReceipt $paymentReceipt): JsonResponse
+    {
+        if ($paymentReceipt->customer_payment_id !== $customerPayment->id) {
+            return response()->json([
+                'message' => 'Payment receipt not found.',
+            ], 404);
+        }
 
-        $service->delete($paymentReceipt);
+        if ($paymentReceipt->file_path) {
+            Storage::disk('public')->delete($paymentReceipt->file_path);
+        }
+        $paymentReceipt->delete();
 
         return response()->json([
             'message' => 'Payment receipt deleted successfully.',

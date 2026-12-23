@@ -14,7 +14,7 @@ return new class extends Migration
 
             $table->foreignId('customer_payment_id')
                 ->constrained('customer_payments')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->enum('item_type', [
                 'course',
@@ -22,11 +22,12 @@ return new class extends Migration
                 'service'
             ]);
 
-            $table->foreignId('item_id')->index();
+            // TODO: add ->constrained('<table>')->restrictOnDelete() when item is connected
+            $table->foreignId('item_id')->nullable()->index();
 
             $table->string('item_name');
 
-            $table->unsignedInteger('quantity')->default(1);
+            $table->integer('quantity')->default(1);
 
             $table->decimal('unit_price', 12, 2);
 

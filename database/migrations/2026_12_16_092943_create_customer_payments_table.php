@@ -14,7 +14,8 @@ return new class extends Migration
 
             $table->string('payment_number')->unique();
 
-            $table->foreignId('customer_id')->index();
+            // TODO: add ->constrained('customers')->restrictOnDelete() when customer is connected
+            $table->foreignId('customer_id')->nullable()->index();
 
             $table->decimal('total_amount', 12, 2);
 
@@ -36,14 +37,12 @@ return new class extends Migration
 
             $table->text('description')->nullable();
 
-            $table->unsignedBigInteger('created_by')->nullable();
+            $table->foreignId('created_by')
+                ->nullable()
+                ->constrained('users')
+                ->restrictOnDelete();
 
             $table->timestamps();
-
-            $table->foreign('created_by')
-                ->references('id')
-                ->on('users')
-                ->nullOnDelete();
         });
     }
 

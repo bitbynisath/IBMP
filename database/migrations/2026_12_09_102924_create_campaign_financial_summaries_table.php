@@ -12,7 +12,8 @@ return new class extends Migration
         Schema::create('campaign_financial_summaries', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('campaign_id')->index();
+            // TODO: add ->constrained('campaigns')->restrictOnDelete() when campaign is connected
+            $table->foreignId('campaign_id')->nullable()->index();
 
             $table->decimal('total_budget_requested', 12, 2)->default(0);
 
@@ -29,11 +30,9 @@ return new class extends Migration
             $table->foreignId('generated_by')
                 ->nullable()
                 ->constrained('users')
-                ->nullOnDelete();
+                ->restrictOnDelete();
 
             $table->timestamps();
-
-            $table->index('generated_at');
         });
     }
 

@@ -14,12 +14,12 @@ return new class extends Migration
 
             $table->foreignId('customer_payment_id')
                 ->constrained('customer_payments')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->foreignId('payment_transaction_id')
                 ->unique()
                 ->constrained('payment_transactions')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->string('receipt_number')->unique();
             $table->decimal('amount', 12, 2);
@@ -30,7 +30,7 @@ return new class extends Migration
             $table->foreignId('generated_by')
                 ->nullable()
                 ->constrained('users')
-                ->nullOnDelete();
+                ->restrictOnDelete();
 
             $table->timestamps();
         });

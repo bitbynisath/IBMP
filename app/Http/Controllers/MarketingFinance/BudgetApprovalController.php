@@ -5,9 +5,9 @@ namespace App\Http\Controllers\MarketingFinance;
 use App\Http\Controllers\Controller;
 use App\Models\BudgetApproval;
 use App\Models\BudgetRequest;
-use App\Services\MarketingFinance\BudgetApprovalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class BudgetApprovalController extends Controller
@@ -26,11 +26,7 @@ class BudgetApprovalController extends Controller
         ]);
     }
 
-    public function store(
-        Request $request,
-        BudgetRequest $budgetRequest,
-        BudgetApprovalService $service
-    ): JsonResponse
+    public function store(Request $request, BudgetRequest $budgetRequest): JsonResponse
     {
         $validated = $request->validate([
             'level' => ['required', 'integer', Rule::in([1, 2])],
@@ -48,19 +44,22 @@ class BudgetApprovalController extends Controller
             'comment' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $approval = $service->create($budgetRequest, $validated);
+        BudgetApproval::create([
+            'budget_request_id' => $budgetRequest->id,
+            'level' => $validated['level'],
+            'approver_id' => Auth::id(),
+            'decision' => $validated['decision'],
+            'approved_amount' => $validated['approved_amount'] ?? null,
+            'comment' => $validated['comment'] ?? null,
+            'decided_at' => now(),
+        ]);
 
         return response()->json([
-            'message' => 'Budget approval decision recorded successfully.',
-            'id' => $approval->id,
+            'message' => 'Budget approval created successfully.',
         ], 201);
     }
 
-    public function update(
-        Request $request,
-        BudgetApproval $budgetApproval,
-        BudgetApprovalService $service
-    ): JsonResponse
+    public function update(Request $request, BudgetApproval $budgetApproval): JsonResponse
     {
         $validated = $request->validate([
             'level' => ['required', 'integer', Rule::in([1, 2])],
@@ -78,24 +77,24 @@ class BudgetApprovalController extends Controller
             'comment' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $service->update($budgetApproval, $validated);
+        $budgetApproval->update([
+            'level' => $validated['level'],
+            'decision' => $validated['decision'],
+            'approved_amount' => $validated['approved_amount'] ?? null,
+            'comment' => $validated['comment'] ?? null,
+        ]);
 
         return response()->json([
             'message' => 'Budget approval updated successfully.',
-            'id' => $budgetApproval->id,
         ]);
     }
 
-    public function destroy(
-        BudgetApproval $budgetApproval,
-        BudgetApprovalService $service
-    ): JsonResponse
+    public function destroy(BudgetApproval $budgetApproval): JsonResponse
     {
-        $service->delete($budgetApproval);
+        $budgetApproval->delete();
 
         return response()->json([
             'message' => 'Budget approval deleted successfully.',
-            'id' => $budgetApproval->id,
         ]);
     }
 }

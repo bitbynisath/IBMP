@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\MarketingFinance;
 
 use App\Http\Controllers\Controller;
+use App\Models\PaymentInstallment;
 use App\Models\PaymentTransaction;
 use App\Models\PaymentVerification;
-use App\Services\MarketingFinance\PaymentVerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,11 +25,8 @@ class PaymentVerificationController extends Controller
         ]);
     }
 
-    public function store(
-        Request $request,
-        PaymentTransaction $paymentTransaction,
-        PaymentVerificationService $service
-    ): JsonResponse {
+    public function store(Request $request, PaymentTransaction $paymentTransaction): JsonResponse
+    {
         $validated = $request->validate([
             'verification_status' => ['required', 'string', Rule::in([
                 'pending',
@@ -40,11 +37,24 @@ class PaymentVerificationController extends Controller
             'verified_at' => ['nullable', 'date'],
         ]);
 
-        $verification = $service->create($paymentTransaction, $validated);
+        if ($paymentTransaction->verification()->exists()) {
+            abort(422, 'This payment transaction already has a verification.');
+        }
+
+        PaymentVerification::create([
+            'payment_transaction_id' => $paymentTransaction->id,
+            'verified_by' => Auth::id(),
+            'verification_status' => $validated['verification_status'],
+            'verification_remarks' => $validated['verification_remarks'] ?? null,
+            'verified_at' => $validated['verified_at']
+                ?? ($validated['verification_status'] === 'pending' ? null : now()),
+        ]);
+
+        $this->syncTransactionStatus($paymentTransaction, $validated['verification_status']);
+        $this->syncPaymentTotals($paymentTransaction);
 
         return response()->json([
             'message' => 'Payment verification created successfully.',
-            'id' => $verification->id,
         ], 201);
     }
 
@@ -60,11 +70,8 @@ class PaymentVerificationController extends Controller
         ]);
     }
 
-    public function update(
-        Request $request,
-        PaymentVerification $paymentVerification,
-        PaymentVerificationService $service
-    ): JsonResponse {
+    public function update(Request $request, PaymentVerification $paymentVerification): JsonResponse
+    {
         $validated = $request->validate([
             'verification_status' => ['required', 'string', Rule::in([
                 'pending',
@@ -75,7 +82,19 @@ class PaymentVerificationController extends Controller
             'verified_at' => ['nullable', 'date'],
         ]);
 
-        $service->update($paymentVerification, $validated);
+        $paymentVerification->update([
+            'verified_by' => Auth::id(),
+            'verification_status' => $validated['verification_status'],
+            'verification_remarks' => $validated['verification_remarks'] ?? null,
+            'verified_at' => $validated['verified_at']
+                ?? ($validated['verification_status'] === 'pending' ? null : now()),
+        ]);
+
+        $this->syncTransactionStatus(
+            $paymentVerification->paymentTransaction,
+            $validated['verification_status']
+        );
+        $this->syncPaymentTotals($paymentVerification->paymentTransaction);
 
         return response()->json([
             'message' => 'Payment verification updated successfully.',
@@ -83,12 +102,18 @@ class PaymentVerificationController extends Controller
         ]);
     }
 
-    public function destroy(
-        PaymentVerification $paymentVerification,
-        PaymentVerificationService $service
-    ): JsonResponse
+    public function destroy(PaymentVerification $paymentVerification): JsonResponse
     {
-        $service->delete($paymentVerification);
+        $transaction = $paymentVerification->paymentTransaction;
+        $paymentVerification->delete();
+
+        if ($transaction && in_array($transaction->status, ['successful', 'failed'], true)) {
+            $transaction->update(['status' => 'pending']);
+        }
+
+        if ($transaction) {
+            $this->syncPaymentTotals($transaction);
+        }
 
         return response()->json([
             'message' => 'Payment verification deleted successfully.',
@@ -96,4 +121,58 @@ class PaymentVerificationController extends Controller
         ]);
     }
 
+    private function syncTransactionStatus(PaymentTransaction $transaction, string $verificationStatus): void
+    {
+        $transaction->update([
+            'status' => match ($verificationStatus) {
+                'verified' => 'successful',
+                'rejected' => 'failed',
+                'pending' => 'pending',
+            },
+        ]);
+    }
+
+    private function syncPaymentTotals(PaymentTransaction $transaction): void
+    {
+        $customerPayment = $transaction->customerPayment;
+
+        if ($customerPayment) {
+            $paidAmount = (float) $customerPayment->transactions()
+                ->where('status', 'successful')
+                ->sum('amount');
+            $paidAmount = min($paidAmount, (float) $customerPayment->total_amount);
+
+            $customerPayment->update([
+                'paid_amount' => $paidAmount,
+                'balance_amount' => (float) $customerPayment->total_amount - $paidAmount,
+                'payment_status' => $customerPayment->payment_status === 'cancelled'
+                    ? 'cancelled'
+                    : ($paidAmount >= (float) $customerPayment->total_amount
+                        ? 'paid'
+                        : ($paidAmount > 0 ? 'partially_paid' : 'pending')),
+            ]);
+        }
+
+        if (! $transaction->payment_installment_id) {
+            return;
+        }
+
+        $installment = PaymentInstallment::find($transaction->payment_installment_id);
+
+        if (! $installment) {
+            return;
+        }
+
+        $paidAmount = (float) $installment->transactions()
+            ->where('status', 'successful')
+            ->sum('amount');
+        $paidAmount = min($paidAmount, (float) $installment->installment_amount);
+
+        $installment->update([
+            'paid_amount' => $paidAmount,
+            'status' => $paidAmount >= (float) $installment->installment_amount
+                ? 'paid'
+                : ($paidAmount > 0 ? 'partially_paid' : 'pending'),
+        ]);
+    }
 }

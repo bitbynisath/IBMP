@@ -26,6 +26,8 @@ class CustomerPayment extends Model
     protected function casts(): array
     {
         return [
+            'customer_id' => 'integer',
+            'created_by' => 'integer',
             'total_amount' => 'decimal:2',
             'paid_amount' => 'decimal:2',
             'balance_amount' => 'decimal:2',

@@ -21,6 +21,8 @@ class PaymentVerification extends Model
     protected function casts(): array
     {
         return [
+            'payment_transaction_id' => 'integer',
+            'verified_by' => 'integer',
             'verified_at' => 'datetime',
         ];
     }

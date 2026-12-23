@@ -15,12 +15,12 @@ return new class extends Migration
             $table->foreignId('payment_transaction_id')
                 ->unique()
                 ->constrained('payment_transactions')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->foreignId('verified_by')
                 ->nullable()
                 ->constrained('users')
-                ->nullOnDelete();
+                ->restrictOnDelete();
 
             $table->enum('verification_status', [
                 'pending',

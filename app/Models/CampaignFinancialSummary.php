@@ -24,6 +24,8 @@ class CampaignFinancialSummary extends Model
     protected function casts(): array
     {
         return [
+            'campaign_id' => 'integer',
+            'generated_by' => 'integer',
             'total_budget_requested' => 'decimal:2',
             'total_budget_approved' => 'decimal:2',
             'total_released' => 'decimal:2',

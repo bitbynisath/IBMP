@@ -5,9 +5,9 @@ namespace App\Http\Controllers\MarketingFinance;
 use App\Http\Controllers\Controller;
 use App\Models\ExpenseReconciliation;
 use App\Models\FinanceRelease;
-use App\Services\MarketingFinance\ExpenseReconciliationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class ExpenseReconciliationController extends Controller
@@ -26,11 +26,7 @@ class ExpenseReconciliationController extends Controller
         ]);
     }
 
-    public function store(
-        Request $request,
-        FinanceRelease $financeRelease,
-        ExpenseReconciliationService $service
-    ): JsonResponse
+    public function store(Request $request, FinanceRelease $financeRelease): JsonResponse
     {
         $validated = $request->validate([
             'marketing_expense_id' => [
@@ -45,11 +41,17 @@ class ExpenseReconciliationController extends Controller
             'reconciled_at' => ['nullable', 'date'],
         ]);
 
-        $reconciliation = $service->create($financeRelease, $validated);
+        $reconciliation = ExpenseReconciliation::create([
+            'finance_release_id' => $financeRelease->id,
+            'marketing_expense_id' => $validated['marketing_expense_id'],
+            'status' => $validated['status'],
+            'reconciled_by' => Auth::id(),
+            'reconciled_at' => $validated['reconciled_at'] ?? now(),
+        ]);
+        $this->syncFinanceReleaseStatus($reconciliation->financeRelease);
 
         return response()->json([
             'message' => 'Expense reconciliation created successfully.',
-            'id' => $reconciliation->id,
         ], 201);
     }
 
@@ -67,11 +69,7 @@ class ExpenseReconciliationController extends Controller
         ]);
     }
 
-    public function update(
-        Request $request,
-        ExpenseReconciliation $expenseReconciliation,
-        ExpenseReconciliationService $service
-    ): JsonResponse
+    public function update(Request $request, ExpenseReconciliation $expenseReconciliation): JsonResponse
     {
         $validated = $request->validate([
             'finance_release_id' => [
@@ -91,7 +89,15 @@ class ExpenseReconciliationController extends Controller
             'reconciled_at' => ['nullable', 'date'],
         ]);
 
-        $service->update($expenseReconciliation, $validated);
+        $oldFinanceRelease = $expenseReconciliation->financeRelease;
+        $expenseReconciliation->update([
+            'finance_release_id' => $validated['finance_release_id'],
+            'marketing_expense_id' => $validated['marketing_expense_id'],
+            'status' => $validated['status'],
+            'reconciled_at' => $validated['reconciled_at'] ?? $expenseReconciliation->reconciled_at,
+        ]);
+        $this->syncFinanceReleaseStatus($oldFinanceRelease);
+        $this->syncFinanceReleaseStatus($expenseReconciliation->financeRelease);
 
         return response()->json([
             'message' => 'Expense reconciliation updated successfully.',
@@ -99,12 +105,13 @@ class ExpenseReconciliationController extends Controller
         ]);
     }
 
-    public function destroy(
-        ExpenseReconciliation $expenseReconciliation,
-        ExpenseReconciliationService $service
-    ): JsonResponse
+    public function destroy(ExpenseReconciliation $expenseReconciliation): JsonResponse
     {
-        $service->delete($expenseReconciliation);
+        $financeRelease = $expenseReconciliation->financeRelease;
+        $expenseReconciliation->delete();
+        if ($financeRelease) {
+            $this->syncFinanceReleaseStatus($financeRelease);
+        }
 
         return response()->json([
             'message' => 'Expense reconciliation deleted successfully.',
@@ -112,4 +119,12 @@ class ExpenseReconciliationController extends Controller
         ]);
     }
 
+    private function syncFinanceReleaseStatus(FinanceRelease $financeRelease): void
+    {
+        $financeRelease->update([
+            'reconciliation_status' => $financeRelease->expenseReconciliations()->exists()
+                ? 'Reconciled'
+                : 'Pending',
+        ]);
+    }
 }

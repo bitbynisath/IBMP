@@ -5,7 +5,7 @@ namespace App\Http\Controllers\MarketingFinance;
 use App\Http\Controllers\Controller;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentItem;
-use App\Services\MarketingFinance\CustomerPaymentItemService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -24,11 +24,7 @@ class CustomerPaymentItemController extends Controller
         ]);
     }
 
-    public function store(
-        Request $request,
-        CustomerPayment $customerPayment,
-        CustomerPaymentItemService $service
-    ): JsonResponse
+    public function store(Request $request, CustomerPayment $customerPayment): JsonResponse
     {
         $validated = $request->validate([
             'item_type' => ['required', 'string', Rule::in(['course', 'treatment', 'service'])],
@@ -39,23 +35,31 @@ class CustomerPaymentItemController extends Controller
             'description' => ['nullable', 'string'],
         ]);
 
-        $item = $service->create($customerPayment, $validated);
+        CustomerPaymentItem::create([
+            'customer_payment_id' => $customerPayment->id,
+            'item_type' => $validated['item_type'],
+            'item_id' => $validated['item_id'],
+            'item_name' => $validated['item_name'],
+            'quantity' => $validated['quantity'],
+            'unit_price' => $validated['unit_price'],
+            'total_price' => $validated['quantity'] * $validated['unit_price'],
+            'description' => $validated['description'] ?? null,
+        ]);
+
+        $this->syncPaymentTotals($customerPayment);
 
         return response()->json([
             'message' => 'Customer payment item created successfully.',
-            'id' => $item->id,
         ], 201);
     }
 
-    public function show(
-        CustomerPayment $customerPayment,
-        CustomerPaymentItem $customerPaymentItem,
-        CustomerPaymentItemService $service
-    ): JsonResponse {
-        abort_unless(
-            $customerPaymentItem->customer_payment_id === $customerPayment->id,
-            404
-        );
+    public function show(CustomerPayment $customerPayment, CustomerPaymentItem $customerPaymentItem): JsonResponse|View
+    {
+        if ($customerPaymentItem->customer_payment_id !== $customerPayment->id) {
+            return response()->json([
+                'message' => 'Customer payment item not found.',
+            ], 404);
+        }
 
         $customerPaymentItem->load('customerPayment');
 
@@ -65,15 +69,13 @@ class CustomerPaymentItemController extends Controller
         ]);
     }
 
-    public function update(
-        Request $request,
-        CustomerPayment $customerPayment,
-        CustomerPaymentItem $customerPaymentItem
-    ): JsonResponse {
-        abort_unless(
-            $customerPaymentItem->customer_payment_id === $customerPayment->id,
-            404
-        );
+    public function update(Request $request, CustomerPayment $customerPayment, CustomerPaymentItem $customerPaymentItem): JsonResponse
+    {
+        if ($customerPaymentItem->customer_payment_id !== $customerPayment->id) {
+            return response()->json([
+                'message' => 'Customer payment item not found.',
+            ], 404);
+        }
 
         $validated = $request->validate([
             'item_type' => ['required', 'string', Rule::in(['course', 'treatment', 'service'])],
@@ -84,7 +86,16 @@ class CustomerPaymentItemController extends Controller
             'description' => ['nullable', 'string'],
         ]);
 
-        $service->update($customerPayment, $customerPaymentItem, $validated);
+        $customerPaymentItem->update([
+            'item_type' => $validated['item_type'],
+            'item_id' => $validated['item_id'],
+            'item_name' => $validated['item_name'],
+            'quantity' => $validated['quantity'],
+            'unit_price' => $validated['unit_price'],
+            'total_price' => $validated['quantity'] * $validated['unit_price'],
+            'description' => $validated['description'] ?? null,
+        ]);
+        $this->syncPaymentTotals($customerPayment);
 
         return response()->json([
             'message' => 'Customer payment item updated successfully.',
@@ -92,17 +103,16 @@ class CustomerPaymentItemController extends Controller
         ]);
     }
 
-    public function destroy(
-        CustomerPayment $customerPayment,
-        CustomerPaymentItem $customerPaymentItem,
-        CustomerPaymentItemService $service
-    ): JsonResponse {
-        abort_unless(
-            $customerPaymentItem->customer_payment_id === $customerPayment->id,
-            404
-        );
+    public function destroy(CustomerPayment $customerPayment, CustomerPaymentItem $customerPaymentItem): JsonResponse
+    {
+        if ($customerPaymentItem->customer_payment_id !== $customerPayment->id) {
+            return response()->json([
+                'message' => 'Customer payment item not found.',
+            ], 404);
+        }
 
-        $service->delete($customerPayment, $customerPaymentItem);
+        $customerPaymentItem->delete();
+        $this->syncPaymentTotals($customerPayment);
 
         return response()->json([
             'message' => 'Customer payment item deleted successfully.',
@@ -110,4 +120,20 @@ class CustomerPaymentItemController extends Controller
         ]);
     }
 
+    private function syncPaymentTotals(CustomerPayment $customerPayment): void
+    {
+        $totalAmount = (float) $customerPayment->items()->sum('total_price');
+        $paidAmount = min((float) $customerPayment->paid_amount, $totalAmount);
+
+        $customerPayment->update([
+            'total_amount' => $totalAmount,
+            'paid_amount' => $paidAmount,
+            'balance_amount' => $totalAmount - $paidAmount,
+            'payment_status' => $customerPayment->payment_status === 'cancelled'
+                ? 'cancelled'
+                : ($paidAmount >= $totalAmount
+                    ? 'paid'
+                    : ($paidAmount > 0 ? 'partially_paid' : 'pending')),
+        ]);
+    }
 }

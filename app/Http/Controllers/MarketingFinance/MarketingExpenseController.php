@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\MarketingFinance;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attachment;
 use App\Models\MarketingExpense;
-use App\Services\MarketingFinance\MarketingExpenseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class MarketingExpenseController extends Controller
@@ -24,10 +26,7 @@ class MarketingExpenseController extends Controller
         ]);
     }
 
-    public function store(
-        Request $request,
-        MarketingExpenseService $service
-    ): JsonResponse
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'campaign_id' => ['nullable', 'integer'],
@@ -46,14 +45,24 @@ class MarketingExpenseController extends Controller
             'receipt_attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ]);
 
-        $expense = $service->create(
-            $validated,
-            $request->file('receipt_attachment')
-        );
+        $attachmentId = null;
+        if ($request->hasFile('receipt_attachment')) {
+            $attachmentId = $this->storeAttachment($request->file('receipt_attachment'));
+        }
+
+        MarketingExpense::create([
+            'campaign_id' => $validated['campaign_id'] ?? null,
+            'category' => $validated['category'],
+            'description' => $validated['description'],
+            'amount' => $validated['amount'],
+            'currency' => $validated['currency'],
+            'spent_on' => $validated['spent_on'],
+            'receipt_attachment_id' => $attachmentId,
+            'recorded_by' => Auth::id(),
+        ]);
 
         return response()->json([
             'message' => 'Marketing expense created successfully.',
-            'id' => $expense->id,
         ], 201);
     }
 
@@ -71,11 +80,7 @@ class MarketingExpenseController extends Controller
         ]);
     }
 
-    public function update(
-        Request $request,
-        MarketingExpense $marketingExpense,
-        MarketingExpenseService $service
-    ): JsonResponse
+    public function update(Request $request, MarketingExpense $marketingExpense): JsonResponse
     {
         $validated = $request->validate([
             'campaign_id' => ['nullable', 'integer'],
@@ -94,11 +99,24 @@ class MarketingExpenseController extends Controller
             'receipt_attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
         ]);
 
-        $service->update(
-            $marketingExpense,
-            $validated,
-            $request->file('receipt_attachment')
-        );
+        $oldAttachment = $marketingExpense->receiptAttachment;
+        $marketingExpense->update([
+            'campaign_id' => $validated['campaign_id'] ?? null,
+            'category' => $validated['category'],
+            'description' => $validated['description'],
+            'amount' => $validated['amount'],
+            'currency' => $validated['currency'],
+            'spent_on' => $validated['spent_on'],
+        ]);
+        if ($request->hasFile('receipt_attachment')) {
+            $marketingExpense->update([
+                'receipt_attachment_id' => $this->storeAttachment($request->file('receipt_attachment')),
+            ]);
+            if ($oldAttachment) {
+                Storage::disk('public')->delete($oldAttachment->file_path);
+                $oldAttachment->delete();
+            }
+        }
 
         return response()->json([
             'message' => 'Marketing expense updated successfully.',
@@ -106,12 +124,14 @@ class MarketingExpenseController extends Controller
         ]);
     }
 
-    public function destroy(
-        MarketingExpense $marketingExpense,
-        MarketingExpenseService $service
-    ): JsonResponse
+    public function destroy(MarketingExpense $marketingExpense): JsonResponse
     {
-        $service->delete($marketingExpense);
+        $attachment = $marketingExpense->receiptAttachment;
+        $marketingExpense->delete();
+        if ($attachment) {
+            Storage::disk('public')->delete($attachment->file_path);
+            $attachment->delete();
+        }
 
         return response()->json([
             'message' => 'Marketing expense deleted successfully.',
@@ -119,4 +139,16 @@ class MarketingExpenseController extends Controller
         ]);
     }
 
+    private function storeAttachment($file): int
+    {
+        $path = $file->store('attachments', 'public');
+        $attachment = Attachment::create([
+            'file_name' => $file->getClientOriginalName(),
+            'file_path' => $path,
+            'mime_type' => $file->getMimeType(),
+            'file_size' => $file->getSize(),
+            'uploaded_by' => Auth::id(),
+        ]);
+        return $attachment->id;
+    }
 }

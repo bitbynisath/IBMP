@@ -4,9 +4,9 @@ namespace App\Http\Controllers\MarketingFinance;
 
 use App\Http\Controllers\Controller;
 use App\Models\CampaignFinancialSummary;
-use App\Services\MarketingFinance\CampaignFinancialSummaryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CampaignFinancialSummaryController extends Controller
 {
@@ -23,10 +23,7 @@ class CampaignFinancialSummaryController extends Controller
         ]);
     }
 
-    public function store(
-        Request $request,
-        CampaignFinancialSummaryService $service
-    ): JsonResponse
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'campaign_id' => ['required', 'integer'],
@@ -38,11 +35,19 @@ class CampaignFinancialSummaryController extends Controller
             'generated_at' => ['nullable', 'date'],
         ]);
 
-        $summary = $service->create($validated);
+        CampaignFinancialSummary::create([
+            'campaign_id' => $validated['campaign_id'],
+            'total_budget_requested' => $validated['total_budget_requested'],
+            'total_budget_approved' => $validated['total_budget_approved'],
+            'total_released' => $validated['total_released'],
+            'total_expenses' => $validated['total_expenses'],
+            'remaining_budget' => $validated['remaining_budget'],
+            'generated_at' => $validated['generated_at'] ?? now(),
+            'generated_by' => Auth::id(),
+        ]);
 
         return response()->json([
             'message' => 'Campaign financial summary created successfully.',
-            'id' => $summary->id,
         ], 201);
     }
 
@@ -55,11 +60,8 @@ class CampaignFinancialSummaryController extends Controller
         ]);
     }
 
-    public function update(
-        Request $request,
-        CampaignFinancialSummary $campaignFinancialSummary,
-        CampaignFinancialSummaryService $service
-    ): JsonResponse {
+    public function update(Request $request, CampaignFinancialSummary $campaignFinancialSummary): JsonResponse
+    {
         $validated = $request->validate([
             'campaign_id' => ['required', 'integer'],
             'total_budget_requested' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
@@ -70,7 +72,15 @@ class CampaignFinancialSummaryController extends Controller
             'generated_at' => ['nullable', 'date'],
         ]);
 
-        $service->update($campaignFinancialSummary, $validated);
+        $campaignFinancialSummary->update([
+            'campaign_id' => $validated['campaign_id'],
+            'total_budget_requested' => $validated['total_budget_requested'],
+            'total_budget_approved' => $validated['total_budget_approved'],
+            'total_released' => $validated['total_released'],
+            'total_expenses' => $validated['total_expenses'],
+            'remaining_budget' => $validated['remaining_budget'],
+            'generated_at' => $validated['generated_at'] ?? $campaignFinancialSummary->generated_at,
+        ]);
 
         return response()->json([
             'message' => 'Campaign financial summary updated successfully.',
@@ -78,12 +88,9 @@ class CampaignFinancialSummaryController extends Controller
         ]);
     }
 
-    public function destroy(
-        CampaignFinancialSummary $campaignFinancialSummary,
-        CampaignFinancialSummaryService $service
-    ): JsonResponse
+    public function destroy(CampaignFinancialSummary $campaignFinancialSummary): JsonResponse
     {
-        $service->delete($campaignFinancialSummary);
+        $campaignFinancialSummary->delete();
 
         return response()->json([
             'message' => 'Campaign financial summary deleted successfully.',

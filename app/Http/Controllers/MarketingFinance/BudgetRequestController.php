@@ -4,9 +4,11 @@ namespace App\Http\Controllers\MarketingFinance;
 
 use App\Http\Controllers\Controller;
 use App\Models\BudgetRequest;
-use App\Services\MarketingFinance\BudgetRequestService;
+use App\Models\Attachment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class BudgetRequestController extends Controller
@@ -23,7 +25,7 @@ class BudgetRequestController extends Controller
         ]);
     }
 
-    public function store(Request $request, BudgetRequestService $service): JsonResponse
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'campaign_id' => ['nullable', 'integer'],
@@ -49,14 +51,25 @@ class BudgetRequestController extends Controller
             ])],
         ]);
 
-        $budgetRequest = $service->create(
-            $validated,
-            $request->file('quotation_attachment')
-        );
+        $attachmentId = null;
+        if ($request->hasFile('quotation_attachment')) {
+            $attachmentId = $this->storeAttachment($request->file('quotation_attachment'));
+        }
+
+        BudgetRequest::create([
+            'campaign_id' => $validated['campaign_id'] ?? null,
+            'budget_type' => $validated['budget_type'],
+            'requested_amount' => $validated['requested_amount'],
+            'currency' => $validated['currency'],
+            'purpose' => $validated['purpose'],
+            'date_required' => $validated['date_required'],
+            'quotation_attachment_id' => $attachmentId,
+            'requested_by' => Auth::id(),
+            'status' => $validated['status'] ?? 'Draft',
+        ]);
 
         return response()->json([
             'message' => 'Budget request created successfully.',
-            'id' => $budgetRequest->id,
         ], 201);
     }
 
@@ -74,11 +87,7 @@ class BudgetRequestController extends Controller
         ]);
     }
 
-    public function update(
-        Request $request,
-        BudgetRequest $budgetRequest,
-        BudgetRequestService $service
-    ): JsonResponse
+    public function update(Request $request, BudgetRequest $budgetRequest): JsonResponse
     {
         $validated = $request->validate([
             'campaign_id' => ['nullable', 'integer'],
@@ -104,11 +113,25 @@ class BudgetRequestController extends Controller
             ])],
         ]);
 
-        $service->update(
-            $budgetRequest,
-            $validated,
-            $request->file('quotation_attachment')
-        );
+        $oldAttachment = $budgetRequest->quotationAttachment;
+        $budgetRequest->update([
+            'campaign_id' => $validated['campaign_id'] ?? null,
+            'budget_type' => $validated['budget_type'],
+            'requested_amount' => $validated['requested_amount'],
+            'currency' => $validated['currency'],
+            'purpose' => $validated['purpose'],
+            'date_required' => $validated['date_required'],
+            'status' => $validated['status'],
+        ]);
+        if ($request->hasFile('quotation_attachment')) {
+            $budgetRequest->update([
+                'quotation_attachment_id' => $this->storeAttachment($request->file('quotation_attachment')),
+            ]);
+            if ($oldAttachment) {
+                Storage::disk('public')->delete($oldAttachment->file_path);
+                $oldAttachment->delete();
+            }
+        }
 
         return response()->json([
             'message' => 'Budget request updated successfully.',
@@ -116,12 +139,14 @@ class BudgetRequestController extends Controller
         ]);
     }
 
-    public function destroy(
-        BudgetRequest $budgetRequest,
-        BudgetRequestService $service
-    ): JsonResponse
+    public function destroy(BudgetRequest $budgetRequest): JsonResponse
     {
-        $service->delete($budgetRequest);
+        $attachment = $budgetRequest->quotationAttachment;
+        $budgetRequest->delete();
+        if ($attachment) {
+            Storage::disk('public')->delete($attachment->file_path);
+            $attachment->delete();
+        }
 
         return response()->json([
             'message' => 'Budget request deleted successfully.',
@@ -129,4 +154,16 @@ class BudgetRequestController extends Controller
         ]);
     }
 
+    private function storeAttachment($file): int
+    {
+        $path = $file->store('attachments', 'public');
+        $attachment = Attachment::create([
+            'file_name' => $file->getClientOriginalName(),
+            'file_path' => $path,
+            'mime_type' => $file->getMimeType(),
+            'file_size' => $file->getSize(),
+            'uploaded_by' => Auth::id(),
+        ]);
+        return $attachment->id;
+    }
 }

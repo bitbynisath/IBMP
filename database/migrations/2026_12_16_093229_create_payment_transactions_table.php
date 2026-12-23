@@ -14,12 +14,12 @@ return new class extends Migration
 
             $table->foreignId('customer_payment_id')
                 ->constrained('customer_payments')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             $table->foreignId('payment_installment_id')
                 ->nullable()
                 ->constrained('payment_installments')
-                ->nullOnDelete();
+                ->restrictOnDelete();
 
             $table->string('transaction_number')->unique();
 

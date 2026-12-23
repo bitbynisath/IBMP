@@ -24,6 +24,7 @@ class PaymentInstallment extends Model
     protected function casts(): array
     {
         return [
+            'customer_payment_id' => 'integer',
             'installment_number' => 'integer',
             'installment_amount' => 'decimal:2',
             'paid_amount' => 'decimal:2',

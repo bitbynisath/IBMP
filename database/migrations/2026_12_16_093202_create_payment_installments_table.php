@@ -14,9 +14,9 @@ return new class extends Migration
 
             $table->foreignId('customer_payment_id')
                 ->constrained('customer_payments')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
-            $table->unsignedInteger('installment_number');
+            $table->integer('installment_number');
 
             $table->decimal('installment_amount', 12, 2);
             $table->decimal('paid_amount', 12, 2)->default(0);

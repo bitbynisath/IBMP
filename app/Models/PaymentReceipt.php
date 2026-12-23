@@ -23,6 +23,9 @@ class PaymentReceipt extends Model
     protected function casts(): array
     {
         return [
+            'customer_payment_id' => 'integer',
+            'payment_transaction_id' => 'integer',
+            'generated_by' => 'integer',
             'amount' => 'decimal:2',
             'issued_at' => 'datetime',
         ];

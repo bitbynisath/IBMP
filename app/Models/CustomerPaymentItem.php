@@ -24,6 +24,8 @@ class CustomerPaymentItem extends Model
     protected function casts(): array
     {
         return [
+            'customer_payment_id' => 'integer',
+            'item_id' => 'integer',
             'quantity' => 'integer',
             'unit_price' => 'decimal:2',
             'total_price' => 'decimal:2',
