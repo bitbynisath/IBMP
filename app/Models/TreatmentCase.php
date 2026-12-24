@@ -21,10 +21,13 @@ class TreatmentCase extends Model
         'closed_reason',
     ];
 
-    protected $casts = [
-        'total_sessions' => 'integer',
-        'completed_sessions' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'total_sessions' => 'integer',
+            'completed_sessions' => 'integer',
+        ];
+    }
 
     public function delivery(): BelongsTo
     {

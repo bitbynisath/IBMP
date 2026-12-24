@@ -23,10 +23,13 @@ class LicenceApplication extends Model
         'licence_number',
     ];
 
-    protected $casts = [
-        'submitted_at' => 'datetime',
-        'issued_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'submitted_at' => 'datetime',
+            'issued_at' => 'datetime',
+        ];
+    }
 
     public function delivery(): BelongsTo
     {

@@ -20,9 +20,12 @@ class LicenceDocument extends Model
         'collected_at',
     ];
 
-    protected $casts = [
-        'collected_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'collected_at' => 'datetime',
+        ];
+    }
 
     public function licence(): BelongsTo
     {

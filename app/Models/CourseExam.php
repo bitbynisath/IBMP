@@ -12,9 +12,12 @@ class CourseExam extends Model
 
     protected $fillable = ['delivery_id', 'exam_date', 'score', 'eligibility'];
 
-    protected $casts = [
-        'exam_date' => 'date',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'exam_date' => 'date',
+        ];
+    }
 
     public function delivery(): BelongsTo
     {

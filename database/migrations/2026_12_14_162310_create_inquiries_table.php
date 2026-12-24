@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -17,9 +17,9 @@ return new class extends Migration
 
             $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete();
             // Branch ID
-            $table->foreignId('branch_id')->constrained('branches');
+            $table->foreignId('branch_id')->constrained('branches')->restrictOnDelete();
 
-            $table->foreignId('item_id')->nullable()->constrained('service_items')->nullOnDelete();
+            $table->foreignId('item_id')->nullable()->constrained('service_items')->restrictOnDelete();
 
             // Inquiry Source
             $table->enum('source', [
@@ -40,7 +40,7 @@ return new class extends Migration
             ])->default('NEW');
 
             // Staff Assignment
-            $table->foreignId('assigned_staff_id')->nullable()->constrained('staff')->nullOnDelete();
+            $table->foreignId('assigned_staff_id')->nullable()->constrained('staff')->restrictOnDelete();
 
             $table->dateTime('assigned_at')->nullable();
 

@@ -24,10 +24,13 @@ class Booking extends Model
         'notes',
     ];
 
-    protected $casts = [
-        'appointment_date' => 'date',
-        'created_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'appointment_date' => 'date',
+            'created_at' => 'datetime',
+        ];
+    }
 
     public function customer(): BelongsTo
     {

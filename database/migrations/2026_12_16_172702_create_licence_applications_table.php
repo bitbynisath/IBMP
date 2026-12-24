@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -10,9 +10,8 @@ return new class extends Migration
     {
         Schema::create('licence_applications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('delivery_id')->unique()->constrained('service_deliveries');
-            $table->foreignId('licence_officer_id')->nullable()->constrained('staff');
-
+            $table->foreignId('delivery_id')->unique()->constrained('service_deliveries')->restrictOnDelete();
+            $table->foreignId('licence_officer_id')->nullable()->constrained('staff')->restrictOnDelete();
             $table->string('licence_type', 100);
             $table->enum('status', [
                 'DOCUMENTS_COLLECTED',
@@ -31,29 +30,10 @@ return new class extends Migration
             $table->string('licence_number', 100)->nullable()->unique();
             $table->timestamps();
         });
-
-        Schema::create('licence_documents', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('licence_id')->constrained('licence_applications')->cascadeOnDelete();
-
-            $table->string('document_name', 150);
-            $table->string('file_url', 255)->nullable();
-            $table->enum('verification_status', [
-                'PENDING',
-                'VERIFIED',
-                'MISSING',
-                'REJECTED',
-            ])->default('PENDING');
-            $table->string('remarks', 255)->nullable();
-            $table->foreignId('verified_by')->nullable()->constrained('staff');
-            $table->dateTime('collected_at')->nullable();
-            $table->timestamps();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('licence_documents');
         Schema::dropIfExists('licence_applications');
     }
 };

@@ -21,10 +21,13 @@ class Inquiry extends Model
         'assigned_at',
     ];
 
-    protected $casts = [
-        'assigned_at' => 'datetime',
-        'created_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'assigned_at' => 'datetime',
+            'created_at' => 'datetime',
+        ];
+    }
 
     public function customer(): BelongsTo
     {

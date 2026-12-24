@@ -15,9 +15,12 @@ class CourseClass extends Model
         'scheduled_time', 'status', 'attendance', 'not_arrived_reason',
     ];
 
-    protected $casts = [
-        'scheduled_date' => 'date',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'scheduled_date' => 'date',
+        ];
+    }
 
     public function delivery(): BelongsTo
     {

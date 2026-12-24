@@ -17,8 +17,11 @@ class ServiceItem extends Model
         'is_active',
     ];
 
-    protected $casts = [
-        'is_active' => 'boolean',
-        'total_sessions' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'total_sessions' => 'integer',
+        ];
+    }
 }

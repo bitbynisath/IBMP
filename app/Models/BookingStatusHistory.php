@@ -23,9 +23,12 @@ class BookingStatusHistory extends Model
         'changed_at',
     ];
 
-    protected $casts = [
-        'changed_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'changed_at' => 'datetime',
+        ];
+    }
 
     public function booking(): BelongsTo
     {

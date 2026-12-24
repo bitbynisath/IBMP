@@ -7,10 +7,13 @@ class AppointmentReminder extends Model
 {
     protected $fillable = ['customer_id', 'booking_id', 'channel', 'message', 'remind_at', 'sent_at'];
 
-    protected $casts = [
-        'remind_at' => 'datetime',
-        'sent_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'remind_at' => 'datetime',
+            'sent_at' => 'datetime',
+        ];
+    }
 
     public function customer()
     {

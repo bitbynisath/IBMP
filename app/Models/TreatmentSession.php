@@ -21,10 +21,13 @@ class TreatmentSession extends Model
         'not_arrived_reason',
     ];
 
-    protected $casts = [
-        'scheduled_date' => 'date',
-        'session_no' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'scheduled_date' => 'date',
+            'session_no' => 'integer',
+        ];
+    }
 
     public function treatment(): BelongsTo
     {

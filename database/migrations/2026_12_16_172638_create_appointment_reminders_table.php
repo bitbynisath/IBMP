@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -9,8 +9,8 @@ return new class extends Migration
     {
         Schema::create('appointment_reminders', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('customer_id')->constrained('customers');
-            $table->foreignId('booking_id')->constrained('bookings')->cascadeOnDelete();
+            $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete();
+            $table->foreignId('booking_id')->constrained('bookings')->restrictOnDelete();
 
             $table->enum('channel', ['IN_APP', 'EMAIL']);
             $table->string('message', 500)->nullable();

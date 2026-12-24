@@ -26,10 +26,13 @@ class Consultation extends Model
         'status',
     ];
 
-    protected $casts = [
-        'consultation_date' => 'date',
-        'follow_up_date' => 'date',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'consultation_date' => 'date',
+            'follow_up_date' => 'date',
+        ];
+    }
 
     public function booking(): BelongsTo
     {
