@@ -3,7 +3,6 @@
 namespace App\DataTables;
 
 use App\Models\Organization;
-use App\Services\DataScope;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
@@ -12,24 +11,20 @@ use Yajra\DataTables\Services\DataTable;
 
 class OrganizationDataTable extends DataTable
 {
-    public function __construct(
-        protected DataScope $dataScope,
-    ) {
-        parent::__construct();
-    }
-
     /**
      * @param  QueryBuilder<Organization>  $query
      */
     public function dataTable($query): EloquentDataTable
     {
         $user = auth()->user();
+        $canView = $user?->can('view organizations') ?? false;
         $canUpdate = $user?->can('update organizations') ?? false;
         $canDeactivate = $user?->can('deactivate organizations') ?? false;
         $canReactivate = $user?->can('reactivate organizations') ?? false;
 
         return (new EloquentDataTable($query))
             ->addIndexColumn()
+            ->addColumn('image_url', fn (Organization $organization): ?string => $organization->image_url)
             ->addColumn('image_thumb', function (Organization $organization): string {
                 if ($organization->image_url) {
                     return '<img src="'.e($organization->image_url).'" alt="'.e($organization->name).'" class="rounded object-fit-cover" style="width: 36px; height: 36px;">';
@@ -50,8 +45,14 @@ class OrganizationDataTable extends DataTable
                     default => '<span class="badge text-bg-secondary">Inactive</span>',
                 };
             })
-            ->addColumn('actions', function (Organization $organization) use ($canUpdate, $canDeactivate, $canReactivate): string {
+            ->addColumn('actions', function (Organization $organization) use ($canView, $canUpdate, $canDeactivate, $canReactivate): string {
                 $actions = '<div class="btn-group btn-group-sm" role="group">';
+
+                if ($canView) {
+                    $actions .= '<button type="button" class="btn btn-outline-secondary btn-view-organization"'
+                        .' data-id="'.$organization->id.'"'
+                        .' title="View"><i class="ti ti-eye"></i></button>';
+                }
 
                 if ($canUpdate) {
                     $actions .= '<button type="button" class="btn btn-outline-primary btn-edit-organization"'
@@ -82,9 +83,8 @@ class OrganizationDataTable extends DataTable
     {
         $query = $model->newQuery()
             ->with('parent')
-            ->select('organizations.*');
-
-        $this->dataScope->applyToOrganizations($query, auth()->user());
+            ->select('organizations.*')
+            ->forUser(auth()->user());
 
         $status = request('status');
         if (in_array($status, ['active', 'inactive'], true)) {
