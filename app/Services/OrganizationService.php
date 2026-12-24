@@ -53,7 +53,7 @@ class OrganizationService
     /**
      * @return string|null Error message if blocked, or null on success.
      */
-    public function reactivate(Organization $organization): ?string
+    public function reactivate(Organization $organization, ?string $reason = null): ?string
     {
         if (! $this->dataScope->canAccessOrganization(Auth::user(), $organization)) {
             abort(404);
@@ -77,7 +77,8 @@ class OrganizationService
             'reactivate',
             $organization,
             ['status' => $previousStatus],
-            ['status' => 'active']
+            ['status' => 'active'],
+            $reason
         );
 
         return null;

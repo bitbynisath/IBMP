@@ -160,10 +160,10 @@ class OrganizationController extends Controller
     public function deactivate(Request $request, Organization $organization, OrganizationService $organizationService): JsonResponse
     {
         $validated = $request->validate([
-            'reason' => ['nullable', 'string', 'max:750'],
+            'reason' => ['required', 'string', 'max:750'],
         ]);
 
-        $error = $organizationService->deactivate($organization, $validated['reason'] ?? null);
+        $error = $organizationService->deactivate($organization, $validated['reason']);
         if ($error !== null) {
             return response()->json(['message' => $error], 422);
         }
@@ -173,9 +173,13 @@ class OrganizationController extends Controller
         ]);
     }
 
-    public function reactivate(Organization $organization, OrganizationService $organizationService): JsonResponse
+    public function reactivate(Request $request, Organization $organization, OrganizationService $organizationService): JsonResponse
     {
-        $error = $organizationService->reactivate($organization);
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:750'],
+        ]);
+
+        $error = $organizationService->reactivate($organization, $validated['reason']);
         if ($error !== null) {
             return response()->json(['message' => $error], 422);
         }

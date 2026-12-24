@@ -145,10 +145,10 @@ class BusinessUnitController extends Controller
     public function deactivate(Request $request, BusinessUnit $businessUnit, BusinessUnitService $businessUnitService): JsonResponse
     {
         $validated = $request->validate([
-            'reason' => ['nullable', 'string', 'max:750'],
+            'reason' => ['required', 'string', 'max:750'],
         ]);
 
-        $error = $businessUnitService->deactivate($businessUnit, $validated['reason'] ?? null);
+        $error = $businessUnitService->deactivate($businessUnit, $validated['reason']);
         if ($error !== null) {
             return response()->json(['message' => $error], 422);
         }
@@ -158,9 +158,13 @@ class BusinessUnitController extends Controller
         ]);
     }
 
-    public function reactivate(BusinessUnit $businessUnit, BusinessUnitService $businessUnitService): JsonResponse
+    public function reactivate(Request $request, BusinessUnit $businessUnit, BusinessUnitService $businessUnitService): JsonResponse
     {
-        $error = $businessUnitService->reactivate($businessUnit);
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:750'],
+        ]);
+
+        $error = $businessUnitService->reactivate($businessUnit, $validated['reason']);
         if ($error !== null) {
             return response()->json(['message' => $error], 422);
         }

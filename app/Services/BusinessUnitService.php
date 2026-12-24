@@ -77,7 +77,7 @@ class BusinessUnitService
     /**
      * @return string|null Error message if blocked, or null on success.
      */
-    public function reactivate(BusinessUnit $businessUnit): ?string
+    public function reactivate(BusinessUnit $businessUnit, ?string $reason = null): ?string
     {
         if (! $this->dataScope->canAccessBusinessUnit(Auth::user(), $businessUnit)) {
             abort(404);
@@ -99,7 +99,8 @@ class BusinessUnitService
             'reactivate',
             $businessUnit,
             ['status' => $previousStatus],
-            ['status' => 'active']
+            ['status' => 'active'],
+            $reason
         );
 
         return null;

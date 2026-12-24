@@ -316,8 +316,8 @@
                 timer: 3000,
                 timerProgressBar: true,
                 didOpen: function(toast) {
-                    toast.addEventListener('mouseenter', Swal.stopTimer);
-                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    $(toast).on('mouseenter', Swal.stopTimer);
+                    $(toast).on('mouseleave', Swal.resumeTimer);
                 }
             });
 
@@ -359,12 +359,13 @@
             }
 
             function initIntlTelInput(selector, formSelector) {
-                const telInput = document.querySelector(selector);
+                var $telInput = $(selector);
+                var telInput = $telInput.get(0);
                 if (!telInput || typeof window.intlTelInput !== 'function') {
                     return null;
                 }
 
-                const iti = window.intlTelInput(telInput, {
+                var iti = window.intlTelInput(telInput, {
                     loadUtils: () => import(
                         'https://cdn.jsdelivr.net/npm/intl-tel-input@25.2.1/build/js/utils.js'
                     ),
@@ -374,19 +375,17 @@
                     }),
                 });
 
-                const hiddenTel = document.querySelector(formSelector + " input[name='phone_full']");
-                telInput.addEventListener('input', () => {
-                    if (hiddenTel) {
-                        hiddenTel.value = iti.getNumber();
-                    }
-                    $(telInput).valid();
+                var $hiddenTel = $(formSelector).find("input[name='phone_full']");
+                $telInput.on('input', function() {
+                    $hiddenTel.val(iti.getNumber());
+                    $telInput.valid();
                 });
 
                 return iti;
             }
 
-            const addTelIti = initIntlTelInput('#add-phone', '#add-organization-form');
-            const editTelIti = initIntlTelInput('#edit-phone', '#edit-organization-form');
+            var addTelIti = initIntlTelInput('#add-phone', '#add-organization-form');
+            var editTelIti = initIntlTelInput('#edit-phone', '#edit-organization-form');
 
             bindImagePreview('#add-image', '#add-image-preview');
             bindImagePreview('#edit-image', '#edit-image-preview');
@@ -415,9 +414,13 @@
                 $('#add-organization-form input[name="phone_full"]').val('');
                 toggleParentSelect($('#add-org-type'), $('#add-parent-id'));
 
-                $.get('{{ route('organizations.next-code') }}', function(response) {
-                    if (response && response.code) {
-                        $('#add-code').val(response.code);
+                $.ajax({
+                    url: '{{ route('organizations.next-code') }}',
+                    method: 'GET',
+                    success: function(response) {
+                        if (response && response.code) {
+                            $('#add-code').val(response.code);
+                        }
                     }
                 });
             });
@@ -629,9 +632,33 @@
                 Swal.fire({
                     icon: 'warning',
                     title: 'Deactivate ' + name + '?',
-                    text: 'You may provide an optional reason for deactivation.',
-                    input: 'textarea',
-                    inputPlaceholder: 'Reason (optional)',
+                    html: '<p class="mb-3">Please provide a reason for deactivation.</p><form id="swal-deactivate-form"><textarea name="reason" class="form-control" rows="3" maxlength="750" placeholder="Reason (required)" required></textarea></form>',
+                    didOpen: function() {
+                        $('#swal-deactivate-form').validate({
+                            rules: {
+                                reason: {
+                                    required: true,
+                                    maxlength: 750,
+                                    normalizer: function(value) {
+                                        return $.trim(value);
+                                    }
+                                }
+                            },
+                            highlight: function(element) {
+                                $(element).addClass('is-invalid');
+                            },
+                            unhighlight: function(element) {
+                                $(element).removeClass('is-invalid');
+                            },
+                            errorPlacement: function() {}
+                        });
+                    },
+                    preConfirm: function() {
+                        if (!$('#swal-deactivate-form').valid()) {
+                            return false;
+                        }
+                        return $.trim($('#swal-deactivate-form textarea[name="reason"]').val());
+                    },
                     showCancelButton: true,
                     confirmButtonText: 'Yes, deactivate',
                     cancelButtonText: 'Cancel',
@@ -645,7 +672,7 @@
                         url: url,
                         method: 'PUT',
                         data: {
-                            reason: result.value || ''
+                            reason: result.value.trim()
                         },
                         success: function(response) {
                             table.ajax.reload(null, false);
@@ -673,6 +700,33 @@
                 Swal.fire({
                     icon: 'question',
                     title: 'Reactivate ' + name + '?',
+                    html: '<p class="mb-3">Please provide a reason for reactivation.</p><form id="swal-reactivate-form"><textarea name="reason" class="form-control" rows="3" maxlength="750" placeholder="Reason (required)" required></textarea></form>',
+                    didOpen: function() {
+                        $('#swal-reactivate-form').validate({
+                            rules: {
+                                reason: {
+                                    required: true,
+                                    maxlength: 750,
+                                    normalizer: function(value) {
+                                        return $.trim(value);
+                                    }
+                                }
+                            },
+                            highlight: function(element) {
+                                $(element).addClass('is-invalid');
+                            },
+                            unhighlight: function(element) {
+                                $(element).removeClass('is-invalid');
+                            },
+                            errorPlacement: function() {}
+                        });
+                    },
+                    preConfirm: function() {
+                        if (!$('#swal-reactivate-form').valid()) {
+                            return false;
+                        }
+                        return $.trim($('#swal-reactivate-form textarea[name="reason"]').val());
+                    },
                     showCancelButton: true,
                     confirmButtonText: 'Yes, reactivate',
                     cancelButtonText: 'Cancel',
@@ -685,6 +739,9 @@
                     $.ajax({
                         url: url,
                         method: 'PUT',
+                        data: {
+                            reason: result.value.trim()
+                        },
                         success: function(response) {
                             table.ajax.reload(null, false);
                             Toast.fire({

@@ -182,8 +182,8 @@
                 timer: 3000,
                 timerProgressBar: true,
                 didOpen: function(toast) {
-                    toast.addEventListener('mouseenter', Swal.stopTimer);
-                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    $(toast).on('mouseenter', Swal.stopTimer);
+                    $(toast).on('mouseleave', Swal.resumeTimer);
                 }
             });
 
@@ -223,15 +223,22 @@
                     return;
                 }
 
-                $.get('{{ route('business-units.heads') }}', { organization_id: organizationId }, function(response) {
-                    var heads = response && response.heads ? response.heads : [];
-                    heads.forEach(function(head) {
-                        var $option = $('<option></option>').val(head.id).text(head.name);
-                        $select.append($option);
-                    });
+                $.ajax({
+                    url: '{{ route('business-units.heads') }}',
+                    method: 'GET',
+                    data: {
+                        organization_id: organizationId
+                    },
+                    success: function(response) {
+                        var heads = response && response.heads ? response.heads : [];
+                        $.each(heads, function(_, head) {
+                            var $option = $('<option></option>').val(head.id).text(head.name);
+                            $select.append($option);
+                        });
 
-                    if (selectedId) {
-                        $select.val(String(selectedId));
+                        if (selectedId) {
+                            $select.val(String(selectedId));
+                        }
                     }
                 });
             }
@@ -248,9 +255,13 @@
                 loadHeads($('#add-head-user-id'), orgId, null);
 
                 if (orgId && !$('#add-code').val()) {
-                    $.get('{{ route('business-units.next-code') }}', function(response) {
-                        if (response && response.code) {
-                            $('#add-code').val(response.code);
+                    $.ajax({
+                        url: '{{ route('business-units.next-code') }}',
+                        method: 'GET',
+                        success: function(response) {
+                            if (response && response.code) {
+                                $('#add-code').val(response.code);
+                            }
                         }
                     });
                 }
@@ -263,9 +274,13 @@
                 $('#add-head-user-id').empty().append('<option value="">— None —</option>');
                 $('#add-image-preview').attr('src', '').addClass('d-none');
 
-                $.get('{{ route('business-units.next-code') }}', function(response) {
-                    if (response && response.code) {
-                        $('#add-code').val(response.code);
+                $.ajax({
+                    url: '{{ route('business-units.next-code') }}',
+                    method: 'GET',
+                    success: function(response) {
+                        if (response && response.code) {
+                            $('#add-code').val(response.code);
+                        }
                     }
                 });
             });
@@ -409,9 +424,33 @@
                 Swal.fire({
                     icon: 'warning',
                     title: 'Deactivate ' + name + '?',
-                    text: 'You may provide an optional reason for deactivation.',
-                    input: 'textarea',
-                    inputPlaceholder: 'Reason (optional)',
+                    html: '<p class="mb-3">Please provide a reason for deactivation.</p><form id="swal-deactivate-form"><textarea name="reason" class="form-control" rows="3" maxlength="750" placeholder="Reason (required)" required></textarea></form>',
+                    didOpen: function() {
+                        $('#swal-deactivate-form').validate({
+                            rules: {
+                                reason: {
+                                    required: true,
+                                    maxlength: 750,
+                                    normalizer: function(value) {
+                                        return $.trim(value);
+                                    }
+                                }
+                            },
+                            highlight: function(element) {
+                                $(element).addClass('is-invalid');
+                            },
+                            unhighlight: function(element) {
+                                $(element).removeClass('is-invalid');
+                            },
+                            errorPlacement: function() {}
+                        });
+                    },
+                    preConfirm: function() {
+                        if (!$('#swal-deactivate-form').valid()) {
+                            return false;
+                        }
+                        return $.trim($('#swal-deactivate-form textarea[name="reason"]').val());
+                    },
                     showCancelButton: true,
                     confirmButtonText: 'Yes, deactivate',
                     cancelButtonText: 'Cancel',
@@ -425,7 +464,7 @@
                         url: url,
                         method: 'PUT',
                         data: {
-                            reason: result.value || ''
+                            reason: result.value.trim()
                         },
                         success: function(response) {
                             table.ajax.reload(null, false);
@@ -453,6 +492,33 @@
                 Swal.fire({
                     icon: 'question',
                     title: 'Reactivate ' + name + '?',
+                    html: '<p class="mb-3">Please provide a reason for reactivation.</p><form id="swal-reactivate-form"><textarea name="reason" class="form-control" rows="3" maxlength="750" placeholder="Reason (required)" required></textarea></form>',
+                    didOpen: function() {
+                        $('#swal-reactivate-form').validate({
+                            rules: {
+                                reason: {
+                                    required: true,
+                                    maxlength: 750,
+                                    normalizer: function(value) {
+                                        return $.trim(value);
+                                    }
+                                }
+                            },
+                            highlight: function(element) {
+                                $(element).addClass('is-invalid');
+                            },
+                            unhighlight: function(element) {
+                                $(element).removeClass('is-invalid');
+                            },
+                            errorPlacement: function() {}
+                        });
+                    },
+                    preConfirm: function() {
+                        if (!$('#swal-reactivate-form').valid()) {
+                            return false;
+                        }
+                        return $.trim($('#swal-reactivate-form textarea[name="reason"]').val());
+                    },
                     showCancelButton: true,
                     confirmButtonText: 'Yes, reactivate',
                     cancelButtonText: 'Cancel',
@@ -465,6 +531,9 @@
                     $.ajax({
                         url: url,
                         method: 'PUT',
+                        data: {
+                            reason: result.value.trim()
+                        },
                         success: function(response) {
                             table.ajax.reload(null, false);
                             Toast.fire({
