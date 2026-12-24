@@ -1,5 +1,13 @@
 <?php
 
+use App\Http\Controllers\AdController;
+use App\Http\Controllers\CampaignAudienceController;
+use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\CampaignPhaseController;
+use App\Http\Controllers\CreativeApprovalController;
+use App\Http\Controllers\CreativeAssignmentController;
+use App\Http\Controllers\CreativeController;
+use App\Http\Controllers\CreativeVersionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MyTaskController;
 use App\Http\Controllers\ProfileController;
@@ -38,6 +46,70 @@ Route::middleware('auth')->group(function () {
         ->name('my-tasks.restore')
         ->withTrashed()
         ->middleware('permission:delete tasks');
+
+    // Campaigns
+    Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index')->middleware('permission:view campaigns');
+    Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store')->middleware('permission:add campaigns');
+    Route::put('/campaigns/update', [CampaignController::class, 'update'])->name('campaigns.update')->middleware('permission:update campaigns');
+    Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])
+        ->name('campaigns.destroy')
+        ->middleware('permission:delete campaigns');
+
+    // Campaign Audiences
+    Route::get('/campaign-audiences', [CampaignAudienceController::class, 'index'])->name('campaign-audiences.index')->middleware('permission:view campaign audiences');
+    Route::post('/campaign-audiences', [CampaignAudienceController::class, 'store'])->name('campaign-audiences.store')->middleware('permission:add campaign audiences');
+    Route::put('/campaign-audiences/update', [CampaignAudienceController::class, 'update'])->name('campaign-audiences.update')->middleware('permission:update campaign audiences');
+    Route::delete('/campaign-audiences/{campaignAudience}', [CampaignAudienceController::class, 'destroy'])
+        ->name('campaign-audiences.destroy')
+        ->middleware('permission:delete campaign audiences');
+
+    // Campaign Phases
+    Route::get('/campaign-phases', [CampaignPhaseController::class, 'index'])->name('campaign-phases.index')->middleware('permission:view campaign phases');
+    Route::post('/campaign-phases', [CampaignPhaseController::class, 'store'])->name('campaign-phases.store')->middleware('permission:add campaign phases');
+    Route::put('/campaign-phases/update', [CampaignPhaseController::class, 'update'])->name('campaign-phases.update')->middleware('permission:update campaign phases');
+    Route::delete('/campaign-phases/{campaignPhase}', [CampaignPhaseController::class, 'destroy'])
+        ->name('campaign-phases.destroy')
+        ->middleware('permission:delete campaign phases');
+
+    // Creatives
+    Route::get('/creatives', [CreativeController::class, 'index'])->name('creatives.index')->middleware('permission:view creatives');
+    Route::post('/creatives', [CreativeController::class, 'store'])->name('creatives.store')->middleware('permission:add creatives');
+    Route::put('/creatives/update', [CreativeController::class, 'update'])->name('creatives.update')->middleware('permission:update creatives');
+    Route::delete('/creatives/{creative}', [CreativeController::class, 'destroy'])
+        ->name('creatives.destroy')
+        ->middleware('permission:delete creatives');
+
+    // Creative Versions
+    Route::get('/creative-versions', [CreativeVersionController::class, 'index'])->name('creative-versions.index')->middleware('permission:view creative versions');
+    Route::post('/creative-versions', [CreativeVersionController::class, 'store'])->name('creative-versions.store')->middleware('permission:add creative versions');
+    Route::put('/creative-versions/update', [CreativeVersionController::class, 'update'])->name('creative-versions.update')->middleware('permission:update creative versions');
+    Route::delete('/creative-versions/{creativeVersion}', [CreativeVersionController::class, 'destroy'])
+        ->name('creative-versions.destroy')
+        ->middleware('permission:delete creative versions');
+
+    // Creative Assignments
+    Route::get('/creative-assignments', [CreativeAssignmentController::class, 'index'])->name('creative-assignments.index')->middleware('permission:view creative assignments');
+    Route::post('/creative-assignments', [CreativeAssignmentController::class, 'store'])->name('creative-assignments.store')->middleware('permission:add creative assignments');
+    Route::put('/creative-assignments/update', [CreativeAssignmentController::class, 'update'])->name('creative-assignments.update')->middleware('permission:update creative assignments');
+    Route::delete('/creative-assignments/{creativeAssignment}', [CreativeAssignmentController::class, 'destroy'])
+        ->name('creative-assignments.destroy')
+        ->middleware('permission:delete creative assignments');
+
+    // Creative Approvals
+    Route::get('/creative-approvals', [CreativeApprovalController::class, 'index'])->name('creative-approvals.index')->middleware('permission:view creative approvals');
+    Route::post('/creative-approvals', [CreativeApprovalController::class, 'store'])->name('creative-approvals.store')->middleware('permission:add creative approvals');
+    Route::put('/creative-approvals/update', [CreativeApprovalController::class, 'update'])->name('creative-approvals.update')->middleware('permission:update creative approvals');
+    Route::delete('/creative-approvals/{creativeApproval}', [CreativeApprovalController::class, 'destroy'])
+        ->name('creative-approvals.destroy')
+        ->middleware('permission:delete creative approvals');
+
+    // Ads
+    Route::get('/ads', [AdController::class, 'index'])->name('ads.index')->middleware('permission:view ads');
+    Route::post('/ads', [AdController::class, 'store'])->name('ads.store')->middleware('permission:add ads');
+    Route::put('/ads/update', [AdController::class, 'update'])->name('ads.update')->middleware('permission:update ads');
+    Route::delete('/ads/{ad}', [AdController::class, 'destroy'])
+        ->name('ads.destroy')
+        ->middleware('permission:delete ads');
 });
 
 require __DIR__.'/auth.php';
