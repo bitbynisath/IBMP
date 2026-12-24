@@ -321,18 +321,6 @@
                 }
             });
 
-            if ($.validator && !$.validator.methods.pattern) {
-                $.validator.addMethod('pattern', function(value, element, param) {
-                    if (this.optional(element)) {
-                        return true;
-                    }
-                    if (typeof param === 'string') {
-                        param = new RegExp('^(?:' + param + ')$');
-                    }
-                    return param.test(value);
-                }, 'Invalid format.');
-            }
-
             function toggleParentSelect($typeSelect, $parentSelect) {
                 if ($typeSelect.val() === 'group') {
                     $parentSelect.val('').prop('disabled', true);
