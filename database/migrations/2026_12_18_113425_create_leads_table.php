@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -7,6 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('leads', function (Blueprint $table) {
@@ -29,8 +31,8 @@ return new class extends Migration
                 ->constrained('branches')
                 ->restrictOnDelete();
 
-            // Future Business Item Master integration
-            $table->unsignedBigInteger('business_item_id')->nullable();
+            // TODO: add ->constrained('business_items')->restrictOnDelete() when Business Item Master is connected
+            $table->foreignId('business_item_id')->nullable()->index();
 
             // Lead source and pipeline status
             $table->string('lead_source', 50)->nullable();
@@ -45,12 +47,16 @@ return new class extends Migration
 
             $table->timestamps();
 
+            // Indexes
             $table->index('lead_type');
             $table->index('lead_status');
             $table->index('interest_level');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('leads');

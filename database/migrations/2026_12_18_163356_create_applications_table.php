@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -7,6 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('applications', function (Blueprint $table) {
@@ -17,8 +19,8 @@ return new class extends Migration
                 ->constrained('leads')
                 ->restrictOnDelete();
 
-            // Business Item Master integration (future)
-            $table->unsignedBigInteger('business_item_id')->nullable();
+            // TODO: add ->constrained('business_items')->restrictOnDelete() when Business Item Master is connected
+            $table->foreignId('business_item_id')->nullable()->index();
 
             // Related consultation (optional)
             $table->foreignId('consultation_id')
@@ -41,11 +43,15 @@ return new class extends Migration
 
             $table->timestamps();
 
+            // Indexes
             $table->index('application_type');
             $table->index('application_status');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('applications');

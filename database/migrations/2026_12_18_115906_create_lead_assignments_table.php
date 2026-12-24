@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('lead_assignments', function (Blueprint $table) {
@@ -35,11 +38,15 @@ return new class extends Migration
 
             $table->timestamps();
 
+            // Indexes
             $table->index(['lead_id', 'unassigned_at']);
             $table->index('assigned_to');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('lead_assignments');

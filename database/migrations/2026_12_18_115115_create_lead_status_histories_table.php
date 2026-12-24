@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -7,6 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('lead_status_histories', function (Blueprint $table) {
@@ -27,14 +29,19 @@ return new class extends Migration
                 ->constrained('users')
                 ->restrictOnDelete();
 
+            // Status change remarks
             $table->text('remarks')->nullable();
 
             $table->timestamps();
 
+            // Indexes
             $table->index('new_status');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('lead_status_histories');

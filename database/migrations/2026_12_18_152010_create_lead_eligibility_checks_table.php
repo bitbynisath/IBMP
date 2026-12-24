@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -7,6 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('lead_eligibility_checks', function (Blueprint $table) {
@@ -32,10 +34,14 @@ return new class extends Migration
 
             $table->timestamps();
 
+            // Indexes
             $table->index('is_eligible');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('lead_eligibility_checks');

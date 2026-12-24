@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -7,9 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
-        Schema::create('treatment_applications', function (Blueprint $table) {
+        Schema::create('course_applications', function (Blueprint $table) {
             $table->id();
 
             // Related application
@@ -18,22 +20,24 @@ return new class extends Migration
                 ->constrained('applications')
                 ->restrictOnDelete();
 
-            // Treatment details
-            $table->text('treatment_plan')->nullable();
-            $table->date('proposed_start_date')->nullable();
-            $table->date('preferred_date')->nullable();
-            $table->time('preferred_time')->nullable();
+            // Course details
+            $table->date('requested_start_date')->nullable();
+            $table->string('preferred_study_mode', 30)->nullable();
+            $table->string('preferred_schedule', 30)->nullable();
+            $table->string('previous_qualification', 150)->nullable();
 
-            // Customer acceptance
-            $table->boolean('customer_accepted')->default(false);
-            $table->timestamp('accepted_at')->nullable();
+            // Applicant notes
+            $table->text('applicant_notes')->nullable();
 
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
-        Schema::dropIfExists('treatment_applications');
+        Schema::dropIfExists('course_applications');
     }
 };

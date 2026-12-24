@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -7,6 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('treatment_applications', function (Blueprint $table) {
@@ -31,10 +33,14 @@ return new class extends Migration
 
             $table->timestamps();
 
+            // Unique constraints
             $table->unique('application_id');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('treatment_applications');

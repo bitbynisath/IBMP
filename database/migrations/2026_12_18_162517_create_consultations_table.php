@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -7,6 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('consultations', function (Blueprint $table) {
@@ -43,12 +45,16 @@ return new class extends Migration
 
             $table->timestamps();
 
+            // Indexes
             $table->index('consultation_date');
             $table->index('consultation_status');
             $table->index('follow_up_date');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('consultations');

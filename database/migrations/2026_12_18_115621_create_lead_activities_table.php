@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('lead_activities', function (Blueprint $table) {
@@ -34,11 +37,15 @@ return new class extends Migration
 
             $table->timestamps();
 
+            // Indexes
             $table->index('activity_type');
             $table->index('next_action_date');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('lead_activities');

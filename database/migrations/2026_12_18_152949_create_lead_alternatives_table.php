@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -7,6 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('lead_alternatives', function (Blueprint $table) {
@@ -17,9 +19,8 @@ return new class extends Migration
                 ->constrained('leads')
                 ->restrictOnDelete();
 
-            // Suggested alternative business item
-            // Business Item Master is not available yet
-            $table->unsignedBigInteger('alternative_business_item_id')->nullable();
+            // TODO: add ->constrained('business_items')->restrictOnDelete() when Business Item Master is connected
+            $table->foreignId('alternative_business_item_id')->nullable()->index();
 
             // Suggestion details
             $table->text('suggestion_reason')->nullable();
@@ -35,10 +36,14 @@ return new class extends Migration
 
             $table->timestamps();
 
+            // Indexes
             $table->index('customer_response');
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('lead_alternatives');
