@@ -744,6 +744,10 @@
                     return param.test(value);
                 }, 'Invalid format.');
             }
+
+            $(document).on('hide.bs.modal', '.modal', function() {
+                $(this).find(':focus').trigger('blur');
+            });
         </script>
 
         @yield('scripts')

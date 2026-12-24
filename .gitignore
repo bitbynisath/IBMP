@@ -53,3 +53,6 @@ _ide_helper_models.php
 /CLAUDE.local.md
 /.agents
 /AGENTS.md
+
+# Local Module 1 CRUD test files
+/tests/Feature/*CrudTest.php
