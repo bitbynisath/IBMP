@@ -17,7 +17,10 @@ class PermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         foreach (['view tasks', 'add tasks', 'update tasks', 'delete tasks'] as $taskPermission) {
-            Permission::firstOrCreate(['name' => $taskPermission, 'guard_name' => 'web']);
+            Permission::firstOrCreate([
+                'name' => $taskPermission,
+                'guard_name' => 'web',
+            ]);
         }
 
         $permissionsByCategory = [
@@ -41,6 +44,13 @@ class PermissionSeeder extends Seeder
                 'update branches',
                 'deactivate branches',
                 'reactivate branches',
+            ],
+            'Business Item' => [
+                'view business items',
+                'add business items',
+                'update business items',
+                'deactivate business items',
+                'reactivate business items',
             ],
             'Department' => [
                 'view departments',
@@ -109,8 +119,13 @@ class PermissionSeeder extends Seeder
 
             foreach ($permissionNames as $name) {
                 $permission = Permission::firstOrCreate(
-                    ['name' => $name, 'guard_name' => 'web'],
-                    ['category_id' => $categoryId]
+                    [
+                        'name' => $name,
+                        'guard_name' => 'web',
+                    ],
+                    [
+                        'category_id' => $categoryId,
+                    ]
                 );
 
                 if (empty($permission->category_id) && $categoryId !== null) {

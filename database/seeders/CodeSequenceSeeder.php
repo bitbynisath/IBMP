@@ -16,6 +16,7 @@ class CodeSequenceSeeder extends Seeder
             ['record_type' => 'department', 'prefix' => 'AHG-DP-', 'number_length' => 3, 'last_number' => 0],
             ['record_type' => 'position', 'prefix' => 'AHG-PO-', 'number_length' => 4, 'last_number' => 0],
             ['record_type' => 'employee', 'prefix' => 'AHG-EM-', 'number_length' => 4, 'last_number' => 0],
+            ['record_type' => 'business_item', 'prefix' => 'AHG-BI-', 'number_length' => 4, 'last_number' => 0],
         ];
 
         foreach ($sequences as $sequence) {

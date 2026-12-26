@@ -5,13 +5,11 @@ namespace App\Services;
 use App\Models\Branch;
 use App\Models\BusinessItem;
 use App\Models\BusinessUnit;
-use App\Models\CodeSequence;
 use App\Models\Course;
 use App\Models\Treatment;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use InvalidArgumentException;
 
 class BusinessItemService
 {
@@ -45,7 +43,7 @@ class BusinessItemService
 
             $item = BusinessItem::create([
                 ...$this->businessItemAttributes($data),
-                'item_code' => $this->generateCode(),
+                'item_code' => $this->codeGenerator->next('business_item'),
                 'created_by' => $userId,
                 'updated_by' => $userId,
             ]);
@@ -102,8 +100,7 @@ class BusinessItemService
 
             $attributes = $this->businessItemAttributes($data);
 
-            // Status changes must use the audited
-            // deactivate/reactivate methods.
+            // Status changes must use audited deactivate/reactivate methods.
             unset($attributes['status']);
 
             $item->update([
@@ -238,36 +235,6 @@ class BusinessItemService
         return array_intersect_key(
             $data,
             array_flip($allowed)
-        );
-    }
-
-    /**
-     * Generate the next Business Item code.
-     */
-    protected function generateCode(): string
-    {
-        $sequence = CodeSequence::query()
-            ->where('record_type', 'business_item')
-            ->lockForUpdate()
-            ->first();
-
-        if (! $sequence) {
-            throw new InvalidArgumentException(
-                'Business Item code sequence is not configured.'
-            );
-        }
-
-        $nextNumber = $sequence->last_number + 1;
-
-        $sequence->update([
-            'last_number' => $nextNumber,
-        ]);
-
-        return $sequence->prefix.str_pad(
-            (string) $nextNumber,
-            $sequence->number_length,
-            '0',
-            STR_PAD_LEFT
         );
     }
 
