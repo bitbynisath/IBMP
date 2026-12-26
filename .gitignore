@@ -7,3 +7,16 @@
 
 # Local database backups
 backup_*.sql
+
+# Laravel environment and dependencies
+.env
+.env.*
+!.env.example
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/storage/*.key
+
+# Local backup files
+*.bak
