@@ -17,8 +17,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            PermissionCategorySeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
+            CodeSequenceSeeder::class,
+            SystemSettingSeeder::class,
         ]);
 
         $admin = User::factory()->create([
