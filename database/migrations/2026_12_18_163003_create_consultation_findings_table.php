@@ -16,6 +16,7 @@ return new class extends Migration
 
             // Related consultation
             $table->foreignId('consultation_id')
+                ->index()
                 ->constrained('consultations')
                 ->restrictOnDelete();
 
@@ -27,8 +28,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Indexes
-            $table->index('consultation_id');
         });
     }
 

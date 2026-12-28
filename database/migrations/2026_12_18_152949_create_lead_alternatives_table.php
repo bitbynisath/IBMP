@@ -24,7 +24,7 @@ return new class extends Migration
 
             // Suggestion details
             $table->text('suggestion_reason')->nullable();
-            $table->string('customer_response', 30)->nullable();
+            $table->string('customer_response', 30)->nullable()->index();
 
             // Staff who suggested the alternative
             $table->foreignId('suggested_by')
@@ -36,8 +36,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Indexes
-            $table->index('customer_response');
         });
     }
 

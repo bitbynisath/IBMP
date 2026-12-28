@@ -20,7 +20,7 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             // Eligibility result
-            $table->boolean('is_eligible')->nullable();
+            $table->boolean('is_eligible')->nullable()->index();
             $table->text('eligibility_notes')->nullable();
             $table->text('documents_needed')->nullable();
 
@@ -34,8 +34,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Indexes
-            $table->index('is_eligible');
         });
     }
 

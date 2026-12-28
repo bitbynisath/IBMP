@@ -30,7 +30,7 @@ return new class extends Migration
 
             // Application details
             $table->string('application_number', 50)->unique();
-            $table->string('application_type', 30);
+            $table->string('application_type', 30)->index();
             $table->date('application_date');
 
             // Customer confirmation
@@ -38,14 +38,11 @@ return new class extends Migration
             $table->timestamp('customer_interest_confirmed_at')->nullable();
 
             // Application status
-            $table->string('application_status', 30)->default('Pending');
+            $table->string('application_status', 30)->default('Pending')->index();
             $table->text('notes')->nullable();
 
             $table->timestamps();
 
-            // Indexes
-            $table->index('application_type');
-            $table->index('application_status');
         });
     }
 

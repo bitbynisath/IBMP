@@ -22,6 +22,7 @@ return new class extends Migration
 
             // Staff receiving the lead
             $table->foreignId('assigned_to')
+                ->index()
                 ->constrained('users')
                 ->restrictOnDelete();
 
@@ -40,7 +41,6 @@ return new class extends Migration
 
             // Indexes
             $table->index(['lead_id', 'unassigned_at']);
-            $table->index('assigned_to');
         });
     }
 

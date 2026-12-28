@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('email', 150)->nullable();
 
             // Lead classification
-            $table->string('lead_type', 30);
+            $table->string('lead_type', 30)->index();
 
             // Organization details
             $table->foreignId('business_unit_id')
@@ -36,10 +36,10 @@ return new class extends Migration
 
             // Lead source and pipeline status
             $table->string('lead_source', 50)->nullable();
-            $table->string('lead_status', 30)->default('New');
+            $table->string('lead_status', 30)->default('New')->index();
 
             // Customer interest
-            $table->string('interest_level', 20)->nullable();
+            $table->string('interest_level', 20)->nullable()->index();
 
             // Lost lead details
             $table->string('lost_reason', 100)->nullable();
@@ -47,10 +47,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Indexes
-            $table->index('lead_type');
-            $table->index('lead_status');
-            $table->index('interest_level');
         });
     }
 

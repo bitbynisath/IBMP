@@ -26,7 +26,7 @@ return new class extends Migration
 
             // Document details
             $table->string('document_type', 100);
-            $table->string('document_status', 30)->default('Pending');
+            $table->string('document_status', 30)->default('Pending')->index();
 
             // Verification details
             $table->foreignId('verified_by')
@@ -39,8 +39,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Indexes
-            $table->index('document_status');
         });
     }
 

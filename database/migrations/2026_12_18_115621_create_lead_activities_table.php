@@ -26,20 +26,17 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             // Activity details
-            $table->string('activity_type', 50);
+            $table->string('activity_type', 50)->index();
             $table->text('notes')->nullable();
 
             // Follow-up details
             $table->text('next_action')->nullable();
-            $table->timestamp('next_action_date')->nullable();
+            $table->timestamp('next_action_date')->nullable()->index();
             $table->timestamp('activity_date')->useCurrent();
             $table->timestamp('completed_at')->nullable();
 
             $table->timestamps();
 
-            // Indexes
-            $table->index('activity_type');
-            $table->index('next_action_date');
         });
     }
 

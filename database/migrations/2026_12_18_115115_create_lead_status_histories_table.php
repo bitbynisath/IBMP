@@ -21,7 +21,7 @@ return new class extends Migration
 
             // Status tracking
             $table->string('old_status', 30)->nullable();
-            $table->string('new_status', 30);
+            $table->string('new_status', 30)->index();
 
             // User who changed the status
             $table->foreignId('changed_by')
@@ -34,8 +34,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // Indexes
-            $table->index('new_status');
         });
     }
 
