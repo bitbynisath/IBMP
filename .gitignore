@@ -38,11 +38,27 @@ _ide_helper_models.php
 *.bak
 *.tmp
 
-# User-uploaded task images (created at runtime by the task controllers)
+# User-uploaded images (created at runtime by controllers)
 /public/Images/tasks
 /public/images/tasks
+/public/Images/organizations
+/public/images/organizations
+/public/Images/business-units
+/public/images/business-units
+/public/Images/employees
+/public/images/employees
 
 # Local agent rules / project memory (never commit)
 /.agents
 /CLAUDE.local.md
 /.agents
+/AGENTS.md
+
+# Local test & Module 1 factory files
+/tests/
+/tests/Feature/
+/tests/Feature/BusinessUnitCrudTest.php
+/tests/Feature/OrganizationCrudTest.php
+/database/factories/*Factory.php
+!/database/factories/UserFactory.php
+!/database/factories/TaskFactory.php
