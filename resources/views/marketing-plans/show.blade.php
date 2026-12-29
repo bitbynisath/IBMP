@@ -160,8 +160,6 @@
         }
 
         /* ---------- Calendar ---------- */
-        .flatpickr-wrapper { display: block; width: 100%; }
-        .form-control.flatpickr-alt[readonly] { background-color: var(--ibmp-bg); }
         .flatpickr-day.selected, .flatpickr-day.selected:hover { background: var(--ibmp-accent); border-color: var(--ibmp-accent); }
     </style>
 @endpush
@@ -459,12 +457,12 @@
 
                                     <div class="col-sm-6">
                                         <label for="edit-period-start" class="form-label">Period start</label>
-                                        <input type="date" class="form-control" id="edit-period-start" placeholder="Select date" name="period_start">
+                                        <input type="text" class="form-control datetime" id="edit-period-start" placeholder="Select date" name="period_start">
                                     </div>
 
                                     <div class="col-sm-6">
                                         <label for="edit-period-end" class="form-label">Period end</label>
-                                        <input type="date" class="form-control" id="edit-period-end" placeholder="Select date" name="period_end">
+                                        <input type="text" class="form-control datetime" id="edit-period-end" placeholder="Select date" name="period_end">
                                     </div>
 
                                     <div class="col-12">
@@ -640,23 +638,19 @@
             });
 
             // Calendars: people see "December 15, 2026", the form sends "2026-12-15"
-            var dateOptions = {
-                altInput: true,
-                altFormat: 'F j, Y',
-                dateFormat: 'Y-m-d',
-                altInputClass: 'form-control flatpickr-alt',
-                disableMobile: true,
-                static: true // keeps the calendar usable inside the modal
-            };
+            $(".datetime").flatpickr({
+                altInput: true, // altFormat needs this
+                altFormat: "F j, Y",
+                dateFormat: "Y-m-d",
+                allowInput: true,
+            });
 
-            var editEnd = flatpickr('#edit-period-end', dateOptions);
-            var editStart = flatpickr('#edit-period-start', $.extend({}, dateOptions, {
-                onChange: function(dates, value) {
-                    editEnd.set('minDate', value || null);
-                }
-            }));
+            // No plan can end before it starts
+            $('#edit-period-start').on('change', function() {
+                $('#edit-period-end').prop('_flatpickr').set('minDate', $(this).val() || null);
+            });
 
-            $('#edit-period-start, #edit-period-end').on('change', function() {
+            $(".datetime").on("change", function() {
                 $(this).valid();
             });
 
@@ -956,9 +950,9 @@
                 $('#edit-id').val($button.attr('data-id'));
                 $('#edit-name').val($button.attr('data-name'));
                 $('#edit-objective').val($button.attr('data-objective'));
-                editEnd.set('minDate', null);
-                editStart.setDate($button.attr('data-period_start'), true);
-                editEnd.setDate($button.attr('data-period_end'));
+                $('#edit-period-end').prop('_flatpickr').set('minDate', null);
+                $('#edit-period-start').prop('_flatpickr').setDate($button.attr('data-period_start'), true);
+                $('#edit-period-end').prop('_flatpickr').setDate($button.attr('data-period_end'));
                 $('#edit-source-' + $button.attr('data-assumption_source').toLowerCase()).prop('checked', true);
                 $('#edit-lead-rate').val($button.attr('data-lead_to_qualified_rate'));
                 $('#edit-enroll-rate').val($button.attr('data-qualified_to_conversion_rate'));
@@ -994,7 +988,7 @@
             }, 'End date must be on or after the start date');
 
             $('#edit-marketing-plan-form').validate({
-                ignore: '.flatpickr-alt',
+                ignore: '.datetime.input', // the visible date boxes made by Flatpickr
                 rules: {
                     name: {
                         required: true,
@@ -1084,13 +1078,13 @@
                 errorElement: 'div',
                 errorClass: 'text-danger small',
                 highlight: function(element) {
-                    $(element).addClass('is-invalid').next('.flatpickr-alt').addClass('is-invalid');
+                    $(element).addClass('is-invalid').next('.datetime').addClass('is-invalid');
                 },
                 unhighlight: function(element) {
-                    $(element).removeClass('is-invalid').next('.flatpickr-alt').removeClass('is-invalid');
+                    $(element).removeClass('is-invalid').next('.datetime').removeClass('is-invalid');
                 },
                 errorPlacement: function(error, element) {
-                    var $visible = element.next('.flatpickr-alt');
+                    var $visible = element.next('.datetime');
                     error.insertAfter($visible.length ? $visible : element);
                 },
                 submitHandler: function(form) {

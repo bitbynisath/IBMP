@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\PermissionCategory;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\PermissionRegistrar;
 
 class PermissionSeeder extends Seeder
 {
@@ -14,17 +14,14 @@ class PermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $categories = [
-            'Tasks' => [
-                'view tasks',
-                'add tasks',
-                'update tasks',
-                'delete tasks',
-            ],
+        foreach (['view tasks', 'add tasks', 'update tasks', 'delete tasks'] as $taskPermission) {
+            Permission::firstOrCreate(['name' => $taskPermission, 'guard_name' => 'web']);
+        }
 
-            'Marketing Plans' => [
+        $permissionsByCategory = [
+            'Marketing Plan' => [
                 'view marketing plan',
                 'add marketing plan',
                 'update marketing plan',
@@ -33,15 +30,25 @@ class PermissionSeeder extends Seeder
             ],
         ];
 
-        foreach ($categories as $categoryName => $permissions) {
-            $category = PermissionCategory::firstOrCreate(['name' => $categoryName]);
+        $categories = PermissionCategory::whereIn('name', array_keys($permissionsByCategory))
+            ->pluck('id', 'name');
 
-            foreach ($permissions as $permission) {
-                Permission::updateOrCreate(
-                    ['name' => $permission, 'guard_name' => 'web'],
-                    ['category_id' => $category->id],
+        foreach ($permissionsByCategory as $categoryName => $permissionNames) {
+            $categoryId = $categories[$categoryName] ?? null;
+
+            foreach ($permissionNames as $name) {
+                $permission = Permission::firstOrCreate(
+                    ['name' => $name, 'guard_name' => 'web'],
+                    ['category_id' => $categoryId]
                 );
+
+                if (empty($permission->category_id) && $categoryId !== null) {
+                    $permission->category_id = $categoryId;
+                    $permission->save();
+                }
             }
         }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }
