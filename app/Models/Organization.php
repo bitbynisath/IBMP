@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Services\DataScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,9 +44,45 @@ class Organization extends Model
         return $query->where('status', 'active');
     }
 
+    /**
+     * Restrict organization list/DataTable queries to records the given user is allowed to view.
+     */
     public function scopeForUser(Builder $query, ?User $user): Builder
     {
-        return app(DataScope::class)->applyToOrganizations($query, $user);
+        if (! $user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($user->can('view all companies')) {
+            return $query;
+        }
+
+        if ($user->can('view own company')) {
+            return $query->where('organizations.id', $user->organization_id ?? 0);
+        }
+
+        return $query->where('organizations.created_by', $user->id);
+    }
+
+    /**
+     * Determine whether the given user can access or manage this organization.
+     */
+    public function canBeAccessedBy(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->can('view all companies')) {
+            return true;
+        }
+
+        if ($user->can('view own company')) {
+            return $user->organization_id !== null
+                && (int) $this->id === (int) $user->organization_id;
+        }
+
+        return (int) $this->created_by === (int) $user->id;
     }
 
     public function getImageUrlAttribute(): ?string

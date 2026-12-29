@@ -13,7 +13,6 @@ class BusinessUnitService
     public function __construct(
         protected CodeGenerator $codeGenerator,
         protected AuditLogger $auditLogger,
-        protected DataScope $dataScope,
     ) {}
 
     public function nextCode(): string
@@ -31,7 +30,7 @@ class BusinessUnitService
         }
 
         $organization = Organization::find($organizationId);
-        if (! $organization || ! $this->dataScope->canAccessOrganization(Auth::user(), $organization)) {
+        if (! $organization || ! $organization->canBeAccessedBy(Auth::user())) {
             return [];
         }
 
@@ -47,7 +46,7 @@ class BusinessUnitService
      */
     public function deactivate(BusinessUnit $businessUnit, ?string $reason = null): ?string
     {
-        if (! $this->dataScope->canAccessBusinessUnit(Auth::user(), $businessUnit)) {
+        if (! $businessUnit->canBeAccessedBy(Auth::user())) {
             abort(404);
         }
 
@@ -79,7 +78,7 @@ class BusinessUnitService
      */
     public function reactivate(BusinessUnit $businessUnit, ?string $reason = null): ?string
     {
-        if (! $this->dataScope->canAccessBusinessUnit(Auth::user(), $businessUnit)) {
+        if (! $businessUnit->canBeAccessedBy(Auth::user())) {
             abort(404);
         }
 

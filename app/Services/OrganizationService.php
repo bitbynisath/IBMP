@@ -10,7 +10,6 @@ class OrganizationService
     public function __construct(
         protected CodeGenerator $codeGenerator,
         protected AuditLogger $auditLogger,
-        protected DataScope $dataScope,
     ) {}
 
     public function nextCode(): string
@@ -23,7 +22,7 @@ class OrganizationService
      */
     public function deactivate(Organization $organization, ?string $reason = null): ?string
     {
-        if (! $this->dataScope->canAccessOrganization(Auth::user(), $organization)) {
+        if (! $organization->canBeAccessedBy(Auth::user())) {
             abort(404);
         }
 
@@ -55,7 +54,7 @@ class OrganizationService
      */
     public function reactivate(Organization $organization, ?string $reason = null): ?string
     {
-        if (! $this->dataScope->canAccessOrganization(Auth::user(), $organization)) {
+        if (! $organization->canBeAccessedBy(Auth::user())) {
             abort(404);
         }
 

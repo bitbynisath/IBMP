@@ -54,5 +54,8 @@ _ide_helper_models.php
 /.agents
 /AGENTS.md
 
-# Local Module 1 CRUD test files
+# Local Module 1 test & factory files
 /tests/Feature/*CrudTest.php
+/database/factories/*Factory.php
+!/database/factories/UserFactory.php
+!/database/factories/TaskFactory.php
