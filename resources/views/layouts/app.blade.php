@@ -732,6 +732,22 @@
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
             });
+
+            if ($.validator && !$.validator.methods.pattern) {
+                $.validator.addMethod('pattern', function(value, element, param) {
+                    if (this.optional(element)) {
+                        return true;
+                    }
+                    if (typeof param === 'string') {
+                        param = new RegExp('^(?:' + param + ')$');
+                    }
+                    return param.test(value);
+                }, 'Invalid format.');
+            }
+
+            $(document).on('hide.bs.modal', '.modal', function() {
+                $(this).find(':focus').trigger('blur');
+            });
         </script>
 
         @yield('scripts')

@@ -9,7 +9,7 @@
 
     {{-- Hidden on the My Tasks page, which has its own "Add Task" button --}}
     @can('add tasks')
-        @unless (request()->routeIs('my-tasks.*'))
+        @unless (request()->routeIs('my-tasks.*', 'organizations.*', 'business-units.*', 'branches.*', 'departments.*', 'teams.*', 'employees.*', 'employee-transfers.*', 'positions.*', 'position-assignments.*', 'roles.*', 'permissions.*', 'audit-logs.*', 'system-settings.*'))
             <a href="{{ route('my-tasks.index') }}" class="btn btn-primary ms-auto d-inline-flex align-items-center gap-1">
                 <i class="ti ti-plus" aria-hidden="true"></i> New task
             </a>
