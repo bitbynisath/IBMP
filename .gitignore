@@ -56,6 +56,7 @@ _ide_helper_models.php
 
 # Local test & Module 1 factory files
 /tests/
+/tests/Feature/
 /database/factories/*Factory.php
 !/database/factories/UserFactory.php
 !/database/factories/TaskFactory.php
