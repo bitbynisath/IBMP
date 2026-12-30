@@ -4,6 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+    "content-hash": "3372dca4ecf43641b4df9e38aecd96ba",
     "content-hash": "b33c849052b6fcee5f306f0fbe144831",
     "packages": [
         {
@@ -6195,16 +6196,16 @@
         },
         {
             "name": "yajra/laravel-datatables-buttons",
-            "version": "v12.0.0",
+            "version": "v12.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/yajra/laravel-datatables-buttons.git",
-                "reference": "ab403af93335a1baceae8b431d2f331d40088114"
+                "reference": "8c6763404c24402817e3c3ea10e70ad5a27dc67b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yajra/laravel-datatables-buttons/zipball/ab403af93335a1baceae8b431d2f331d40088114",
-                "reference": "ab403af93335a1baceae8b431d2f331d40088114",
+                "url": "https://api.github.com/repos/yajra/laravel-datatables-buttons/zipball/8c6763404c24402817e3c3ea10e70ad5a27dc67b",
+                "reference": "8c6763404c24402817e3c3ea10e70ad5a27dc67b",
                 "shasum": ""
             },
             "require": {
@@ -6263,7 +6264,7 @@
             ],
             "support": {
                 "issues": "https://github.com/yajra/laravel-datatables-buttons/issues",
-                "source": "https://github.com/yajra/laravel-datatables-buttons/tree/v12.0.0"
+                "source": "https://github.com/yajra/laravel-datatables-buttons/tree/v12.3.1"
             },
             "funding": [
                 {
@@ -6271,7 +6272,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-02-26T07:10:17+00:00"
+            "time": "2025-12-02T08:51:24+00:00",
+            "published-time": "2025-12-02T08:51:28+00:00"
         },
         {
             "name": "yajra/laravel-datatables-html",
@@ -8882,5 +8884,5 @@
         "php": "^8.2"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

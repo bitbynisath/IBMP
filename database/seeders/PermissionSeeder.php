@@ -14,84 +14,112 @@ class PermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $permissions = [
-            'Tasks' => [
-                'view tasks',
-                'add tasks',
-                'update tasks',
-                'delete tasks',
+        foreach (['view tasks', 'add tasks', 'update tasks', 'delete tasks'] as $taskPermission) {
+            Permission::firstOrCreate(['name' => $taskPermission, 'guard_name' => 'web']);
+        }
+
+        $permissionsByCategory = [
+            'Organization' => [
+                'view organizations',
+                'add organizations',
+                'update organizations',
+                'deactivate organizations',
+                'reactivate organizations',
             ],
-
-            'Campaigns' => [
-                'view campaigns',
-                'add campaigns',
-                'update campaigns',
-                'delete campaigns',
+            'Business Unit' => [
+                'view business units',
+                'add business units',
+                'update business units',
+                'deactivate business units',
+                'reactivate business units',
             ],
-
-            'Campaign Audiences' => [
-                'view campaign audiences',
-                'add campaign audiences',
-                'update campaign audiences',
-                'delete campaign audiences',
+            'Branch' => [
+                'view branches',
+                'add branches',
+                'update branches',
+                'deactivate branches',
+                'reactivate branches',
             ],
-
-            'Campaign Phases' => [
-                'view campaign phases',
-                'add campaign phases',
-                'update campaign phases',
-                'delete campaign phases',
+            'Department' => [
+                'view departments',
+                'add departments',
+                'update departments',
+                'deactivate departments',
+                'reactivate departments',
             ],
-
-            'Creatives' => [
-                'view creatives',
-                'add creatives',
-                'update creatives',
-                'delete creatives',
+            'Position' => [
+                'view positions',
+                'add positions',
+                'update positions',
+                'deactivate positions',
+                'reactivate positions',
             ],
-
-            'Creative Versions' => [
-                'view creative versions',
-                'add creative versions',
-                'update creative versions',
-                'delete creative versions',
+            'Employee' => [
+                'view users',
+                'add users',
+                'update users',
+                'deactivate users',
+                'reactivate users',
+                'reset user passwords',
+                'assign user roles',
             ],
-
-            'Creative Assignments' => [
-                'view creative assignments',
-                'add creative assignments',
-                'update creative assignments',
-                'delete creative assignments',
+            'Assignment & Transfer' => [
+                'view position assignments',
+                'transfer employees',
+                'manage handovers',
+                'correct assignments',
             ],
-
-            'Creative Approvals' => [
-                'view creative approvals',
-                'add creative approvals',
-                'update creative approvals',
-                'delete creative approvals',
+            'Progress' => [
+                'view progress',
+                'view own progress',
+                'manage position targets',
             ],
-
-            'Ads' => [
-                'view ads',
-                'add ads',
-                'update ads',
-                'delete ads',
+            'Role & Permission' => [
+                'view roles',
+                'add roles',
+                'update roles',
+                'deactivate roles',
+                'reactivate roles',
+                'manage permissions',
+            ],
+            'Audit' => [
+                'view audit logs',
+            ],
+            'System Settings' => [
+                'view settings',
+                'update settings',
+                'correct codes',
+            ],
+            'Data Scope' => [
+                'view all companies',
+                'view own company',
+                'view own business unit',
+                'view own branch',
+                'view own department',
             ],
         ];
 
-        foreach ($permissions as $categoryName => $names) {
-            $category = PermissionCategory::firstOrCreate(['name' => $categoryName]);
+        $categories = PermissionCategory::whereIn('name', array_keys($permissionsByCategory))
+            ->pluck('id', 'name');
 
-            foreach ($names as $name) {
-                Permission::updateOrCreate(
+        foreach ($permissionsByCategory as $categoryName => $permissionNames) {
+            $categoryId = $categories[$categoryName] ?? null;
+
+            foreach ($permissionNames as $name) {
+                $permission = Permission::firstOrCreate(
                     ['name' => $name, 'guard_name' => 'web'],
-                    ['category_id' => $category->id]
+                    ['category_id' => $categoryId]
                 );
+
+                if (empty($permission->category_id) && $categoryId !== null) {
+                    $permission->category_id = $categoryId;
+                    $permission->save();
+                }
             }
         }
 
-        app()[PermissionRegistrar::class]->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }
