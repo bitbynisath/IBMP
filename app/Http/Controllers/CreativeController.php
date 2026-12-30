@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\DataTables\CreativeDataTable;
+use App\Models\Campaign;
+use App\Models\CampaignPhase;
+use App\Models\Creative;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+
+class CreativeController extends Controller
+{
+    public function index(CreativeDataTable $dataTable): mixed
+    {
+        $campaigns = Campaign::orderBy('name')->get(['id', 'name']);
+        $campaignPhases = CampaignPhase::orderBy('start_date')->get(['id', 'campaign_id', 'phase_type']);
+
+        return $dataTable->render('creatives.index', compact('campaigns', 'campaignPhases'));
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'campaign_id' => ['required', 'exists:campaigns,id'],
+            'campaign_phase_id' => ['nullable', Rule::exists('campaign_phases', 'id')->where('campaign_id', $request->input('campaign_id'))],
+            'type' => ['required', Rule::in(Creative::TYPES)],
+            'title' => ['required', 'string', 'max:200'],
+            'status' => ['required', Rule::in(Creative::STATUSES)],
+        ]);
+
+        Creative::create([
+            'campaign_id' => $validated['campaign_id'],
+            'campaign_phase_id' => $validated['campaign_phase_id'] ?? null,
+            'type' => $validated['type'],
+            'title' => $validated['title'],
+            'status' => $validated['status'],
+            'created_by' => Auth::id(),
+        ]);
+
+        return response()->json([
+            'message' => 'Creative created successfully.',
+        ], 201);
+    }
+
+    public function update(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'id' => ['required', 'exists:creatives,id'],
+            'campaign_id' => ['required', 'exists:campaigns,id'],
+            'campaign_phase_id' => ['nullable', Rule::exists('campaign_phases', 'id')->where('campaign_id', $request->input('campaign_id'))],
+            'type' => ['required', Rule::in(Creative::TYPES)],
+            'title' => ['required', 'string', 'max:200'],
+            'status' => ['required', Rule::in(Creative::STATUSES)],
+        ]);
+
+        $creative = Creative::findOrFail($validated['id']);
+
+        $creative->update([
+            'campaign_id' => $validated['campaign_id'],
+            'campaign_phase_id' => $validated['campaign_phase_id'] ?? null,
+            'type' => $validated['type'],
+            'title' => $validated['title'],
+            'status' => $validated['status'],
+        ]);
+
+        return response()->json([
+            'message' => 'Creative updated successfully.',
+        ]);
+    }
+
+    public function destroy(Creative $creative): JsonResponse
+    {
+        $creative->delete();
+
+        return response()->json([
+            'message' => 'Creative deleted successfully.',
+        ]);
+    }
+}

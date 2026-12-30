@@ -5,6 +5,7 @@
         "This file is @generated automatically"
     ],
     "content-hash": "3372dca4ecf43641b4df9e38aecd96ba",
+    "content-hash": "b33c849052b6fcee5f306f0fbe144831",
     "packages": [
         {
             "name": "brick/math",
