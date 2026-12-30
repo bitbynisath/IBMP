@@ -21,6 +21,84 @@ class PermissionSeeder extends Seeder
         }
 
         $permissionsByCategory = [
+            'Organization' => [
+                'view organizations',
+                'add organizations',
+                'update organizations',
+                'deactivate organizations',
+                'reactivate organizations',
+            ],
+            'Business Unit' => [
+                'view business units',
+                'add business units',
+                'update business units',
+                'deactivate business units',
+                'reactivate business units',
+            ],
+            'Branch' => [
+                'view branches',
+                'add branches',
+                'update branches',
+                'deactivate branches',
+                'reactivate branches',
+            ],
+            'Department' => [
+                'view departments',
+                'add departments',
+                'update departments',
+                'deactivate departments',
+                'reactivate departments',
+            ],
+            'Position' => [
+                'view positions',
+                'add positions',
+                'update positions',
+                'deactivate positions',
+                'reactivate positions',
+            ],
+            'Employee' => [
+                'view users',
+                'add users',
+                'update users',
+                'deactivate users',
+                'reactivate users',
+                'reset user passwords',
+                'assign user roles',
+            ],
+            'Assignment & Transfer' => [
+                'view position assignments',
+                'transfer employees',
+                'manage handovers',
+                'correct assignments',
+            ],
+            'Progress' => [
+                'view progress',
+                'view own progress',
+                'manage position targets',
+            ],
+            'Role & Permission' => [
+                'view roles',
+                'add roles',
+                'update roles',
+                'deactivate roles',
+                'reactivate roles',
+                'manage permissions',
+            ],
+            'Audit' => [
+                'view audit logs',
+            ],
+            'System Settings' => [
+                'view settings',
+                'update settings',
+                'correct codes',
+            ],
+            'Data Scope' => [
+                'view all companies',
+                'view own company',
+                'view own business unit',
+                'view own branch',
+                'view own department',
+            ],
             'Marketing Plan' => [
                 'view marketing plan',
                 'add marketing plan',

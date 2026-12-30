@@ -7,14 +7,21 @@ use Illuminate\Database\Seeder;
 
 class PermissionCategorySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $categories = [
-            'Marketing Plan',
-            'Historical Benchmark',
+            'Organization',
+            'Business Unit',
+            'Branch',
+            'Department',
+            'Position',
+            'Employee',
+            'Assignment & Transfer',
+            'Progress',
+            'Role & Permission',
+            'Audit',
+            'System Settings',
+            'Data Scope',
         ];
 
         foreach ($categories as $name) {

@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             PermissionCategorySeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
+            CodeSequenceSeeder::class,
+            SystemSettingSeeder::class,
         ]);
 
         $admin = User::factory()->create([
