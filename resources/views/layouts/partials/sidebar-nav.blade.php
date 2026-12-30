@@ -11,8 +11,8 @@
     $mainOpen = request()->routeIs('dashboard', 'my-tasks.*');
     $organizationOpen = false;
     $organizationGroupOpen = false;
-    $marketingOpen = request()->routeIs('marketing-plans.*');
-    $marketingPlanningOpen = request()->routeIs('marketing-plans.*');
+    $marketingOpen = request()->routeIs('marketing-plans.*', 'historical-benchmarks.*');
+    $marketingPlanningOpen = request()->routeIs('marketing-plans.*', 'historical-benchmarks.*');
     $acquisitionOpen = false;
     $operationsOpen = false;
     $coursesOpen = false;
@@ -190,14 +190,14 @@
                                                 </li>
                                             @endcan
 
-                                            @if ($showSoon || $sidebarUser->can('view historical benchmark'))
+                                            @can('view historical benchmark')
                                                 <li class="nav-entry" data-nav-item data-label="historical benchmarks">
-                                                    <span class="sidebar-link is-child is-upcoming" role="link" aria-disabled="true">
+                                                    <a href="{{ route('historical-benchmarks.index') }}" class="sidebar-link is-child {{ request()->routeIs('historical-benchmarks.*') ? 'active' : '' }}"
+                                                        data-nav-section="marketing" data-nav-group="marketing-marketing-planning" @if (request()->routeIs('historical-benchmarks.*')) aria-current="page" @endif>
                                                         <span class="sidebar-link-label">Historical Benchmarks</span>
-                                                        <span class="sidebar-soon">Soon</span>
-                                                    </span>
+                                                    </a>
                                                 </li>
-                                            @endif
+                                            @endcan
 
                                             @if ($showSoon || $sidebarUser->can('view what if scenario'))
                                                 <li class="nav-entry" data-nav-item data-label="what-if simulator">

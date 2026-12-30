@@ -28,6 +28,12 @@ class PermissionSeeder extends Seeder
                 'delete marketing plan',
                 'approve marketing plan',
             ],
+            'Historical Benchmark' => [
+                'view historical benchmark',
+                'add historical benchmark',
+                'update historical benchmark',
+                'delete historical benchmark',
+            ],
         ];
 
         $categories = PermissionCategory::whereIn('name', array_keys($permissionsByCategory))

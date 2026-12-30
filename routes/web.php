@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistoricalBenchmarkController;
 use App\Http\Controllers\MarketingPlanController;
 use App\Http\Controllers\MyTaskController;
 use App\Http\Controllers\ProfileController;
@@ -53,6 +54,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/marketing-plans/{marketingPlan}/activate', [MarketingPlanController::class, 'activate'])->middleware('permission:update marketing plan')->name('marketing-plans.activate')->whereNumber('marketingPlan');
     Route::post('/marketing-plans/{marketingPlan}/close', [MarketingPlanController::class, 'close'])->middleware('permission:update marketing plan')->name('marketing-plans.close')->whereNumber('marketingPlan');
     Route::delete('/marketing-plans/{marketingPlan}', [MarketingPlanController::class, 'destroy'])->middleware('permission:delete marketing plan')->name('marketing-plans.destroy')->whereNumber('marketingPlan');
+
+    // Marketing Planning: Historical Benchmarks
+    Route::get('/historical-benchmarks', [HistoricalBenchmarkController::class, 'index'])->middleware('permission:view historical benchmark')->name('historical-benchmarks.index');
+    Route::get('/historical-benchmarks/data', [HistoricalBenchmarkController::class, 'data'])->middleware('permission:view historical benchmark')->name('historical-benchmarks.data');
+    Route::post('/historical-benchmarks', [HistoricalBenchmarkController::class, 'store'])->middleware('permission:add historical benchmark')->name('historical-benchmarks.store');
+    Route::put('/historical-benchmarks/update', [HistoricalBenchmarkController::class, 'update'])->middleware('permission:update historical benchmark')->name('historical-benchmarks.update');
+    Route::delete('/historical-benchmarks/{historicalBenchmark}', [HistoricalBenchmarkController::class, 'destroy'])->middleware('permission:delete historical benchmark')->name('historical-benchmarks.destroy')->whereNumber('historicalBenchmark');
 });
 
 require __DIR__.'/auth.php';

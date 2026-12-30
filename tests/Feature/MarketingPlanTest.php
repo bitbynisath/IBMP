@@ -535,7 +535,7 @@ class MarketingPlanTest extends TestCase
     public function test_benchmarks_return_derived_rates(): void
     {
         $user = $this->userWith(['view']);
-        $row = ['period' => 'Q1 2026', 'spend' => 100000, 'method' => 'Manual', 'created_by' => $user->id];
+        $row = ['period_start' => '2026-01-01', 'period_end' => '2026-03-31', 'spend' => 100000, 'method' => 'Manual', 'created_by' => $user->id];
         HistoricalBenchmark::create($row + ['leads' => 0, 'qualified_leads' => 0, 'conversions' => 0]);
         HistoricalBenchmark::create($row + ['leads' => 200, 'qualified_leads' => 80, 'conversions' => 20]);
 

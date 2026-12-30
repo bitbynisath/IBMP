@@ -113,9 +113,9 @@ class MarketingPlanCalculator
 
         return [
             'id' => $benchmark->id,
-            'period' => $benchmark->period,
-            'audience' => $benchmark->audience,
-            'location' => $benchmark->location,
+            'period' => $benchmark->period_start->format('j M Y').' – '.$benchmark->period_end->format('j M Y'),
+            'audience' => $benchmark->breakdowns->where('type', 'Audience')->implode('segment', ', '),
+            'location' => $benchmark->breakdowns->where('type', 'Location')->implode('segment', ', '),
             'leads' => $benchmark->leads,
             'qualified_leads' => $benchmark->qualified_leads,
             'conversions' => $benchmark->conversions,

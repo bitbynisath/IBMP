@@ -14,6 +14,7 @@ class PermissionCategorySeeder extends Seeder
     {
         $categories = [
             'Marketing Plan',
+            'Historical Benchmark',
         ];
 
         foreach ($categories as $name) {

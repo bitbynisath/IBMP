@@ -384,7 +384,7 @@ class MarketingPlanController extends Controller
 
     public function benchmarks(): JsonResponse
     {
-        $benchmarks = HistoricalBenchmark::latest('id')->limit(100)->get()
+        $benchmarks = HistoricalBenchmark::with('breakdowns')->latest('id')->limit(100)->get()
             ->map(fn (HistoricalBenchmark $benchmark) => MarketingPlanCalculator::forBenchmark($benchmark));
 
         return response()->json([
