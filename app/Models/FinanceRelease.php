@@ -11,7 +11,7 @@ class FinanceRelease extends Model
 {
     use HasFactory;
 
-    const UPDATED_AT = null;
+    public const UPDATED_AT = null;
 
     protected $fillable = [
         'budget_request_id',
@@ -30,6 +30,7 @@ class FinanceRelease extends Model
         return [
             'released_amount' => 'decimal:2',
             'release_date' => 'date',
+            'created_at' => 'datetime',
         ];
     }
 
@@ -38,18 +39,24 @@ class FinanceRelease extends Model
         return $this->belongsTo(BudgetRequest::class);
     }
 
-    public function financeOfficer(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'finance_officer_id');
-    }
-
     public function proofAttachment(): BelongsTo
     {
         return $this->belongsTo(Attachment::class, 'proof_attachment_id');
     }
 
-    public function reconciliations(): HasMany
+    public function financeOfficer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'finance_officer_id');
+    }
+
+    public function marketingExpenses(): HasMany
+    {
+        return $this->hasMany(MarketingExpense::class);
+    }
+
+    public function expenseReconciliations(): HasMany
     {
         return $this->hasMany(ExpenseReconciliation::class);
     }
 }
+
