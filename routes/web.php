@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\BusinessUnitController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MyTaskController;
+use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +40,25 @@ Route::middleware('auth')->group(function () {
         ->name('my-tasks.restore')
         ->withTrashed()
         ->middleware('permission:delete tasks');
+
+    Route::prefix('organizations')->group(function () {
+        Route::get('/', [OrganizationController::class, 'index'])->name('organizations.index')->middleware('permission:view organizations');
+        Route::get('/next-code', [OrganizationController::class, 'nextCode'])->name('organizations.next-code')->middleware('permission:add organizations');
+        Route::post('/', [OrganizationController::class, 'store'])->name('organizations.store')->middleware('permission:add organizations');
+        Route::put('/update', [OrganizationController::class, 'update'])->name('organizations.update')->middleware('permission:update organizations');
+        Route::put('/{organization}/deactivate', [OrganizationController::class, 'deactivate'])->name('organizations.deactivate')->middleware('permission:deactivate organizations');
+        Route::put('/{organization}/reactivate', [OrganizationController::class, 'reactivate'])->name('organizations.reactivate')->middleware('permission:reactivate organizations');
+    });
+
+    Route::prefix('business-units')->group(function () {
+        Route::get('/', [BusinessUnitController::class, 'index'])->name('business-units.index')->middleware('permission:view business units');
+        Route::get('/next-code', [BusinessUnitController::class, 'nextCode'])->name('business-units.next-code')->middleware('permission:add business units');
+        Route::get('/heads', [BusinessUnitController::class, 'heads'])->name('business-units.heads')->middleware('permission:add business units|update business units');
+        Route::post('/', [BusinessUnitController::class, 'store'])->name('business-units.store')->middleware('permission:add business units');
+        Route::put('/update', [BusinessUnitController::class, 'update'])->name('business-units.update')->middleware('permission:update business units');
+        Route::put('/{businessUnit}/deactivate', [BusinessUnitController::class, 'deactivate'])->name('business-units.deactivate')->middleware('permission:deactivate business units');
+        Route::put('/{businessUnit}/reactivate', [BusinessUnitController::class, 'reactivate'])->name('business-units.reactivate')->middleware('permission:reactivate business units');
+    });
 });
 
 require __DIR__.'/auth.php';
