@@ -12,17 +12,9 @@ use Illuminate\Support\Facades\Auth;
 
 class HistoricalBenchmarkController extends Controller
 {
-    /** @return mixed */
-    public function index(HistoricalBenchmarkDataTable $dataTable)
+    public function index(HistoricalBenchmarkDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
-
-        return view('historical-benchmarks.index', compact('dataTable'));
-    }
-
-    public function data(Request $request, HistoricalBenchmarkDataTable $dataTable): JsonResponse
-    {
-        return $dataTable->ajax();
+        return $dataTable->render('historical-benchmarks.index');
     }
 
     public function store(Request $request): JsonResponse

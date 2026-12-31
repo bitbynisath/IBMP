@@ -210,7 +210,7 @@
         $media = ['Base media' => $figures['base_media'], 'Testing reserve' => $figures['reserve']];
     @endphp
 
-    <a href="{{ route('marketing-plans.index') }}" class="mp-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Marketing plans</a>
+    <a href="{{ route('marketing-plans.index') }}" class="mp-back"><i class="ti ti-arrow-left" aria-hidden="true"></i> Marketing Plans</a>
 
     <div class="mp-detail-head">
         <div class="mp-detail-main">
@@ -234,7 +234,7 @@
         </div>
 
         <div class="mp-detail-actions">
-            @can('update marketing plan')
+            @can('update marketing plans')
                 @if ($plan->status !== 'Closed')
                     <button type="button" class="btn btn-outline-secondary btn-edit-marketing-plan"
                         data-id="{{ $plan->id }}"
@@ -262,7 +262,7 @@
                     </button>
                 @endif
             @endcan
-            @can('approve marketing plan')
+            @can('approve marketing plans')
                 @if ($plan->status === 'Pending Approval')
                     <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#reject-marketing-plan-modal">
                         <i class="ti ti-x me-1" aria-hidden="true"></i>Reject
@@ -632,8 +632,8 @@
                 timer: 3000,
                 timerProgressBar: true,
                 didOpen: function(toast) {
-                    toast.addEventListener('mouseenter', Swal.stopTimer);
-                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    $(toast).on('mouseenter', Swal.stopTimer);
+                    $(toast).on('mouseleave', Swal.resumeTimer);
                 }
             });
 

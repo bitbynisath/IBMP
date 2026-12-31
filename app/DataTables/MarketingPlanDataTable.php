@@ -5,23 +5,21 @@ namespace App\DataTables;
 use App\Models\MarketingPlan;
 use App\Support\MarketingPlanCalculator;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
-use Illuminate\Http\JsonResponse;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Column;
+use Yajra\DataTables\Services\DataTable;
 
-class MarketingPlanDataTable
+class MarketingPlanDataTable extends DataTable
 {
-    public function __construct(protected HtmlBuilder $builder) {}
-
     /**
      * @param  QueryBuilder<MarketingPlan>  $query
      */
-    public function dataTable(QueryBuilder $query): EloquentDataTable
+    public function dataTable($query): EloquentDataTable
     {
         $user = auth()->user();
-        $canUpdate = $user?->can('update marketing plan') ?? false;
-        $canDelete = $user?->can('delete marketing plan') ?? false;
+        $canUpdate = $user?->can('update marketing plans') ?? false;
+        $canDelete = $user?->can('delete marketing plans') ?? false;
 
         return (new EloquentDataTable($query))
             ->addColumn('plan', function (MarketingPlan $plan) {
@@ -74,20 +72,6 @@ class MarketingPlanDataTable
                 if ($canUpdate && $plan->status !== 'Closed') {
                     $actions .= '<li><button type="button" class="dropdown-item btn-edit-marketing-plan"'
                         .' data-id="'.$plan->id.'"'
-                        .' data-status="'.e($plan->status).'"'
-                        .' data-version="'.$plan->version.'"'
-                        .' data-name="'.e($plan->name).'"'
-                        .' data-objective="'.e($plan->objective).'"'
-                        .' data-period_start="'.$plan->period_start?->format('Y-m-d').'"'
-                        .' data-period_end="'.$plan->period_end?->format('Y-m-d').'"'
-                        .' data-lead_to_qualified_rate="'.($plan->lead_to_qualified_rate === null ? '' : round($plan->lead_to_qualified_rate * 100, 1)).'"'
-                        .' data-qualified_to_conversion_rate="'.($plan->qualified_to_conversion_rate === null ? '' : round($plan->qualified_to_conversion_rate * 100, 1)).'"'
-                        .' data-assumption_source="'.e($plan->assumption_source).'"'
-                        .' data-assumption_note="'.e($plan->assumption_note).'"'
-                        .' data-target_enrollment="'.$plan->target_enrollment.'"'
-                        .' data-target_revenue="'.$plan->target_revenue.'"'
-                        .' data-expected_cpl="'.$plan->expected_cpl.'"'
-                        .' data-testing_reserve="'.$plan->testing_reserve.'"'
                         .'><i class="ti ti-pencil me-2" aria-hidden="true"></i>Edit</button></li>';
                 }
 
@@ -100,6 +84,24 @@ class MarketingPlanDataTable
 
                 return $actions.'</ul></div>';
             })
+            // Plain values for the Edit form (JSON, not escaped: only use them with .val() or .text())
+            ->addColumn('details', fn (MarketingPlan $plan) => json_encode([
+                'id' => $plan->id,
+                'status' => $plan->status,
+                'version' => $plan->version,
+                'name' => $plan->name,
+                'objective' => $plan->objective,
+                'period_start' => $plan->period_start?->format('Y-m-d'),
+                'period_end' => $plan->period_end?->format('Y-m-d'),
+                'lead_to_qualified_rate' => $plan->lead_to_qualified_rate === null ? '' : round($plan->lead_to_qualified_rate * 100, 1),
+                'qualified_to_conversion_rate' => $plan->qualified_to_conversion_rate === null ? '' : round($plan->qualified_to_conversion_rate * 100, 1),
+                'assumption_source' => $plan->assumption_source,
+                'assumption_note' => $plan->assumption_note,
+                'target_enrollment' => $plan->target_enrollment,
+                'target_revenue' => (string) $plan->target_revenue,
+                'expected_cpl' => (string) $plan->expected_cpl,
+                'testing_reserve' => (string) $plan->testing_reserve,
+            ]))
             ->filterColumn('name', function (QueryBuilder $query, string $keyword) {
                 $query->where(fn (QueryBuilder $q) => $q
                     ->where('marketing_plans.name', 'like', "%{$keyword}%")
@@ -109,37 +111,47 @@ class MarketingPlanDataTable
                 'data-id' => fn (MarketingPlan $plan) => $plan->id,
                 'data-url' => fn (MarketingPlan $plan) => route('marketing-plans.show', $plan),
             ])
-            ->rawColumns(['plan', 'business_item', 'status_badge', 'created_by_avatar', 'actions']);
+            ->rawColumns(['plan', 'business_item', 'status_badge', 'created_by_avatar', 'actions', 'details']);
     }
 
-    /**
-     * @return QueryBuilder<MarketingPlan>
-     */
-    public function query(MarketingPlan $model): QueryBuilder
+    public function query(MarketingPlan $model)
     {
-        return $model->newQuery()
+        $query = $model->newQuery()
             ->with(['creator', 'approver'])
-            ->select('marketing_plans.*')
-            // Filters above the table
-            ->when(request('statuses'), fn (QueryBuilder $q, $statuses) => $q->whereIn('marketing_plans.status', explode(',', $statuses)))
-            // Any plan whose period overlaps the chosen range
-            ->when(request('period_from'), fn (QueryBuilder $q, $from) => $q->whereDate('period_end', '>=', $from))
-            ->when(request('period_to'), fn (QueryBuilder $q, $to) => $q->whereDate('period_start', '<=', $to))
-            ->when(! request('order'), fn (QueryBuilder $q) => $q->latest('marketing_plans.id'));
-    }
+            ->select('marketing_plans.*');
 
-    public function ajax(): JsonResponse
-    {
-        return $this->dataTable($this->query(new MarketingPlan))->toJson();
+        $statuses = request('statuses');
+        if ($statuses) {
+            $query->whereIn('marketing_plans.status', explode(',', $statuses));
+        }
+
+        // Any plan whose period overlaps the chosen range
+        $from = request('period_from');
+        if ($from) {
+            $query->whereDate('period_end', '>=', $from);
+        }
+
+        $to = request('period_to');
+        if ($to) {
+            $query->whereDate('period_start', '<=', $to);
+        }
+
+        // Newest first, until a column heading is clicked
+        if (! request('order')) {
+            $query->latest('marketing_plans.id');
+        }
+
+        return $query;
     }
 
     public function html(): HtmlBuilder
     {
-        return $this->builder
+        return $this->builder()
             ->setTableId('marketing-plans-table')
             ->addTableClass('table-hover align-middle w-100')
             ->columns($this->getColumns())
             ->parameters([
+                'pageLength' => 25,
                 'order' => [],
                 'autoWidth' => false,
                 // Only the table scrolls sideways; the search box is in the filter bar.
@@ -151,17 +163,13 @@ class MarketingPlanDataTable
                     'infoEmpty' => 'No plans to show',
                 ],
             ])
-            ->minifiedAjax(route('marketing-plans.data'), null, [
-                'statuses' => '$("#filter-statuses").val()',
-                'period_from' => '$("#filter-from").val()',
-                'period_to' => '$("#filter-to").val()',
-            ]);
+            ->minifiedAjax('', 'data.statuses = $("#filter-statuses").val(); data.period_from = $("#filter-from").val(); data.period_to = $("#filter-to").val();');
     }
 
     /**
      * @return array<int, Column>
      */
-    public function getColumns(): array
+    protected function getColumns(): array
     {
         return [
             Column::make('plan')->name('name')->title('Plan'),

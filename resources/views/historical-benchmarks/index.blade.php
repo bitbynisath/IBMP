@@ -83,7 +83,7 @@
             <h2 class="h4 mb-1">Historical Benchmarks</h2>
             <p class="text-muted small mb-0">Past campaign results to base new marketing plans on.</p>
         </div>
-        @can('add historical benchmark')
+        @can('add historical benchmarks')
             <div class="d-flex flex-wrap gap-2">
                 {{-- TODO: enable when the Campaign submodule and Ad Metrics are connected --}}
                 <button type="button" class="btn btn-outline-primary" id="btn-generate-historical-benchmark" disabled>
@@ -394,8 +394,8 @@
                 timer: 3000,
                 timerProgressBar: true,
                 didOpen: function(toast) {
-                    toast.addEventListener('mouseenter', Swal.stopTimer);
-                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    $(toast).on('mouseenter', Swal.stopTimer);
+                    $(toast).on('mouseleave', Swal.resumeTimer);
                 }
             });
 
@@ -596,25 +596,31 @@
             });
 
             $('#historical-benchmarks-table').on('click', '.btn-view-historical-benchmark', function() {
-                var $button = $(this);
-                var spend = toNumber($button.attr('data-spend'));
-                var revenue = toNumber($button.attr('data-revenue'));
-                var leads = toNumber($button.attr('data-leads'));
-                var qualified = toNumber($button.attr('data-qualified_leads'));
-                var conversions = toNumber($button.attr('data-conversions'));
+                var row = table.row($(this).closest('tr')).data();
+
+                if (!row) {
+                    return;
+                }
+
+                var details = JSON.parse(row.details);
+                var spend = toNumber(details.spend);
+                var revenue = toNumber(details.revenue);
+                var leads = toNumber(details.leads);
+                var qualified = toNumber(details.qualified_leads);
+                var conversions = toNumber(details.conversions);
 
                 showResults('view', spend, revenue, leads, qualified, conversions);
-                $('#view-period').text($button.attr('data-period'));
+                $('#view-period').text(details.period);
                 $('#view-spend').text('LKR ' + formatNumber(spend));
                 $('#view-revenue').text('LKR ' + formatNumber(revenue));
                 $('#view-leads').text(formatNumber(leads));
                 $('#view-qualified-leads').text(formatNumber(qualified));
                 $('#view-conversions').text(formatNumber(conversions));
-                $('#view-method').text($button.attr('data-method'));
-                $('#view-created-by').text($button.attr('data-created_by'));
-                $('#view-created-at').text($button.attr('data-created_at'));
+                $('#view-method').text(details.method);
+                $('#view-created-by').text(details.created_by);
+                $('#view-created-at').text(details.created_at);
 
-                var breakdowns = JSON.parse($button.attr('data-breakdowns'));
+                var breakdowns = details.breakdowns;
 
                 $('#view-historical-benchmark-modal .hb-box').each(function() {
                     var type = $(this).attr('data-type');
@@ -640,22 +646,28 @@
             });
 
             $('#historical-benchmarks-table').on('click', '.btn-edit-historical-benchmark', function() {
-                var $button = $(this);
+                var row = table.row($(this).closest('tr')).data();
+
+                if (!row) {
+                    return;
+                }
+
+                var details = JSON.parse(row.details);
 
                 $('#edit-historical-benchmark-form').validate().resetForm();
                 $('#edit-historical-benchmark-form .hb-rows tbody').empty();
-                $('#edit-id').val($button.attr('data-id'));
+                $('#edit-id').val(details.id);
                 $('#edit-period-end').prop('_flatpickr').set('minDate', null);
-                $('#edit-period-start').prop('_flatpickr').setDate($button.attr('data-period_start'), true);
-                $('#edit-period-end').prop('_flatpickr').setDate($button.attr('data-period_end'), true);
-                $('#edit-spend').val(formatNumber(toNumber($button.attr('data-spend'))));
-                $('#edit-leads').val(formatNumber(toNumber($button.attr('data-leads'))));
-                $('#edit-qualified-leads').val(formatNumber(toNumber($button.attr('data-qualified_leads'))));
-                $('#edit-conversions').val(formatNumber(toNumber($button.attr('data-conversions'))));
-                $('#edit-revenue').val(formatNumber(toNumber($button.attr('data-revenue'))));
+                $('#edit-period-start').prop('_flatpickr').setDate(details.period_start, true);
+                $('#edit-period-end').prop('_flatpickr').setDate(details.period_end, true);
+                $('#edit-spend').val(formatNumber(toNumber(details.spend)));
+                $('#edit-leads').val(formatNumber(toNumber(details.leads)));
+                $('#edit-qualified-leads').val(formatNumber(toNumber(details.qualified_leads)));
+                $('#edit-conversions').val(formatNumber(toNumber(details.conversions)));
+                $('#edit-revenue').val(formatNumber(toNumber(details.revenue)));
                 showFormResults('edit');
 
-                $.each(JSON.parse($button.attr('data-breakdowns')), function(index, row) {
+                $.each(details.breakdowns, function(index, row) {
                     addRow($('#edit-historical-benchmark-form .hb-box[data-type="' + row.type + '"]'), row);
                 });
 

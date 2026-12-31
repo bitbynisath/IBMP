@@ -9,8 +9,8 @@
 
     // Which section or dropdown contains the current page: add your routes when a page is built
     $mainOpen = request()->routeIs('dashboard', 'my-tasks.*');
-    $organizationOpen = false;
-    $organizationGroupOpen = false;
+    $organizationOpen = request()->routeIs('organizations.*', 'business-units.*');
+    $organizationGroupOpen = request()->routeIs('organizations.*', 'business-units.*');
     $marketingOpen = request()->routeIs('marketing-plans.*', 'historical-benchmarks.*');
     $marketingPlanningOpen = request()->routeIs('marketing-plans.*', 'historical-benchmarks.*');
     $acquisitionOpen = false;
@@ -74,7 +74,7 @@
     </div>
 
     {{-- Organization --}}
-    @if ($showSoon || $sidebarUser->canAny(['view business units', 'view branches', 'view departments', 'view teams', 'view employees', 'view employee transfers']))
+    @if ($showSoon || $sidebarUser->canAny(['view organizations', 'view business units', 'view branches', 'view departments', 'view teams', 'view employees', 'view employee transfers']))
         <div class="nav-section" data-nav-section="organization">
             <button type="button" class="nav-section-toggle" aria-expanded="{{ $organizationOpen ? 'true' : 'false' }}"
                 aria-controls="{{ $navId }}-section-organization" data-nav-toggle>
@@ -84,7 +84,7 @@
             <div class="nav-group {{ $organizationOpen ? 'is-open' : '' }}" id="{{ $navId }}-section-organization" @unless ($organizationOpen) inert @endunless>
                 <div class="nav-group-inner">
                     <ul class="nav-list">
-                        @if ($showSoon || $sidebarUser->canAny(['view business units', 'view branches', 'view departments', 'view teams', 'view employees', 'view employee transfers']))
+                        @if ($showSoon || $sidebarUser->canAny(['view organizations', 'view business units', 'view branches', 'view departments', 'view teams', 'view employees', 'view employee transfers']))
                             <li class="nav-entry" data-nav-item data-label="organization">
                                 <button type="button" class="sidebar-link is-parent" aria-expanded="{{ $organizationGroupOpen ? 'true' : 'false' }}"
                                     aria-controls="{{ $navId }}-group-organization-organization" data-nav-group-toggle>
@@ -95,14 +95,23 @@
                                 <div class="nav-group {{ $organizationGroupOpen ? 'is-open' : '' }}" id="{{ $navId }}-group-organization-organization" @unless ($organizationGroupOpen) inert @endunless>
                                     <div class="nav-group-inner">
                                         <ul class="nav-children">
-                                            @if ($showSoon || $sidebarUser->can('view business units'))
-                                                <li class="nav-entry" data-nav-item data-label="business units">
-                                                    <span class="sidebar-link is-child is-upcoming" role="link" aria-disabled="true">
-                                                        <span class="sidebar-link-label">Business Units</span>
-                                                        <span class="sidebar-soon">Soon</span>
-                                                    </span>
+                                            @can('view organizations')
+                                                <li class="nav-entry" data-nav-item data-label="organizations">
+                                                    <a href="{{ route('organizations.index') }}" class="sidebar-link is-child {{ request()->routeIs('organizations.*') ? 'active' : '' }}"
+                                                        data-nav-section="organization" data-nav-group="organization-organization" @if (request()->routeIs('organizations.*')) aria-current="page" @endif>
+                                                        <span class="sidebar-link-label">Organizations</span>
+                                                    </a>
                                                 </li>
-                                            @endif
+                                            @endcan
+
+                                            @can('view business units')
+                                                <li class="nav-entry" data-nav-item data-label="business units">
+                                                    <a href="{{ route('business-units.index') }}" class="sidebar-link is-child {{ request()->routeIs('business-units.*') ? 'active' : '' }}"
+                                                        data-nav-section="organization" data-nav-group="organization-organization" @if (request()->routeIs('business-units.*')) aria-current="page" @endif>
+                                                        <span class="sidebar-link-label">Business Units</span>
+                                                    </a>
+                                                </li>
+                                            @endcan
 
                                             @if ($showSoon || $sidebarUser->can('view branches'))
                                                 <li class="nav-entry" data-nav-item data-label="branches">
@@ -160,7 +169,7 @@
     @endif
 
     {{-- Marketing & Campaigns --}}
-    @if ($showSoon || $sidebarUser->canAny(['view marketing plan', 'view historical benchmark', 'view what if scenario', 'view campaigns', 'view creatives', 'view campaign budget', 'view campaign performance']))
+    @if ($showSoon || $sidebarUser->canAny(['view marketing plans', 'view historical benchmarks', 'view what if scenarios', 'view campaigns', 'view creatives', 'view campaign budgets', 'view campaign performance']))
         <div class="nav-section" data-nav-section="marketing">
             <button type="button" class="nav-section-toggle" aria-expanded="{{ $marketingOpen ? 'true' : 'false' }}"
                 aria-controls="{{ $navId }}-section-marketing" data-nav-toggle>
@@ -170,7 +179,7 @@
             <div class="nav-group {{ $marketingOpen ? 'is-open' : '' }}" id="{{ $navId }}-section-marketing" @unless ($marketingOpen) inert @endunless>
                 <div class="nav-group-inner">
                     <ul class="nav-list">
-                        @if ($showSoon || $sidebarUser->canAny(['view marketing plan', 'view historical benchmark', 'view what if scenario']))
+                        @if ($showSoon || $sidebarUser->canAny(['view marketing plans', 'view historical benchmarks', 'view what if scenarios']))
                             <li class="nav-entry" data-nav-item data-label="marketing planning">
                                 <button type="button" class="sidebar-link is-parent" aria-expanded="{{ $marketingPlanningOpen ? 'true' : 'false' }}"
                                     aria-controls="{{ $navId }}-group-marketing-marketing-planning" data-nav-group-toggle>
@@ -181,7 +190,7 @@
                                 <div class="nav-group {{ $marketingPlanningOpen ? 'is-open' : '' }}" id="{{ $navId }}-group-marketing-marketing-planning" @unless ($marketingPlanningOpen) inert @endunless>
                                     <div class="nav-group-inner">
                                         <ul class="nav-children">
-                                            @can('view marketing plan')
+                                            @can('view marketing plans')
                                                 <li class="nav-entry" data-nav-item data-label="marketing plans">
                                                     <a href="{{ route('marketing-plans.index') }}" class="sidebar-link is-child {{ request()->routeIs('marketing-plans.*') ? 'active' : '' }}"
                                                         data-nav-section="marketing" data-nav-group="marketing-marketing-planning" @if (request()->routeIs('marketing-plans.*')) aria-current="page" @endif>
@@ -190,7 +199,7 @@
                                                 </li>
                                             @endcan
 
-                                            @can('view historical benchmark')
+                                            @can('view historical benchmarks')
                                                 <li class="nav-entry" data-nav-item data-label="historical benchmarks">
                                                     <a href="{{ route('historical-benchmarks.index') }}" class="sidebar-link is-child {{ request()->routeIs('historical-benchmarks.*') ? 'active' : '' }}"
                                                         data-nav-section="marketing" data-nav-group="marketing-marketing-planning" @if (request()->routeIs('historical-benchmarks.*')) aria-current="page" @endif>
@@ -199,7 +208,7 @@
                                                 </li>
                                             @endcan
 
-                                            @if ($showSoon || $sidebarUser->can('view what if scenario'))
+                                            @if ($showSoon || $sidebarUser->can('view what if scenarios'))
                                                 <li class="nav-entry" data-nav-item data-label="what-if simulator">
                                                     <span class="sidebar-link is-child is-upcoming" role="link" aria-disabled="true">
                                                         <span class="sidebar-link-label">What-If Simulator</span>
@@ -233,7 +242,7 @@
                             </li>
                         @endif
 
-                        @if ($showSoon || $sidebarUser->can('view campaign budget'))
+                        @if ($showSoon || $sidebarUser->can('view campaign budgets'))
                             <li class="nav-entry" data-nav-item data-label="campaign budgets">
                                 <span class="sidebar-link is-upcoming" role="link" aria-disabled="true">
                                     <i class="ti ti-wallet" aria-hidden="true"></i>

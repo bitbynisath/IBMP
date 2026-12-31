@@ -31,7 +31,7 @@ class MarketingPlanTest extends TestCase
     private function userWith(array $abilities = self::ALL): User
     {
         $user = User::factory()->create();
-        $user->givePermissionTo(array_map(fn ($ability) => "$ability marketing plan", $abilities));
+        $user->givePermissionTo(array_map(fn ($ability) => "$ability marketing plans", $abilities));
 
         return $user;
     }
@@ -87,7 +87,7 @@ class MarketingPlanTest extends TestCase
         $this->get('/marketing-plans')->assertRedirect('/login');
         $this->actingAs(User::factory()->create());
 
-        foreach (['', '/data', '/benchmarks', "/{$plan->id}"] as $path) {
+        foreach (['', '/benchmarks', "/{$plan->id}"] as $path) {
             $this->get('/marketing-plans'.$path)->assertForbidden();
         }
         foreach (['submit', 'approve', 'reject', 'activate', 'close'] as $action) {
@@ -150,9 +150,10 @@ class MarketingPlanTest extends TestCase
         $this->assertNull($plan->target_enrollment);
 
         // Empty values show as "—" and stay empty in the Edit form
-        $row = $this->getJson('/marketing-plans/data?draw=1')->assertOk()->json('data.0');
+        $row = $this->getJson('/marketing-plans?draw=1', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->json('data.0');
         $this->assertSame(['— – 31 Mar 2027', '—', '—', '—'], [$row['period'], $row['target_enrollment'], $row['target_revenue'], $row['working_ceiling']]);
-        $this->assertStringContainsString('data-lead_to_qualified_rate=""', $row['actions']);
+        $details = json_decode($row['details'], true);
+        $this->assertSame(['', null, '', '2027-03-31'], [$details['lead_to_qualified_rate'], $details['target_enrollment'], $details['target_revenue'], $details['period_end']]);
         $this->get("/marketing-plans/{$plan->id}")->assertOk()->assertSee('data-lead_to_qualified_rate=""', false);
 
         $this->postJson("/marketing-plans/{$plan->id}/submit")->assertStatus(422);
@@ -305,7 +306,7 @@ class MarketingPlanTest extends TestCase
             ['data' => 'status_badge', 'name' => 'status', 'searchable' => 'true', 'orderable' => 'true'],
             ['data' => 'created_by_avatar', 'name' => 'creator.name', 'searchable' => 'true', 'orderable' => 'false'],
         ];
-        $ids = fn (array $query) => $this->getJson('/marketing-plans/data?'.http_build_query(['draw' => 1, 'columns' => $columns] + $query))
+        $ids = fn (array $query) => $this->getJson('/marketing-plans?'.http_build_query(['draw' => 1, 'columns' => $columns] + $query), ['X-Requested-With' => 'XMLHttpRequest'])
             ->assertOk()->json('data.*.id');
 
         $this->assertSame([$second->id, $first->id], $ids([])); // newest first
@@ -314,15 +315,18 @@ class MarketingPlanTest extends TestCase
         $this->assertSame([$second->id], $ids(['period_to' => '2026-12-31']));
         $this->assertSame([$first->id], $ids(['search' => ['value' => 'awareness']]));
 
-        $row = $this->getJson('/marketing-plans/data?draw=1&period_from=2027-01-01')->json('data.0');
+        $row = $this->getJson('/marketing-plans?draw=1&period_from=2027-01-01', ['X-Requested-With' => 'XMLHttpRequest'])->json('data.0');
         $this->assertStringNotContainsString('<script>', $row['plan'].$row['actions']);
         $this->assertSame('550,000', $row['working_ceiling']);
+        // The Edit form gets the name exactly as it was typed
+        $this->assertSame('<script>x</script>', json_decode($row['details'], true)['name']);
+        $this->assertStringNotContainsString('data-name', $row['actions']);
     }
 
     public function test_menu_shows_only_what_the_user_may_do(): void
     {
         $this->plan();
-        $actions = fn (array $abilities) => $this->actingAs($this->userWith($abilities))->getJson('/marketing-plans/data?draw=1')->json('data.0.actions');
+        $actions = fn (array $abilities) => $this->actingAs($this->userWith($abilities))->getJson('/marketing-plans?draw=1', ['X-Requested-With' => 'XMLHttpRequest'])->json('data.0.actions');
 
         $this->assertStringNotContainsString('btn-edit', $actions(['view']));
         $this->assertStringNotContainsString('btn-delete', $actions(['view', 'update']));

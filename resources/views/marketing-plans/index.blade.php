@@ -214,10 +214,10 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-            <h2 class="h4 mb-1">Marketing plans</h2>
+            <h2 class="h4 mb-1">Marketing Plans</h2>
             <p class="text-muted small mb-0">Set targets, assumptions and the working budget for each period.</p>
         </div>
-        @can('add marketing plan')
+        @can('add marketing plans')
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add-marketing-plan-modal" id="btn-add-marketing-plan">
                 <i class="ti ti-plus me-1" aria-hidden="true"></i> New Plan
             </button>
@@ -593,8 +593,8 @@
                 timer: 3000,
                 timerProgressBar: true,
                 didOpen: function(toast) {
-                    toast.addEventListener('mouseenter', Swal.stopTimer);
-                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    $(toast).on('mouseenter', Swal.stopTimer);
+                    $(toast).on('mouseleave', Swal.resumeTimer);
                 }
             });
 
@@ -1009,29 +1009,35 @@
             });
 
             $('#marketing-plans-table').on('click', '.btn-edit-marketing-plan', function() {
-                var $button = $(this);
-                var status = $button.attr('data-status');
-                var nextVersion = Number($button.attr('data-version')) + 1;
+                var row = table.row($(this).closest('tr')).data();
+
+                if (!row) {
+                    return;
+                }
+
+                var details = JSON.parse(row.details);
+                var status = details.status;
+                var nextVersion = Number(details.version) + 1;
 
                 $('#edit-marketing-plan-form').trigger('reset');
                 $('#edit-marketing-plan-form').validate().submitButton = null;
                 $('#edit-marketing-plan-form').validate().resetForm();
                 $('#edit-marketing-plan-form .is-invalid').removeClass('is-invalid');
 
-                $('#edit-id').val($button.attr('data-id'));
-                $('#edit-name').val($button.attr('data-name'));
-                $('#edit-objective').val($button.attr('data-objective'));
+                $('#edit-id').val(details.id);
+                $('#edit-name').val(details.name);
+                $('#edit-objective').val(details.objective);
                 $('#edit-period-end').prop('_flatpickr').set('minDate', null);
-                $('#edit-period-start').prop('_flatpickr').setDate($button.attr('data-period_start'), true);
-                $('#edit-period-end').prop('_flatpickr').setDate($button.attr('data-period_end'));
-                $('#edit-source-' + $button.attr('data-assumption_source').toLowerCase()).prop('checked', true);
-                $('#edit-lead-rate').val($button.attr('data-lead_to_qualified_rate'));
-                $('#edit-enroll-rate').val($button.attr('data-qualified_to_conversion_rate'));
-                $('#edit-note').val($button.attr('data-assumption_note'));
-                $('#edit-enrollment').val($button.attr('data-target_enrollment'));
-                $('#edit-revenue').val(moneyOrEmpty($button.attr('data-target_revenue')));
-                $('#edit-cpl').val(moneyOrEmpty($button.attr('data-expected_cpl')));
-                $('#edit-reserve').val(moneyOrEmpty($button.attr('data-testing_reserve')));
+                $('#edit-period-start').prop('_flatpickr').setDate(details.period_start, true);
+                $('#edit-period-end').prop('_flatpickr').setDate(details.period_end);
+                $('#edit-source-' + details.assumption_source.toLowerCase()).prop('checked', true);
+                $('#edit-lead-rate').val(details.lead_to_qualified_rate);
+                $('#edit-enroll-rate').val(details.qualified_to_conversion_rate);
+                $('#edit-note').val(details.assumption_note);
+                $('#edit-enrollment').val(details.target_enrollment);
+                $('#edit-revenue').val(moneyOrEmpty(details.target_revenue));
+                $('#edit-cpl').val(moneyOrEmpty(details.expected_cpl));
+                $('#edit-reserve').val(moneyOrEmpty(details.testing_reserve));
 
                 $('#edit-notice').prop('hidden', status === 'Draft').find('span').text(status === 'Pending Approval'
                     ? 'This plan is waiting for approval. Save as draft takes it back; Submit for approval sends your changes.'

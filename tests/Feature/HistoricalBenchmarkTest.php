@@ -27,7 +27,7 @@ class HistoricalBenchmarkTest extends TestCase
     private function userWith(array $abilities = self::ALL): User
     {
         $user = User::factory()->create();
-        $user->givePermissionTo(array_map(fn ($ability) => "$ability historical benchmark", $abilities));
+        $user->givePermissionTo(array_map(fn ($ability) => "$ability historical benchmarks", $abilities));
 
         return $user;
     }
@@ -65,7 +65,7 @@ class HistoricalBenchmarkTest extends TestCase
             ['period', 'spend', 'cpl', 'qualified_rate', 'roas']
         );
 
-        return $this->getJson('/historical-benchmarks/data?'.http_build_query(['draw' => 1, 'columns' => $columns] + $query))
+        return $this->getJson('/historical-benchmarks?'.http_build_query(['draw' => 1, 'columns' => $columns] + $query), ['X-Requested-With' => 'XMLHttpRequest'])
             ->assertOk()->assertJsonMissingPath('error')->json('data');
     }
 
@@ -74,7 +74,7 @@ class HistoricalBenchmarkTest extends TestCase
         $category = PermissionCategory::where('name', 'Historical Benchmark')->firstOrFail();
 
         $this->assertEqualsCanonicalizing(
-            array_map(fn ($ability) => "$ability historical benchmark", self::ALL),
+            array_map(fn ($ability) => "$ability historical benchmarks", self::ALL),
             Permission::where('category_id', $category->id)->pluck('name')->all()
         );
     }
@@ -89,7 +89,6 @@ class HistoricalBenchmarkTest extends TestCase
         $this->actingAs($this->userWith([]));
 
         $this->get(route('historical-benchmarks.index'))->assertForbidden();
-        $this->get(route('historical-benchmarks.data'))->assertForbidden();
 
         $this->actingAs($this->userWith(['view']));
 
@@ -219,7 +218,7 @@ class HistoricalBenchmarkTest extends TestCase
     public function test_a_benchmark_can_be_added_and_loaded_into_a_plan(): void
     {
         $user = $this->userWith();
-        $user->givePermissionTo('view marketing plan');
+        $user->givePermissionTo('view marketing plans');
         $this->actingAs($user);
 
         $this->postJson('/historical-benchmarks', $this->form(['method' => 'Generated', 'created_by' => 999]))->assertCreated()
@@ -342,17 +341,22 @@ class HistoricalBenchmarkTest extends TestCase
         $this->actingAs($this->userWith())->get('/historical-benchmarks')->assertSee('id="btn-add-historical-benchmark"', false);
     }
 
-    public function test_view_button_carries_the_details(): void
+    public function test_rows_carry_the_details_for_the_pop_ups(): void
     {
         $this->travelTo(now()->setDate(2026, 12, 15));
         $this->actingAs($this->userWith(['view']));
-        $creator = User::factory()->create(['name' => 'Sample Creator']);
+        $creator = User::factory()->create(['name' => 'Sample & Creator']);
         $this->breakdown($this->benchmark(['method' => 'Generated', 'created_by' => $creator->id]), 'Language', 'Tamil');
 
-        $actions = $this->rows()[0]['actions'];
+        $row = $this->rows()[0];
+        $details = json_decode($row['details'], true);
 
-        foreach (['data-period="1 Apr 2026 – 30 Jun 2026"', 'data-qualified_leads="415"', e('"type":"Language","segment":"Tamil","leads":50,"cpl":"1200.00","conversion_rate":12.5'), 'data-method="Generated"', 'data-created_by="Sample Creator"', 'data-created_at="December 15, 2026"'] as $attribute) {
-            $this->assertStringContainsString($attribute, $actions);
-        }
+        $this->assertSame(
+            ['1 Apr 2026 – 30 Jun 2026', '2026-04-01', '2026-06-30', '415', 'Generated', 'Sample & Creator', 'December 15, 2026'],
+            [$details['period'], $details['period_start'], $details['period_end'], $details['qualified_leads'], $details['method'], $details['created_by'], $details['created_at']]
+        );
+        $this->assertSame([['type' => 'Language', 'segment' => 'Tamil', 'leads' => 50, 'cpl' => '1200.00', 'conversion_rate' => 12.5]], $details['breakdowns']);
+        // The buttons themselves carry only the id
+        $this->assertStringNotContainsString('data-spend', $row['actions']);
     }
 }

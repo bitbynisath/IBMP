@@ -6,23 +6,21 @@ use App\Models\HistoricalBenchmark;
 use App\Models\HistoricalBenchmarkBreakdown;
 use App\Support\MarketingPlanCalculator;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
-use Illuminate\Http\JsonResponse;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Column;
+use Yajra\DataTables\Services\DataTable;
 
-class HistoricalBenchmarkDataTable
+class HistoricalBenchmarkDataTable extends DataTable
 {
-    public function __construct(protected HtmlBuilder $builder) {}
-
     /**
      * @param  QueryBuilder<HistoricalBenchmark>  $query
      */
-    public function dataTable(QueryBuilder $query): EloquentDataTable
+    public function dataTable($query): EloquentDataTable
     {
         $user = auth()->user();
-        $canUpdate = $user?->can('update historical benchmark') ?? false;
-        $canDelete = $user?->can('delete historical benchmark') ?? false;
+        $canUpdate = $user?->can('update historical benchmarks') ?? false;
+        $canDelete = $user?->can('delete historical benchmarks') ?? false;
 
         return (new EloquentDataTable($query))
             // TODO: show the item's name when the Business Items module is connected
@@ -57,14 +55,6 @@ class HistoricalBenchmarkDataTable
                 return '<span class="'.($roas >= 1 ? 'hb-good' : 'hb-bad').'">'.number_format($roas, 2).'x</span>';
             })
             ->addColumn('actions', function (HistoricalBenchmark $benchmark) use ($canUpdate, $canDelete) {
-                $breakdowns = $benchmark->breakdowns->map(fn (HistoricalBenchmarkBreakdown $row) => [
-                    'type' => $row->type,
-                    'segment' => $row->segment,
-                    'leads' => $row->leads,
-                    'cpl' => $row->cpl,
-                    'conversion_rate' => round($row->conversion_rate * 100, 1),
-                ])->toJson();
-
                 $period = $benchmark->period_start->format('j M Y').' – '.$benchmark->period_end->format('j M Y');
 
                 // Fixed strategy: the menu is not clipped by .table-responsive.
@@ -74,29 +64,12 @@ class HistoricalBenchmarkDataTable
                     .'<i class="ti ti-dots-vertical" aria-hidden="true"></i></button>'
                     .'<ul class="dropdown-menu dropdown-menu-end">'
                     .'<li><button type="button" class="dropdown-item btn-view-historical-benchmark"'
-                    .' data-period="'.$period.'"'
-                    .' data-method="'.e($benchmark->method).'"'
-                    .' data-breakdowns="'.e($breakdowns).'"'
-                    .' data-spend="'.$benchmark->spend.'"'
-                    .' data-leads="'.$benchmark->leads.'"'
-                    .' data-qualified_leads="'.$benchmark->qualified_leads.'"'
-                    .' data-conversions="'.$benchmark->conversions.'"'
-                    .' data-revenue="'.$benchmark->revenue.'"'
-                    .' data-created_by="'.e($benchmark->creator->name ?? '—').'"'
-                    .' data-created_at="'.($benchmark->created_at?->format('F j, Y') ?? '—').'"'
+                    .' data-id="'.$benchmark->id.'"'
                     .'><i class="ti ti-eye me-2" aria-hidden="true"></i>View</button></li>';
 
                 if ($canUpdate) {
                     $actions .= '<li><button type="button" class="dropdown-item btn-edit-historical-benchmark"'
                         .' data-id="'.$benchmark->id.'"'
-                        .' data-period_start="'.$benchmark->period_start->format('Y-m-d').'"'
-                        .' data-period_end="'.$benchmark->period_end->format('Y-m-d').'"'
-                        .' data-breakdowns="'.e($breakdowns).'"'
-                        .' data-spend="'.$benchmark->spend.'"'
-                        .' data-leads="'.$benchmark->leads.'"'
-                        .' data-qualified_leads="'.$benchmark->qualified_leads.'"'
-                        .' data-conversions="'.$benchmark->conversions.'"'
-                        .' data-revenue="'.$benchmark->revenue.'"'
                         .'><i class="ti ti-pencil me-2" aria-hidden="true"></i>Edit</button></li>';
                 }
 
@@ -109,6 +82,28 @@ class HistoricalBenchmarkDataTable
 
                 return $actions.'</ul></div>';
             })
+            // Plain values for the View and Edit pop-ups (JSON, not escaped: only use them with .val() or .text())
+            ->addColumn('details', fn (HistoricalBenchmark $benchmark) => json_encode([
+                'id' => $benchmark->id,
+                'period' => $benchmark->period_start->format('j M Y').' – '.$benchmark->period_end->format('j M Y'),
+                'period_start' => $benchmark->period_start->format('Y-m-d'),
+                'period_end' => $benchmark->period_end->format('Y-m-d'),
+                'spend' => (string) $benchmark->spend,
+                'leads' => (string) $benchmark->leads,
+                'qualified_leads' => (string) $benchmark->qualified_leads,
+                'conversions' => (string) $benchmark->conversions,
+                'revenue' => (string) $benchmark->revenue,
+                'method' => $benchmark->method,
+                'created_by' => $benchmark->creator->name ?? '—',
+                'created_at' => $benchmark->created_at?->format('F j, Y') ?? '—',
+                'breakdowns' => $benchmark->breakdowns->map(fn (HistoricalBenchmarkBreakdown $row) => [
+                    'type' => $row->type,
+                    'segment' => $row->segment,
+                    'leads' => $row->leads,
+                    'cpl' => $row->cpl,
+                    'conversion_rate' => round($row->conversion_rate * 100, 1),
+                ]),
+            ]))
             ->orderColumn('cpl', 'spend * 1.0 / NULLIF(leads, 0) $1')
             ->orderColumn('qualified_rate', 'qualified_leads * 1.0 / NULLIF(leads, 0) $1')
             ->orderColumn('roas', 'revenue * 1.0 / NULLIF(spend, 0) $1')
@@ -117,35 +112,42 @@ class HistoricalBenchmarkDataTable
                 $query->whereHas('breakdowns', fn (QueryBuilder $rows) => $rows->where('segment', 'like', "%{$keyword}%"));
             })
             ->setRowAttr(['data-id' => fn (HistoricalBenchmark $benchmark) => $benchmark->id])
-            ->rawColumns(['business_item', 'campaign', 'period', 'roas', 'actions']);
+            ->rawColumns(['business_item', 'campaign', 'period', 'roas', 'actions', 'details']);
     }
 
-    /**
-     * @return QueryBuilder<HistoricalBenchmark>
-     */
-    public function query(HistoricalBenchmark $model): QueryBuilder
+    public function query(HistoricalBenchmark $model)
     {
-        return $model->newQuery()
+        $query = $model->newQuery()
             ->with(['creator:id,name', 'breakdowns'])
-            ->select('historical_benchmarks.*')
-            // Filters above the table: any benchmark whose period overlaps the chosen range
-            ->when(request('period_from'), fn (QueryBuilder $q, $from) => $q->whereDate('period_end', '>=', $from))
-            ->when(request('period_to'), fn (QueryBuilder $q, $to) => $q->whereDate('period_start', '<=', $to))
-            ->when(! request('order'), fn (QueryBuilder $q) => $q->latest('historical_benchmarks.id'));
-    }
+            ->select('historical_benchmarks.*');
 
-    public function ajax(): JsonResponse
-    {
-        return $this->dataTable($this->query(new HistoricalBenchmark))->toJson();
+        // Any benchmark whose period overlaps the chosen range
+        $from = request('period_from');
+        if ($from) {
+            $query->whereDate('period_end', '>=', $from);
+        }
+
+        $to = request('period_to');
+        if ($to) {
+            $query->whereDate('period_start', '<=', $to);
+        }
+
+        // Newest first, until a column heading is clicked
+        if (! request('order')) {
+            $query->latest('historical_benchmarks.id');
+        }
+
+        return $query;
     }
 
     public function html(): HtmlBuilder
     {
-        return $this->builder
+        return $this->builder()
             ->setTableId('historical-benchmarks-table')
             ->addTableClass('table-hover align-middle w-100')
             ->columns($this->getColumns())
             ->parameters([
+                'pageLength' => 25,
                 'order' => [],
                 'autoWidth' => false,
                 // Only the table scrolls sideways
@@ -158,16 +160,13 @@ class HistoricalBenchmarkDataTable
                     'zeroRecords' => 'No benchmarks match these filters.',
                 ],
             ])
-            ->minifiedAjax(route('historical-benchmarks.data'), null, [
-                'period_from' => '$("#filter-from").val()',
-                'period_to' => '$("#filter-to").val()',
-            ]);
+            ->minifiedAjax('', 'data.period_from = $("#filter-from").val(); data.period_to = $("#filter-to").val();');
     }
 
     /**
      * @return array<int, Column>
      */
-    public function getColumns(): array
+    protected function getColumns(): array
     {
         return [
             Column::computed('business_item')->title('Business Item'),

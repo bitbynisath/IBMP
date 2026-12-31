@@ -15,19 +15,11 @@ use Illuminate\Validation\Rule;
 
 class MarketingPlanController extends Controller
 {
-    /** @return mixed */
-    public function index(MarketingPlanDataTable $dataTable)
+    public function index(MarketingPlanDataTable $dataTable): mixed
     {
-        $dataTable = $dataTable->html();
         $summary = MarketingPlanCalculator::summary();
 
-        return view('marketing-plans.index', compact('dataTable', 'summary'));
-    }
-
-    /** @return JsonResponse */
-    public function data(Request $request, MarketingPlanDataTable $dataTable): JsonResponse
-    {
-        return $dataTable->ajax();
+        return $dataTable->render('marketing-plans.index', compact('summary'));
     }
 
     /** @return mixed */

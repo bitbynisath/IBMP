@@ -100,17 +100,17 @@ class PermissionSeeder extends Seeder
                 'view own department',
             ],
             'Marketing Plan' => [
-                'view marketing plan',
-                'add marketing plan',
-                'update marketing plan',
-                'delete marketing plan',
-                'approve marketing plan',
+                'view marketing plans',
+                'add marketing plans',
+                'update marketing plans',
+                'delete marketing plans',
+                'approve marketing plans',
             ],
             'Historical Benchmark' => [
-                'view historical benchmark',
-                'add historical benchmark',
-                'update historical benchmark',
-                'delete historical benchmark',
+                'view historical benchmarks',
+                'add historical benchmarks',
+                'update historical benchmarks',
+                'delete historical benchmarks',
             ],
         ];
 

@@ -22,6 +22,8 @@ class PermissionCategorySeeder extends Seeder
             'Audit',
             'System Settings',
             'Data Scope',
+            'Marketing Plan',
+            'Historical Benchmark',
         ];
 
         foreach ($categories as $name) {
