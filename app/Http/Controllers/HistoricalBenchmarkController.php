@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\DataTables\HistoricalBenchmarkDataTable;
 use App\Models\HistoricalBenchmark;
-use App\Models\HistoricalBenchmarkBreakdown;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -62,17 +61,14 @@ class HistoricalBenchmarkController extends Controller
         ]);
 
         foreach ($validated['breakdowns'] ?? [] as $type => $rows) {
-            foreach ($rows as $row) {
-                HistoricalBenchmarkBreakdown::create([
-                    'historical_benchmark_id' => $benchmark->id,
-                    'type' => $type,
-                    'segment' => $row['segment'],
-                    'leads' => $row['leads'],
-                    'cpl' => $row['cpl'],
-                    // The form sends percentages, the table stores fractions (15% = 0.150)
-                    'conversion_rate' => $row['conversion_rate'] / 100,
-                ]);
-            }
+            $benchmark->breakdowns()->createMany(array_map(fn ($row) => [
+                'type' => $type,
+                'segment' => $row['segment'],
+                'leads' => $row['leads'],
+                'cpl' => $row['cpl'],
+                // The form sends percentages, the table stores fractions (15% = 0.150)
+                'conversion_rate' => $row['conversion_rate'] / 100,
+            ], $rows));
         }
 
         return response()->json([
@@ -99,7 +95,8 @@ class HistoricalBenchmarkController extends Controller
                     $fail(str($attribute)->after('.').' breakdown leads can\'t add up to more than the total leads.');
                 }
             }],
-            'breakdowns.*.*' => ['array:segment,leads,cpl,conversion_rate'],
+            'breakdowns.*.*' => ['array:id,segment,leads,cpl,conversion_rate'],
+            'breakdowns.*.*.id' => ['nullable', 'integer'],
             'breakdowns.*.*.segment' => ['required', 'string', 'max:150'],
             'breakdowns.*.*.leads' => ['required', 'integer', 'between:0,1000000'],
             'breakdowns.*.*.cpl' => ['required', 'numeric', 'decimal:0,2', 'between:0,9999999999999'],
@@ -126,20 +123,24 @@ class HistoricalBenchmarkController extends Controller
             'revenue' => $validated['revenue'],
         ]);
 
-        // The form sends every row, so the saved ones are replaced
-        $benchmark->breakdowns()->delete();
-
         foreach ($validated['breakdowns'] ?? [] as $type => $rows) {
             foreach ($rows as $row) {
-                HistoricalBenchmarkBreakdown::create([
-                    'historical_benchmark_id' => $benchmark->id,
+                $data = [
                     'type' => $type,
                     'segment' => $row['segment'],
                     'leads' => $row['leads'],
                     'cpl' => $row['cpl'],
                     // The form sends percentages, the table stores fractions (15% = 0.150)
                     'conversion_rate' => $row['conversion_rate'] / 100,
-                ]);
+                ];
+
+                if (! empty($row['id'])) {
+                    // Saved row: update only this row
+                    $benchmark->breakdowns()->where('id', $row['id'])->update($data);
+                } else {
+                    // New row added in the form
+                    $benchmark->breakdowns()->create($data);
+                }
             }
         }
 

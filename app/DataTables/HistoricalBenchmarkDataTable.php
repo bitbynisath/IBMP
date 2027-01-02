@@ -97,6 +97,7 @@ class HistoricalBenchmarkDataTable extends DataTable
                 'created_by' => $benchmark->creator->name ?? '—',
                 'created_at' => $benchmark->created_at?->format('F j, Y') ?? '—',
                 'breakdowns' => $benchmark->breakdowns->map(fn (HistoricalBenchmarkBreakdown $row) => [
+                    'id' => $row->id,
                     'type' => $row->type,
                     'segment' => $row->segment,
                     'leads' => $row->leads,

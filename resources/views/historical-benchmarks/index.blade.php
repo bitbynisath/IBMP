@@ -551,6 +551,13 @@
                 $row.find('.hb-row-leads').attr('name', name + '[leads]').val(row ? formatNumber(row.leads) : '');
                 $row.find('.hb-row-cpl').attr('name', name + '[cpl]').val(row ? formatNumber(toNumber(row.cpl)) : '');
                 $row.find('.hb-row-rate').attr('name', name + '[conversion_rate]').val(row ? row.conversion_rate : '');
+
+                // Saved rows send their id, so only that row is updated; they can't be removed
+                if (row) {
+                    $('<input type="hidden">').attr('name', name + '[id]').val(row.id).appendTo($row.find('td').first());
+                    $row.find('.btn-remove-row').remove();
+                }
+
                 $box.find('tbody').append($row);
 
                 return $row;

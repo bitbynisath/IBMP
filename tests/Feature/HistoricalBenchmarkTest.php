@@ -243,21 +243,34 @@ class HistoricalBenchmarkTest extends TestCase
         $benchmark = $this->breakdown($this->benchmark(['method' => 'Generated']), 'Language', 'Tamil');
         $other = $this->breakdown($this->benchmark(), 'Language', 'Sinhala');
 
-        $this->putJson('/historical-benchmarks/update', $this->form(['id' => $benchmark->id]))->assertOk()->assertJsonPath('id', $benchmark->id);
+        $saved = $benchmark->breakdowns()->sole();
+        $foreign = $other->breakdowns()->sole();
+
+        // The row with an id is updated, the rows without one are added
+        $form = $this->form(['id' => $benchmark->id]);
+        $form['breakdowns']['Language'] = [['id' => $saved->id, 'segment' => 'English', 'leads' => 60, 'cpl' => 1000, 'conversion_rate' => 15]];
+        $this->putJson('/historical-benchmarks/update', $form)->assertOk()->assertJsonPath('id', $benchmark->id);
+        $this->assertDatabaseHas('historical_benchmark_breakdowns', ['id' => $saved->id, 'type' => 'Language', 'segment' => 'English', 'leads' => 60, 'cpl' => 1000, 'conversion_rate' => 0.15]);
 
         $edited = $benchmark->fresh();
         $this->assertSame(['2026-07-01', '2026-09-30', 230], [$edited->period_start->format('Y-m-d'), $edited->period_end->format('Y-m-d'), $edited->leads]);
-        $this->assertSame(['Wellness tourists', 'Locals', 'Kandy'], $edited->breakdowns->pluck('segment')->all());
+        $this->assertSame(['English', 'Wellness tourists', 'Locals', 'Kandy'], $edited->breakdowns->sortBy('id')->pluck('segment')->all());
         // How and by whom it was made never changes
         $this->assertSame(['Generated', $benchmark->created_by], [$edited->method, $edited->created_by]);
 
-        // No rows sent: all of them were removed in the form
+        // Another benchmark's row can't be changed
+        $this->putJson('/historical-benchmarks/update', $this->form(['id' => $benchmark->id, 'breakdowns' => [
+            'Language' => [['id' => $foreign->id, 'segment' => 'Changed', 'leads' => 1, 'cpl' => 1, 'conversion_rate' => 1]],
+        ]]))->assertOk();
+        $this->assertSame('Sinhala', $foreign->fresh()->segment);
+
+        // No rows sent: the saved ones stay
         $this->putJson('/historical-benchmarks/update', ['breakdowns' => null] + $this->form(['id' => $benchmark->id]))->assertOk();
-        $this->assertSame(0, $benchmark->breakdowns()->count());
+        $this->assertSame(4, $benchmark->breakdowns()->count());
 
         $this->deleteJson('/historical-benchmarks/'.$other->id)->assertOk();
-        $this->assertDatabaseEmpty('historical_benchmark_breakdowns'); // deleted with their benchmark
         $this->deleteJson('/historical-benchmarks/'.$benchmark->id)->assertOk();
+        $this->assertDatabaseEmpty('historical_benchmark_breakdowns'); // deleted with their benchmark
         $this->assertDatabaseEmpty('historical_benchmarks');
         $this->deleteJson('/historical-benchmarks/'.$benchmark->id)->assertNotFound();
     }
@@ -355,7 +368,7 @@ class HistoricalBenchmarkTest extends TestCase
             ['1 Apr 2026 – 30 Jun 2026', '2026-04-01', '2026-06-30', '415', 'Generated', 'Sample & Creator', 'December 15, 2026'],
             [$details['period'], $details['period_start'], $details['period_end'], $details['qualified_leads'], $details['method'], $details['created_by'], $details['created_at']]
         );
-        $this->assertSame([['type' => 'Language', 'segment' => 'Tamil', 'leads' => 50, 'cpl' => '1200.00', 'conversion_rate' => 12.5]], $details['breakdowns']);
+        $this->assertSame([['id' => HistoricalBenchmark::sole()->breakdowns()->sole()->id, 'type' => 'Language', 'segment' => 'Tamil', 'leads' => 50, 'cpl' => '1200.00', 'conversion_rate' => 12.5]], $details['breakdowns']);
         // The buttons themselves carry only the id
         $this->assertStringNotContainsString('data-spend', $row['actions']);
     }
