@@ -17,11 +17,8 @@ return new class extends Migration
             $table->foreignId('business_item_id')->nullable()->index();
             // TODO: add ->constrained('campaigns')->restrictOnDelete() when Campaign submodule is connected
             $table->foreignId('source_campaign_id')->nullable()->index();
-            $table->string('period', 60);
-            $table->string('audience', 100)->nullable();
-            $table->string('location', 100)->nullable();
-            $table->string('language', 50)->nullable();
-            $table->string('creative', 150)->nullable();
+            $table->date('period_start');
+            $table->date('period_end');
             $table->decimal('spend', 15, 2)->default(0);
             $table->integer('leads')->default(0);
             $table->integer('qualified_leads')->default(0);

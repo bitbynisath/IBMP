@@ -208,16 +208,6 @@
                 justify-self: end;
             }
 
-            .link-login {
-                padding: .5rem .15rem;
-                color: var(--ibmp-text);
-                font-size: .9rem;
-                font-weight: 500;
-                white-space: nowrap;
-            }
-
-            .link-login:hover { color: var(--ibmp-accent); }
-
             /* ==========================================================
                5. Hero
                ========================================================== */
@@ -725,12 +715,7 @@
                             </a>
                         @else
                             @if (Route::has('login'))
-                                <a class="link-login" href="{{ route('login') }}">Log in</a>
-                            @endif
-                            @if (Route::has('register'))
-                                <a class="btn-pill btn-pill-sm" href="{{ route('register') }}">
-                                    Get started <i class="ti ti-arrow-right" aria-hidden="true"></i>
-                                </a>
+                                <a class="btn-pill btn-pill-sm" href="{{ route('login') }}">Log in</a>
                             @endif
                         @endauth
                     </div>

@@ -99,6 +99,19 @@ class PermissionSeeder extends Seeder
                 'view own branch',
                 'view own department',
             ],
+            'Marketing Plan' => [
+                'view marketing plans',
+                'add marketing plans',
+                'update marketing plans',
+                'delete marketing plans',
+                'approve marketing plans',
+            ],
+            'Historical Benchmark' => [
+                'view historical benchmarks',
+                'add historical benchmarks',
+                'update historical benchmarks',
+                'delete historical benchmarks',
+            ],
         ];
 
         $categories = PermissionCategory::whereIn('name', array_keys($permissionsByCategory))

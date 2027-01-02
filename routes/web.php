@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\BusinessUnitController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistoricalBenchmarkController;
+use App\Http\Controllers\MarketingPlanController;
 use App\Http\Controllers\MyTaskController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProfileController;
@@ -58,6 +60,29 @@ Route::middleware('auth')->group(function () {
         Route::put('/update', [BusinessUnitController::class, 'update'])->name('business-units.update')->middleware('permission:update business units');
         Route::put('/{businessUnit}/deactivate', [BusinessUnitController::class, 'deactivate'])->name('business-units.deactivate')->middleware('permission:deactivate business units');
         Route::put('/{businessUnit}/reactivate', [BusinessUnitController::class, 'reactivate'])->name('business-units.reactivate')->middleware('permission:reactivate business units');
+    });
+
+    // Marketing Planning: Marketing Plans
+    Route::prefix('marketing-plans')->group(function () {
+        Route::get('/', [MarketingPlanController::class, 'index'])->name('marketing-plans.index')->middleware('permission:view marketing plans');
+        Route::get('/benchmarks', [MarketingPlanController::class, 'benchmarks'])->name('marketing-plans.benchmarks')->middleware('permission:view marketing plans');
+        Route::post('/', [MarketingPlanController::class, 'store'])->name('marketing-plans.store')->middleware('permission:add marketing plans');
+        Route::put('/update', [MarketingPlanController::class, 'update'])->name('marketing-plans.update')->middleware('permission:update marketing plans');
+        Route::get('/{marketingPlan}', [MarketingPlanController::class, 'show'])->name('marketing-plans.show')->middleware('permission:view marketing plans')->whereNumber('marketingPlan');
+        Route::post('/{marketingPlan}/submit', [MarketingPlanController::class, 'submit'])->name('marketing-plans.submit')->middleware('permission:update marketing plans')->whereNumber('marketingPlan');
+        Route::post('/{marketingPlan}/approve', [MarketingPlanController::class, 'approve'])->name('marketing-plans.approve')->middleware('permission:approve marketing plans')->whereNumber('marketingPlan');
+        Route::post('/{marketingPlan}/reject', [MarketingPlanController::class, 'reject'])->name('marketing-plans.reject')->middleware('permission:approve marketing plans')->whereNumber('marketingPlan');
+        Route::post('/{marketingPlan}/activate', [MarketingPlanController::class, 'activate'])->name('marketing-plans.activate')->middleware('permission:update marketing plans')->whereNumber('marketingPlan');
+        Route::post('/{marketingPlan}/close', [MarketingPlanController::class, 'close'])->name('marketing-plans.close')->middleware('permission:update marketing plans')->whereNumber('marketingPlan');
+        Route::delete('/{marketingPlan}', [MarketingPlanController::class, 'destroy'])->name('marketing-plans.destroy')->middleware('permission:delete marketing plans')->whereNumber('marketingPlan');
+    });
+
+    // Marketing Planning: Historical Benchmarks
+    Route::prefix('historical-benchmarks')->group(function () {
+        Route::get('/', [HistoricalBenchmarkController::class, 'index'])->name('historical-benchmarks.index')->middleware('permission:view historical benchmarks');
+        Route::post('/', [HistoricalBenchmarkController::class, 'store'])->name('historical-benchmarks.store')->middleware('permission:add historical benchmarks');
+        Route::put('/update', [HistoricalBenchmarkController::class, 'update'])->name('historical-benchmarks.update')->middleware('permission:update historical benchmarks');
+        Route::delete('/{historicalBenchmark}', [HistoricalBenchmarkController::class, 'destroy'])->name('historical-benchmarks.destroy')->middleware('permission:delete historical benchmarks')->whereNumber('historicalBenchmark');
     });
 });
 

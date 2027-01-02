@@ -1,11 +1,4 @@
 <x-guest-layout>
-    <x-slot name="tabs">
-        <a class="auth-tab" href="{{ route('login') }}" aria-current="page">{{ __('Log in') }}</a>
-        @if (Route::has('register'))
-            <a class="auth-tab" href="{{ route('register') }}">{{ __('Register') }}</a>
-        @endif
-    </x-slot>
-
     <h1 class="auth-title">{{ __('Welcome back') }}</h1>
     <p class="auth-sub">{{ __('Use your Alpha work account') }}</p>
 
